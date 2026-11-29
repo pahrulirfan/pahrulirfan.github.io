@@ -251,13 +251,13 @@
                 <li><a href="#greedy">5. Greedy Best-First</a></li>
                 <li><a href="#astar">6. Algoritma A*</a></li>
                 <li><a href="#astar-puzzle">7. A* pada 8-Puzzle</a></li>
-                <li><a href="#admissible">8. Sifat Admissible</a></li>
-                <li><a href="#konsisten">9. Konsistensi</a></li>
-                <li><a href="#desain-h">10. Merancang Heuristik</a></li>
-                <li><a href="#dominasi">11. Dominasi Heuristik</a></li>
-                <li><a href="#hill-climbing">12. Hill Climbing</a></li>
-                <li><a href="#steepest">13. Steepest-Ascent HC</a></li>
-                <li><a href="#perbandingan">14. Perbandingan</a></li>
+                <li><a href="#hill-climbing">8. Hill Climbing</a></li>
+                <li><a href="#steepest">9. Steepest-Ascent HC</a></li>
+                <li><a href="#perbandingan">10. Perbandingan</a></li>
+                <li><a href="#admissible">11. Tambahan: Sifat Admissible</a></li>
+                <li><a href="#konsisten">12. Tambahan: Konsistensi</a></li>
+                <li><a href="#desain-h">13. Tambahan: Merancang Heuristik</a></li>
+                <li><a href="#dominasi">14. Tambahan: Dominasi Heuristik</a></li>
                 <li><a href="#rangkuman">15. Rangkuman</a></li>
             </ul>
         </nav>
@@ -311,7 +311,7 @@
                 </div>
                 <div class="info-box">
                     <strong><i class="fa-solid fa-book-open"></i> Alur materi:</strong>
-                    <p style="margin-top:6px;">Halaman ini mengikuti slide <em>Heuristic Search</em>: (01) pendekatan heuristik, (02) Greedy Best First Search, (03) metode A*, dan (04) hill climbing. Bagian 8–11 memperdalam sifat heuristik (admissible, konsisten, perancangan, dan dominasi) sesuai capaian 3.3–3.6. Setiap latihan pada slide disertai simulasi langkah demi langkah dan program Python yang dapat dijalankan.</p>
+                    <p style="margin-top:6px;">Halaman ini mengikuti urutan slide <em>04. Heuristik v3.2</em>: review pencarian buta (Bagian 1), (01) pendekatan heuristik (Bagian 2–4), (02) Greedy Best First Search (Bagian 5), (03) metode A* (Bagian 6–7), dan (04) hill climbing (Bagian 8–9), lalu perbandingan (Bagian 10). Bagian 11–14 adalah tambahan di luar slide yang memperdalam sifat heuristik (admissible, konsisten, perancangan, dan dominasi) sesuai capaian 3.3–3.6. Setiap latihan pada slide disertai simulasi langkah demi langkah dan program Python yang dapat dijalankan.</p>
                 </div>
             </section>
 
@@ -360,6 +360,14 @@
                     </tbody>
                 </table>
                 <p>Hanya UCS yang menemukan rute termurah (418 km). Namun UCS memeriksa 13 simpul ke segala arah, termasuk Timisoara dan Lugoj yang justru menjauhi Bucharest. Rincian setiap algoritma ada di <a href="materi-2.html">Materi 2</a>.</p>
+            </section>
+
+
+            <!-- ============================================================ -->
+            <!-- 2. Pendekatan heuristik -->
+            <!-- ============================================================ -->
+            <section id="pendekatan">
+                <h2>2. Pendekatan Heuristik <span class="badge">01 · Konsep</span></h2>
 
                 <h3>Kelemahan Pencarian Buta</h3>
                 <div class="warning-box">
@@ -383,13 +391,6 @@
                         <p><strong>Ada beberapa alternatif yang dibuang</strong> karena estimasinya buruk. Dari sinilah efisiensinya berasal. Konsekuensinya, bila estimasinya keliru, jalur yang sebenarnya baik bisa ikut terbuang.</p>
                     </div>
                 </div>
-            </section>
-
-            <!-- ============================================================ -->
-            <!-- 2. Pendekatan heuristik -->
-            <!-- ============================================================ -->
-            <section id="pendekatan">
-                <h2>2. Pendekatan Heuristik <span class="badge">01 · Konsep</span></h2>
 
                 <h3>Apa Itu Heuristik?</h3>
                 <ul>
@@ -512,6 +513,19 @@
                         <li>Pada anak "atas" di tingkat pertama, h₂ = 3 tetapi h₃ = 4. Artinya h₂ kadang <em>meremehkan</em> jumlah gerakan yang sebenarnya, tetapi tidak pernah melebihinya. Sifat ini dibahas lagi di bagian <a href="#admissible">Sifat Admissible</a>.</li>
                     </ul>
                 </div>
+
+                <h4>Perbandingan Fungsi Heuristik 8-Puzzle</h4>
+                <div class="tbl-wrap">
+                    <table class="small-table">
+                        <thead><tr><th>Fungsi</th><th>Yang dihitung</th><th>Nilai terbaik</th><th>h(awal)</th><th>h(node atas)</th><th>Estimasi biaya?</th></tr></thead>
+                        <tbody>
+                            <tr><td>h₁(n)</td><td>Ubin di posisi benar</td><td>Makin besar (8)</td><td>5</td><td>5</td><td>Tidak</td></tr>
+                            <tr><td>h₂(n)</td><td>Ubin di posisi salah</td><td>Makin kecil (0)</td><td>3</td><td>3</td><td>Ya</td></tr>
+                            <tr><td>h₃(n)</td><td>Jarak Manhattan</td><td>Makin kecil (0)</td><td>3</td><td>4</td><td>Ya, paling dekat</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>h₁ bukan estimasi biaya: nilainya naik saat mendekati tujuan, sedangkan heuristik pada materi ini mengukur sisa biaya. h₂ dan h₃ tidak pernah melebihi jumlah langkah sebenarnya, jadi keduanya aman dipakai. h₃ paling mendekati biaya sebenarnya: nilainya selalu ≥ h₂.</p>
 
                 <h3>Coba Sendiri: Geser Ubin dan Lihat Nilai h <span class="badge badge-new">Interaktif</span></h3>
                 <p>Klik ubin di sebelah kotak kosong untuk menggesernya. Keempat nilai berikut dihitung ulang setiap kali ubin bergeser. <strong>h*</strong> adalah jumlah gerakan minimum yang sebenarnya, dihitung dengan BFS ke seluruh 181.440 susunan. Tabel successor menunjukkan anak mana yang akan dipilih oleh setiap heuristik.</p>
@@ -705,6 +719,19 @@ h(D) = jarak garis lurus D ke D = 0</pre>
                         </div>
                     </div>
                 </div>
+
+                <h3 id="sembalun">Contoh Nyata: SLD vs Jarak Jalan Mataram–Sembalun</h3>
+                <div class="compare-cols">
+                    <div class="compare-col fw">
+                        <h4><i class="fa-solid fa-ruler"></i> Jarak garis lurus (SLD)</h4>
+                        <p><strong>± 52 km</strong>: nilai h(Mataram) bila tujuannya Sembalun.</p>
+                    </div>
+                    <div class="compare-col bw">
+                        <h4><i class="fa-solid fa-road"></i> Jarak jalan sebenarnya</h4>
+                        <p><strong>± 100 km</strong>, lewat Narmada, Kopang, dan Aikmel; 3–4 jam (sumber: iNews NTB, Oktober 2025).</p>
+                    </div>
+                </div>
+                <p>Garis lurus melintasi Gunung Rinjani, sedangkan jalan harus memutar. SLD (52) &lt; jarak asli (100), jadi heuristik ini tidak pernah melebihi biaya sebenarnya. SLD dihitung dari koordinat Mataram dan Sembalun Lawang.</p>
             </section>
 
             <!-- ============================================================ -->
@@ -976,6 +1003,25 @@ Biaya : 450 (rute optimal = 418)</pre>
                 </div>
                 <p>Kerjakan dulu di kertas, lalu periksa jawabanmu dengan simulasi berikut satu langkah demi satu langkah. Anak dibangkitkan menurut urutan abjad.</p>
                 <div data-viz="sg-graph" data-algo="greedy" data-algos="greedy"></div>
+
+                <h3 id="gbfs-latihan2">Latihan 2 <span class="badge badge-tip">Latihan</span></h3>
+                <div class="demo-box">
+                    <p>Gunakan metode <strong>Greedy Best First Search</strong> untuk menentukan rute dari S menuju G pada graf kedua di slide. Angka pada garis adalah jarak sebenarnya, h adalah estimasi jarak heuristik ke G.</p>
+                </div>
+                <p style="font-size:0.9em;color:#555;">Gambar graf ada pada slide (13 simpul: S, A, B, C, D, E, F, H, J, K, L, M, G). Angka pada garis adalah jarak sebenarnya; h adalah estimasi jarak ke G: S 80, A 80, B 60, C 70, D 85, E 74, F 70, K 30, H 40, L 100, J 20, M 70, G 0. Sisi yang dipakai pada penyelesaian: S–A 10, S–B 25, S–C 30, S–D 35, S–E 10, A–B 10, A–G 90, B–F 5, B–K 50, E–D 15, E–J 20, F–K 40, K–G 30.</p>
+                <details class="kunci"><summary>Lihat penyelesaian</summary>
+                <div class="tbl-wrap">
+                    <table class="small-table">
+                        <thead><tr><th>Langkah</th><th>Dikunjungi</th><th>OPEN</th><th>CLOSED</th><th>Dipilih</th></tr></thead>
+                        <tbody>
+                            <tr><td>1</td><td>S</td><td>A, B, C, D, E</td><td>S</td><td>B (h = 60)</td></tr>
+                            <tr><td>2</td><td>B; tetangga S (di CLOSED), A (sudah di OPEN), F, K</td><td>A, C, D, E, F, K</td><td>S, B</td><td>K (h = 30)</td></tr>
+                            <tr><td>3</td><td>K; tetangga B (di CLOSED), F (sudah di OPEN), G</td><td>A, C, D, E, F, G</td><td>S, B, K</td><td>G (h = 0): tujuan tercapai</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>Rute GBFS: <strong>S → B → K → G</strong>, jarak 25 + 50 + 30 = <strong>105</strong>. Rute terpendek S → A → B → F → K → G berjarak 95. GBFS tidak menjamin rute optimal.</p>
+                </details>
             </section>
 
             <!-- ============================================================ -->
@@ -1323,388 +1369,50 @@ Solusi: blank digeser bawah, bawah (2 gerakan)</pre>
                 <p>Periksa jawabanmu dengan simulasi berikut. Perhatikan langkah 5: simpul <strong>H</strong> yang sudah berada di Closed <em>dibuka kembali</em> karena ditemukan jalur yang lebih murah lewat D (baris 15 Algorithm 9.3). Penyebabnya dibahas di bagian <a href="#konsisten">Konsistensi</a>.</p>
                 <div data-viz="sg-graph" data-algo="astar" data-algos="astar"></div>
                 <p>Untuk memeriksa dengan Python, salin fungsi <code>astar</code> dari bagian 6, lalu ganti <code>ROADS</code> dan <code>SLD</code> dengan sisi dan nilai h graf S–G.</p>
-            </section>
 
-            <section id="admissible">
-                <h2>8. Sifat Admissible (Dapat Diterima) <span class="badge badge-hard">Pembuktian</span></h2>
-
-                <div class="info-box">
-                    <strong><i class="fa-solid fa-thumbtack"></i> Definisi Admissible:</strong>
-                    <p style="margin-top:6px;">Fungsi heuristik <em>h(n)</em> dikatakan <strong>admissible</strong> jika untuk setiap simpul <em>n</em>:</p>
-                    <p style="text-align:center; font-family:'Consolas',monospace; font-size:1.2em; color:#1565c0; margin:10px 0;">h(n) ≤ h*(n)</p>
-                    <p>di mana <em>h*(n)</em> adalah biaya aktual (sesungguhnya) dari <em>n</em> ke tujuan. Heuristik admissible <strong>tidak pernah melebih-lebihkan</strong> biaya yang sebenarnya.</p>
+                <h3 id="astar-graf2">Contoh A*: Graf yang Sama dengan Latihan 2 GBFS</h3>
+                <p>Graf ini sama dengan Latihan 2 GBFS. A* menilai setiap simpul dengan f(n) = g(n) + h(n): g adalah jarak sebenarnya dari S, h adalah estimasi jarak ke G.</p>
+                <p style="font-size:0.9em;color:#555;">Gambar graf ada pada slide (13 simpul: S, A, B, C, D, E, F, H, J, K, L, M, G). Angka pada garis adalah jarak sebenarnya; h adalah estimasi jarak ke G: S 80, A 80, B 60, C 70, D 85, E 74, F 70, K 30, H 40, L 100, J 20, M 70, G 0. Sisi yang dipakai pada penyelesaian: S–A 10, S–B 25, S–C 30, S–D 35, S–E 10, A–B 10, A–G 90, B–F 5, B–K 50, E–D 15, E–J 20, F–K 40, K–G 30.</p>
+                <details class="kunci"><summary>Lihat penyelesaian</summary>
+                <div class="tbl-wrap">
+                    <table class="small-table">
+                        <thead><tr><th>Langkah</th><th>Diperluas</th><th>Yang terjadi</th><th>OPEN (f)</th><th>CLOSED</th></tr></thead>
+                        <tbody>
+                            <tr><td>1</td><td>S</td><td>Tetangga A, B, C, D, E</td><td>E 84, B 85, A 90, C 100, D 120</td><td>S</td></tr>
+                            <tr><td>2</td><td>E</td><td>D lewat E: g = 10 + 15 = 25 &lt; 35, D diperbarui. J: g = 30</td><td>B 85, A 90, C 100, D 110, J 130</td><td>S, E</td></tr>
+                            <tr><td>3</td><td>B</td><td>A lewat B: g = 35 &gt; 10, diabaikan. F: g = 30. K: g = 75</td><td>A 90, C 100, F 100, K 105, D 110, J 130</td><td>S, E, B</td></tr>
+                            <tr><td>4</td><td>A</td><td>B lewat A: g = 20 &lt; 25, B keluar dari CLOSED dan dibuka lagi. G: g = 100</td><td>B 80, C 100, F 100, G 100, K 105, D 110, J 130</td><td>S, E, A</td></tr>
+                            <tr><td>5</td><td>B</td><td>F: g = 25 &lt; 30, diperbarui. K: g = 70 &lt; 75, diperbarui</td><td>F 95, C 100, G 100, K 100, D 110, J 130</td><td>S, E, A, B</td></tr>
+                            <tr><td>6</td><td>F</td><td>K lewat F: g = 25 + 40 = 65 &lt; 70, K diperbarui</td><td>K 95, C 100, G 100, D 110, J 130</td><td>S, E, A, B, F</td></tr>
+                            <tr><td>7</td><td>K</td><td>G lewat K: g = 65 + 30 = 95 &lt; 100, G diperbarui</td><td>G 95, C 100, D 110, J 130</td><td>S, E, A, B, F, K</td></tr>
+                        </tbody>
+                    </table>
                 </div>
+                <p>G (95) terkecil dan merupakan tujuan. Rute A*: <strong>S → A → B → F → K → G</strong>, jarak 10 + 10 + 5 + 40 + 30 = <strong>95</strong>, rute terpendek. GBFS pada graf yang sama menempuh 105.</p>
+                </details>
 
-                <h3>Teorema: A* dengan Heuristik Admissible adalah Optimal</h3>
-                <div style="background:#f5f8ff; border-radius:10px; padding:20px; margin:15px 0; border:1px solid #b0c4de;">
-                    <p><strong>Teorema:</strong> Jika h(n) admissible, maka A* pada pohon pencarian <em>pasti menemukan solusi optimal</em>.</p>
-                    <br>
-                    <p><strong>Sketsa Bukti (Kontradiksi):</strong></p>
-                    <div class="proof-step">
-                        <div class="proof-icon"><span class="step-num">1</span></div>
-                        <div class="proof-body">
-                            <strong>Misalkan A* mengembalikan solusi suboptimal G₂</strong>
-                            <p>Dengan biaya lintasan f(G₂) = g(G₂) &gt; C* (biaya solusi optimal G₁).</p>
-                        </div>
-                    </div>
-                    <div class="proof-step">
-                        <div class="proof-icon"><span class="step-num">2</span></div>
-                        <div class="proof-body">
-                            <strong>Pasti ada simpul n di frontier pada lintasan menuju G₁</strong>
-                            <p>Karena G₁ belum diekspansi, ada simpul n pada lintasan optimal yang masih di frontier.</p>
-                        </div>
-                    </div>
-                    <div class="proof-step">
-                        <div class="proof-icon"><span class="step-num">3</span></div>
-                        <div class="proof-body">
-                            <strong>f(n) ≤ C* karena h admissible</strong>
-                            <p>f(n) = g(n) + h(n) ≤ g(n) + h*(n) = C* (karena h(n) ≤ h*(n)).</p>
-                        </div>
-                    </div>
-                    <div class="proof-step">
-                        <div class="proof-icon"><span class="step-num">4</span></div>
-                        <div class="proof-body">
-                            <strong>Kontradiksi: f(n) ≤ C* &lt; g(G₂) = f(G₂)</strong>
-                            <p>Artinya A* seharusnya memilih n sebelum G₂ — kontradiksi dengan asumsi bahwa G₂ dipilih. ∎</p>
-                        </div>
-                    </div>
-                </div>
-
-                <h3>Contoh Heuristik Admissible</h3>
-                <div class="card-grid">
-                    <div class="card card-green">
-                        <div class="card-icon"><i class="fa-solid fa-ruler"></i></div>
-                        <h4>Jarak Garis Lurus (SLD)</h4>
-                        <p>Untuk masalah rute peta: SLD selalu ≤ jarak jalan sebenarnya. <strong>Admissible.</strong></p>
-                    </div>
-                    <div class="card card-blue">
-                        <div class="card-icon"><i class="fa-solid fa-hashtag"></i></div>
-                        <h4>Jumlah Ubin Salah Tempat</h4>
-                        <p>Untuk 8-puzzle: setiap ubin butuh minimal 1 gerakan — selalu ≤ gerakan aktual. <strong>Admissible.</strong></p>
-                    </div>
-                    <div class="card card-teal">
-                        <div class="card-icon"><i class="fa-solid fa-arrows-left-right"></i></div>
-                        <h4>Manhattan Distance</h4>
-                        <p>Jumlah gerak horizontal + vertikal setiap ubin ke posisi tujuan. <strong>Admissible</strong> (lebih tajam dari jumlah ubin salah).</p>
-                    </div>
-                    <div class="card card-red">
-                        <div class="card-icon"><i class="fa-solid fa-ban"></i></div>
-                        <h4>Contoh TIDAK Admissible</h4>
-                        <p>h(n) = 2 × jarak_sld. Bisa melebihi biaya aktual pada jalan lurus — <strong>tidak admissible.</strong></p>
-                    </div>
-                </div>
-
-                <h3>Memeriksa Admissible: Graf Latihan S–G</h3>
-                <p>Untuk membuktikan heuristik admissible pada graf kecil, bandingkan h(n) dengan biaya jalur termurah h*(n) dari setiap simpul ke G. Pada graf Latihan 1, semua simpul memenuhi h(n) ≤ h*(n), jadi heuristiknya <strong>admissible</strong> dan A* pada Latihan 2 dijamin menemukan rute optimal (biaya 26).</p>
-                <table>
-                    <thead><tr><th>n</th><th>S</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>H</th><th>I</th><th>J</th><th>G</th></tr></thead>
-                    <tbody>
-                        <tr><td><strong>h(n)</strong></td><td>20</td><td>21</td><td>15</td><td>8</td><td>14</td><td>5</td><td>4</td><td>6</td><td>3</td><td>2</td><td>0</td></tr>
-                        <tr><td><strong>h*(n)</strong></td><td>26</td><td>22</td><td>19</td><td>16</td><td>17</td><td>8</td><td>8</td><td>12</td><td>6</td><td>2</td><td>0</td></tr>
-                    </tbody>
-                </table>
-                <div class="warning-box">
-                    <strong><i class="fa-solid fa-ban"></i> Contoh penyangkalan dari bagian 7:</strong>
-                    <p style="margin-top:6px;">Pada A* 8-puzzle, h yang ikut menghitung blank memberi h(awal) = 3, padahal solusinya hanya 2 gerakan. Satu contoh h(n) &gt; h*(n) sudah cukup untuk menunjukkan bahwa heuristik itu <strong>tidak admissible</strong>.</p>
-                </div>
-
-                <h3>Lab Heuristik: Apa yang Terjadi Jika h(n) &gt; h*(n)? <span class="badge badge-new">Interaktif</span></h3>
-                <p>Grid berikut adalah masalah rute sederhana: bergerak ke atas, bawah, kiri, atau kanan dengan biaya 1 per langkah; petak gelap adalah dinding. Heuristik yang dipilih adalah <strong>Manhattan × 2</strong>. Petak berbingkai merah menandai h(n) &gt; h*(n), jadi heuristik ini <em>tidak admissible</em>. Akibatnya A* bergegas lurus ke arah tujuan, tertahan dinding, lalu lintasan yang ditemukannya lebih mahal dari lintasan optimal.</p>
-                <ul>
-                    <li>Ganti heuristik ke <strong>Manhattan</strong>: bingkai merah hilang dan biaya kembali optimal.</li>
-                    <li>Geser nilai <strong>w</strong>: makin besar w, makin sedikit simpul diekspansi — tetapi optimalitas dikorbankan. Inilah <em>weighted A*</em>, yang sengaja dipakai ketika kecepatan lebih penting daripada solusi terbaik.</li>
-                    <li>Klik atau seret pada grid untuk menambah dan menghapus dinding, lalu amati perubahannya.</li>
-                </ul>
-                <div data-viz="grid-lab" data-heuristic="weighted" data-weight="2"></div>
-
-                <h3>Verifikasi Admissible: Contoh 8-Puzzle</h3>
-                <div class="demo-box">
-                    <h5>Heuristik h₁ = Jumlah ubin salah tempat</h5>
-                    <div style="display:flex; gap:20px; flex-wrap:wrap; justify-content:center; margin:10px 0; align-items:center;">
-                        <div>
-                            <p style="text-align:center; font-size:0.85em; font-weight:600; color:#1565c0; margin-bottom:6px;">Keadaan Saat Ini</p>
-                            <div style="display:grid; grid-template-columns:repeat(3,42px); gap:2px;">
-                                <div style="background:#1565c0;color:white;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-weight:700;">8</div>
-                                <div style="background:#c62828;color:white;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-weight:700;">1</div>
-                                <div style="background:#2e7d32;color:white;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-weight:700;">3</div>
-                                <div style="background:#c62828;color:white;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-weight:700;">4</div>
-                                <div style="background:#e3f2fd;width:42px;height:42px;border-radius:4px;border:2px dashed #1565c0;"></div>
-                                <div style="background:#2e7d32;color:white;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-weight:700;">2</div>
-                                <div style="background:#c62828;color:white;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-weight:700;">7</div>
-                                <div style="background:#c62828;color:white;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-weight:700;">6</div>
-                                <div style="background:#c62828;color:white;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-weight:700;">5</div>
-                            </div>
-                        </div>
-                        <div style="font-size:1.5em; color:#1565c0;">⟶</div>
-                        <div>
-                            <p style="text-align:center; font-size:0.85em; font-weight:600; color:#2e7d32; margin-bottom:6px;">Tujuan</p>
-                            <div style="display:grid; grid-template-columns:repeat(3,42px); gap:2px;">
-                                <div style="background:#e3f2fd;width:42px;height:42px;border-radius:4px;border:2px dashed #1565c0;"></div>
-                                <div style="background:#2e7d32;color:white;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-weight:700;">1</div>
-                                <div style="background:#2e7d32;color:white;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-weight:700;">2</div>
-                                <div style="background:#2e7d32;color:white;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-weight:700;">3</div>
-                                <div style="background:#2e7d32;color:white;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-weight:700;">4</div>
-                                <div style="background:#2e7d32;color:white;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-weight:700;">5</div>
-                                <div style="background:#2e7d32;color:white;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-weight:700;">6</div>
-                                <div style="background:#2e7d32;color:white;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-weight:700;">7</div>
-                                <div style="background:#2e7d32;color:white;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-weight:700;">8</div>
-                            </div>
-                        </div>
-                    </div>
-                    <div style="margin-top:10px; padding:10px; background:#e3f2fd; border-radius:6px; font-size:0.9em;">
-                        <p>Ubin salah tempat (merah): <strong>8, 4, 7, 6, 5</strong> = <strong style="color:#1565c0;">h₁ = 5</strong></p>
-                        <p>Ubin benar (hijau): <strong>1, 3, 2</strong> (sudah di posisi tujuan)</p>
-                        <p>h₁ = 5 ≤ h*(n) karena setiap ubin butuh minimal 1 gerakan. <strong style="color:#2e7d32;"><i class="fa-solid fa-check"></i> Admissible</strong></p>
-                    </div>
+                <h3 id="ringkas-gbfs-astar">Rangkuman: GBFS dan A*</h3>
+                <div class="tbl-wrap">
+                    <table class="small-table">
+                        <thead><tr><th></th><th>GBFS, f(n) = h(n)</th><th>A*, f(n) = g(n) + h(n)</th></tr></thead>
+                        <tbody>
+                            <tr><td>Memilih</td><td>Simpul di OPEN dengan h terkecil, yang tampak paling dekat ke G</td><td>Simpul di OPEN dengan g + h terkecil</td></tr>
+                            <tr><td>Jarak yang sudah ditempuh</td><td>Diabaikan</td><td>Dihitung; simpul diperbarui bila ada jalan yang lebih murah</td></tr>
+                            <tr><td>Hasil</td><td>Cepat, tetapi rute belum tentu terpendek</td><td>Rute terpendek dijamin bila h tidak melebihi jarak sebenarnya</td></tr>
+                            <tr><td>Graf Latihan 1</td><td>Urutan perluas S, C, H, I, G. Rute S → C → H → I → G, jarak 28</td><td>Urutan perluas S, C, H, B, D, H, I, A, G. Rute S → A → G, jarak 26</td></tr>
+                            <tr><td>Graf Latihan 2</td><td>Rute S → B → K → G, jarak 105</td><td>Rute S → A → B → F → K → G, jarak 95</td></tr>
+                        </tbody>
+                    </table>
                 </div>
             </section>
 
-
-            <section id="konsisten">
-                <h2>9. Konsistensi (Monotonicity) <span class="badge badge-hard">Teorema</span></h2>
-
-                <div class="info-box">
-                    <strong><i class="fa-solid fa-thumbtack"></i> Definisi Konsistensi:</strong>
-                    <p style="margin-top:6px;">Heuristik <em>h(n)</em> dikatakan <strong>konsisten</strong> (atau <em>monotone</em>) jika untuk setiap simpul <em>n</em> dan setiap penerus <em>n'</em> melalui aksi <em>a</em>:</p>
-                    <p style="text-align:center; font-family:'Consolas',monospace; font-size:1.1em; color:#1565c0; margin:10px 0;">h(n) ≤ cost(n, a, n') + h(n')</p>
-                    <p>Ini adalah bentuk <em>ketidaksamaan segitiga</em> — estimasi biaya dari n tidak boleh melebihi biaya satu langkah ke n' ditambah estimasi dari n'.</p>
-                </div>
-
-                <h3>Visualisasi Konsistensi</h3>
-                <div class="tree-svg-wrap">
-                    <svg width="340" height="180" viewBox="0 0 340 180">
-                        <line x1="90"  y1="60"  x2="230" y2="130" class="edge"/>
-                        <line x1="90"  y1="60"  x2="300" y2="60"  class="edge" stroke-dasharray="6,4"/>
-
-                        <circle cx="90"  cy="60"  r="25" class="node-default"/>
-                        <text x="90"  y="65"  class="node-text" text-anchor="middle" font-size="12">n</text>
-
-                        <circle cx="230" cy="130" r="25" class="node-current"/>
-                        <text x="230" y="135" class="node-text" text-anchor="middle" font-size="11">n'</text>
-
-                        <circle cx="300" cy="60"  r="25" class="node-goal"/>
-                        <text x="300" y="65"  class="node-text" text-anchor="middle" font-size="10">Goal</text>
-
-                        <text x="140" y="105" class="edge-cost">c(n,a,n')</text>
-                        <text x="90"  y="40"  class="h-val" text-anchor="middle">h(n)</text>
-                        <text x="230" y="115" class="h-val" text-anchor="middle">h(n')</text>
-
-                        <!-- triangle inequality annotation -->
-                        <text x="170" y="170" fill="#1565c0" font-size="12" text-anchor="middle"
-                              font-family="'Segoe UI', sans-serif">
-                            h(n) ≤ c(n,a,n') + h(n')
-                        </text>
-                    </svg>
-                </div>
-
-                <h3>Contoh Pelanggaran: Graf Latihan S–G</h3>
-                <p>Periksa setiap sisi graf Latihan 1. Hampir semua sisi memenuhi ketidaksamaan segitiga, kecuali sisi D–H:</p>
-                <p style="text-align:center; font-family:'Consolas',monospace; font-size:1.05em; color:#c62828; margin:10px 0;">h(D) = 14 &gt; c(D, H) + h(H) = 5 + 6 = 11</p>
-                <p>Jadi heuristik ini <strong>admissible tetapi tidak konsisten</strong>. Akibatnya terlihat pada Latihan 2: A* mengambil H lebih dahulu lewat S → C → H (g = 16, f = 22). Sesudah itu ditemukan jalur S → B → D → H yang lebih murah (g = 15), sehingga H harus <em>dibuka kembali</em> dari Closed dan nilai f-nya turun menjadi 21. Dengan heuristik yang konsisten, nilai f simpul yang diambil tidak pernah turun, dan simpul di Closed tidak perlu dibuka kembali.</p>
-
-                <h3>Hubungan Konsistensi dengan Admissible dan Optimalitas</h3>
-                <table>
-                    <thead>
-                        <tr><th>Properti</th><th>Definisi</th><th>Implikasi</th></tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td><strong>Admissible</strong></td>
-                            <td>h(n) ≤ h*(n) untuk semua n</td>
-                            <td>A* pada pohon pencarian menghasilkan solusi optimal</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Konsisten</strong></td>
-                            <td>h(n) ≤ c(n,a,n') + h(n') untuk semua n, a, n'</td>
-                            <td>A* pada graf pencarian menghasilkan solusi optimal; nilai f tidak pernah turun sepanjang lintasan</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Hubungan</strong></td>
-                            <td colspan="2">Konsisten ⟹ Admissible. Admissible tidak selalu konsisten, tapi hampir selalu dalam praktik.</td>
-                        </tr>
-                    </tbody>
-                </table>
-
-                <div class="success-box">
-                    <strong><i class="fa-solid fa-circle-check"></i> Jika h konsisten:</strong>
-                    <ul style="margin-top:8px;">
-                        <li>Nilai f(n) tidak pernah menurun sepanjang lintasan yang dipilih A*.</li>
-                        <li>Setiap simpul yang diekspansi A* pasti melalui lintasan optimal ke simpul tersebut.</li>
-                        <li>A* pada graf pencarian (dengan explored set) tetap optimal — tidak perlu periksa ulang simpul yang sudah diekspansi.</li>
-                    </ul>
-                </div>
-            </section>
-
-
-            <section id="desain-h">
-                <h2>10. Merancang Fungsi Heuristik <span class="badge badge-tip">Teknik</span></h2>
-
-                <p>Merancang heuristik yang baik adalah seni sekaligus ilmu dalam AI. Heuristik yang terlalu lemah membuat A* lambat; heuristik yang tidak admissible membuat A* tidak optimal.</p>
-
-                <h3>Teknik 1: Masalah yang Dilonggarkan (Relaxed Problem)</h3>
-                <div class="info-box">
-                    <strong><i class="fa-solid fa-lightbulb"></i> Ide:</strong>
-                    <p style="margin-top:6px;">Buat versi masalah yang lebih mudah dengan <em>menghapus sebagian batasan</em>. Biaya optimal masalah yang dilonggarkan selalu ≤ biaya masalah asli → otomatis admissible!</p>
-                </div>
-
-                <div class="card-grid">
-                    <div class="card card-blue">
-                        <div class="card-icon"><i class="fa-solid fa-puzzle-piece"></i></div>
-                        <h4>8-Puzzle: h₁</h4>
-                        <p><strong>Batasan dihapus:</strong> Ubin bisa dipindah ke mana saja (bukan hanya ke ruang kosong).<br>
-                        → <em>h₁ = jumlah ubin salah tempat.</em></p>
-                    </div>
-                    <div class="card card-green">
-                        <div class="card-icon"><i class="fa-solid fa-map"></i></div>
-                        <h4>8-Puzzle: h₂</h4>
-                        <p><strong>Batasan dihapus:</strong> Ubin bisa melewati ubin lain (hanya tidak bisa diagonal).<br>
-                        → <em>h₂ = Manhattan distance.</em></p>
-                    </div>
-                    <div class="card card-orange">
-                        <div class="card-icon"><i class="fa-solid fa-dove"></i></div>
-                        <h4>Peta Rute: h_SLD</h4>
-                        <p><strong>Batasan dihapus:</strong> Boleh terbang garis lurus, tidak perlu ikuti jalan.<br>
-                        → <em>h_SLD = jarak garis lurus ke tujuan.</em></p>
-                    </div>
-                    <div class="card card-purple">
-                        <div class="card-icon"><i class="fa-solid fa-link"></i></div>
-                        <h4>Rute String: Jaccard</h4>
-                        <p><strong>Integrasi penelitian [Ref. 23]:</strong> Jaccard similarity sebagai heuristik jarak edit kata — masalah yang dilonggarkan dari edit distance.<br></p>
-                    </div>
-                </div>
-
-                <h3>Teknik 2: Heuristik Komposit (Maksimum)</h3>
-                <pre><code><span class="cm"># Jika punya beberapa heuristik admissible, ambil maksimumnya</span>
-<span class="cm"># Hasilnya tetap admissible dan lebih tajam!</span>
-
-<span class="kw">def</span> <span class="fn">h_composite</span>(state):
-    h1 = <span class="fn">misplaced_tiles</span>(state)    <span class="cm"># h₁: ubin salah tempat</span>
-    h2 = <span class="fn">manhattan_distance</span>(state)  <span class="cm"># h₂: Manhattan distance</span>
-    <span class="kw">return</span> <span class="fn">max</span>(h1, h2)              <span class="cm"># max tetap admissible, lebih tajam</span>
-
-<span class="cm"># Mengapa max admissible?</span>
-<span class="cm"># h1 ≤ h*(n) dan h2 ≤ h*(n)</span>
-<span class="cm"># → max(h1, h2) ≤ h*(n)  ✓</span></code></pre>
-
-                <h3>Teknik 3: Heuristik dari Pola Database</h3>
-                <div class="info-box">
-                    <strong>Pattern Database Heuristics:</strong>
-                    <p style="margin-top:6px;">Pra-komputasi biaya optimal untuk sub-masalah (misalnya, hanya gerakan ubin 1–4) dan simpan dalam database. Biaya sub-masalah selalu ≤ biaya masalah penuh → admissible dan sangat tajam. Digunakan untuk memecahkan 15-puzzle dan 24-puzzle.</p>
-                </div>
-
-                <h3>Checklist Heuristik yang Baik</h3>
-                <div class="algo-steps">
-                    <div class="algo-step">
-                        <div class="step-num">✓</div>
-                        <div class="step-content">
-                            <strong>h(goal) = 0</strong>
-                            <p>Heuristik harus bernilai 0 di semua keadaan tujuan.</p>
-                        </div>
-                    </div>
-                    <div class="algo-step">
-                        <div class="step-num">✓</div>
-                        <div class="step-content">
-                            <strong>h(n) ≥ 0 untuk semua n</strong>
-                            <p>Nilai heuristik tidak boleh negatif.</p>
-                        </div>
-                    </div>
-                    <div class="algo-step">
-                        <div class="step-num">✓</div>
-                        <div class="step-content">
-                            <strong>h(n) ≤ h*(n) — Admissible</strong>
-                            <p>Tidak pernah melebih-lebihkan biaya sebenarnya ke tujuan.</p>
-                        </div>
-                    </div>
-                    <div class="algo-step">
-                        <div class="step-num">✓</div>
-                        <div class="step-content">
-                            <strong>Efisien dihitung</strong>
-                            <p>Waktu komputasi h(n) harus jauh lebih kecil dari biaya pencarian. O(1) atau O(n) lebih baik dari O(n²).</p>
-                        </div>
-                    </div>
-                    <div class="algo-step">
-                        <div class="step-num">✓</div>
-                        <div class="step-content">
-                            <strong>Tajam (h lebih besar = lebih baik)</strong>
-                            <p>Di antara dua heuristik admissible, pilih yang nilainya lebih besar — ia lebih mendekati h*(n) dan mengurangi simpul yang diekspansi.</p>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-
-            <section id="dominasi">
-                <h2>11. Dominasi Heuristik <span class="badge">Analisis</span></h2>
-
-                <div class="info-box">
-                    <strong><i class="fa-solid fa-thumbtack"></i> Definisi Dominasi:</strong>
-                    <p style="margin-top:6px;">Heuristik <em>h₂</em> <strong>mendominasi</strong> <em>h₁</em> jika untuk semua simpul <em>n</em>:</p>
-                    <p style="text-align:center; font-family:'Consolas',monospace; font-size:1.1em; color:#1565c0; margin:10px 0;">h₂(n) ≥ h₁(n)  (dan keduanya admissible)</p>
-                    <p>Heuristik yang lebih dominan <strong>selalu menghasilkan lebih sedikit simpul diekspansi</strong> oleh A*.</p>
-                </div>
-
-                <h3>Perbandingan h₁ vs h₂ pada 8-Puzzle</h3>
-                <table>
-                    <thead>
-                        <tr><th>Kedalaman Solusi</th><th>h₁ (Ubin Salah)</th><th>h₂ (Manhattan)</th><th>Rasio Pengurangan</th></tr>
-                    </thead>
-                    <tbody>
-                        <tr><td>2</td><td>6 simpul</td><td>6 simpul</td><td>—</td></tr>
-                        <tr><td>4</td><td>13 simpul</td><td>12 simpul</td><td>~8%</td></tr>
-                        <tr><td>8</td><td>39 simpul</td><td>25 simpul</td><td>~36%</td></tr>
-                        <tr><td>12</td><td>227 simpul</td><td>73 simpul</td><td>~68%</td></tr>
-                        <tr><td>16</td><td>1.301 simpul</td><td>211 simpul</td><td>~84%</td></tr>
-                        <tr><td>20</td><td>7.276 simpul</td><td>676 simpul</td><td>~91%</td></tr>
-                        <tr><td>24</td><td>39.135 simpul</td><td>1.641 simpul</td><td>~96%</td></tr>
-                    </tbody>
-                </table>
-
-                <p>Karena h₂ (Manhattan) ≥ h₁ (ubin salah tempat) untuk semua keadaan, h₂ mendominasi h₁. Hasilnya: A* dengan h₂ mengekspansi jauh lebih sedikit simpul, terutama pada kedalaman besar.</p>
-
-                <h3>Visualisasi Pengaruh Kekuatan Heuristik</h3>
-                <div class="demo-box">
-                    <h5>Jumlah simpul diekspansi pada kedalaman 20 (8-Puzzle)</h5>
-                    <div style="margin-top:10px;">
-                        <div class="dom-row">
-                            <div class="dom-label">h = 0 (UCS)</div>
-                            <div class="dom-bar" style="width:95%; background:#c62828;">~10⁶ simpul</div>
-                        </div>
-                        <div class="dom-row">
-                            <div class="dom-label">h₁ = misplaced</div>
-                            <div class="dom-bar" style="width:45%; background:#e65100;">7.276 simpul</div>
-                        </div>
-                        <div class="dom-row">
-                            <div class="dom-label">h₂ = Manhattan</div>
-                            <div class="dom-bar" style="width:15%; background:#1565c0;">676 simpul</div>
-                        </div>
-                        <div class="dom-row">
-                            <div class="dom-label">h = h* (sempurna)</div>
-                            <div class="dom-bar" style="width:5%; background:#2e7d32;">~20 simpul</div>
-                        </div>
-                    </div>
-                    <p style="font-size:0.82em; color:#666; margin-top:8px;">h = 0 setara UCS (tanpa heuristik). h = h* adalah batas ideal — A* hanya ekspansi simpul pada lintasan optimal.</p>
-                </div>
-
-                <h3>Lab Heuristik: Bandingkan Ketajaman Heuristik <span class="badge badge-new">Interaktif</span></h3>
-                <p>Pada grid dengan gerak empat arah, ketiga heuristik berikut admissible dan saling mendominasi: 0 ≤ h<sub>Euclid</sub>(n) ≤ h<sub>Manhattan</sub>(n) ≤ h*(n). Grafik di panel kanan menjalankan A* dengan setiap heuristik pada grid yang sama. Makin tajam heuristiknya, makin sedikit simpul yang diekspansi, sementara biayanya tetap optimal. Tekan <strong>Jalankan</strong> untuk melihat urutan ekspansinya.</p>
-                <div data-viz="grid-lab" data-heuristic="manhattan"></div>
-                <div class="viz-link">
-                    <i class="fa-solid fa-up-right-from-square"></i>
-                    <div><p><strong>Eksplorasi lanjutan:</strong> <a href="https://jsurrea.github.io/aima-visualizations/chapter-03/" target="_blank" rel="noopener">AIMA Visualizations — Bab 3</a>, bagian <em>Heuristic Functions</em> (lab heuristik pada grid 8×8 dengan pembanding BFS) dan bagian <em>Example Problems</em> (8-puzzle interaktif). Bahasa Inggris.</p></div>
-                </div>
-
-                <div class="success-box">
-                    <strong><i class="fa-solid fa-circle-check"></i> Kesimpulan Dominasi:</strong>
-                    <p style="margin-top:6px;">Semakin tajam heuristik (semakin mendekati h*), semakin dekat A* ke <em>pencarian optimal</em> yang hanya mengekspansi simpul pada lintasan solusi. Di sinilah nilai dari heuristik yang dirancang dengan cermat.</p>
-                </div>
-            </section>
 
 
             <!-- ============================================================ -->
             <!-- 12. Hill Climbing -->
             <!-- ============================================================ -->
             <section id="hill-climbing">
-                <h2>12. Hill Climbing (HC) <span class="badge badge-algo">04 · Algoritma</span></h2>
+                <h2>8. Hill Climbing (HC) <span class="badge badge-algo">04 · Algoritma</span></h2>
 
                 <figure class="slide-fig">
                     <img src="img/hc-pendaki-kabut.jpg" alt="Pendaki di punggung gunung bersalju, dua pendaki di tengah kabut tebal, dan pendaki yang melompat di puncak tebing" width="616" height="423" loading="lazy">
@@ -1921,7 +1629,7 @@ j = <span class="fn">steepest_hc</span>(romania, SLD, <span class="st">'Timisoar
             <!-- 13. Steepest-Ascent HC -->
             <!-- ============================================================ -->
             <section id="steepest">
-                <h2>13. Steepest-Ascent Hill Climbing (St-HC) <span class="badge badge-algo">04 · Algoritma</span></h2>
+                <h2>9. Steepest-Ascent Hill Climbing (St-HC) <span class="badge badge-algo">04 · Algoritma</span></h2>
 
                 <p>Metode ini mirip dengan simple hill climbing. Perbedaannya:</p>
                 <ul>
@@ -2015,6 +1723,24 @@ j = <span class="fn">steepest_hc</span>(romania, SLD, <span class="st">'Timisoar
                     <p>Gunakan metode <strong>Steepest Hill Climbing</strong> untuk menentukan rute yang harus dilalui dari <strong>S</strong> ke <strong>G</strong> pada graf Latihan 1, dengan jarak garis lurus ke G sebagai heuristik. Tuliskan semua successor beserta nilai h-nya pada setiap langkah.</p>
                 </div>
                 <div data-viz="sg-graph" data-algo="steepest" data-algos="steepest"></div>
+
+                <h3 id="hc-latihan5">Latihan 5 <span class="badge badge-tip">Latihan</span></h3>
+                <div class="demo-box">
+                    <p>Gunakan metode <strong>Steepest Hill Climbing</strong> untuk menentukan rute dari S ke G pada graf Contoh A* (graf Latihan 2 GBFS). Estimasi heuristik h tertera di setiap simpul.</p>
+                </div>
+                <details class="kunci"><summary>Lihat penyelesaian</summary>
+                <div class="tbl-wrap">
+                    <table class="small-table">
+                        <thead><tr><th>Langkah</th><th>Posisi</th><th>Tetangga yang dievaluasi (h)</th><th>Rute dan biaya</th><th>Keputusan</th></tr></thead>
+                        <tbody>
+                            <tr><td>1</td><td>S (h = 80)</td><td>A 80, B 60, C 70, D 85, E 74</td><td>S, B; 25</td><td>h(B) = 60 &lt; 80, pindah ke B</td></tr>
+                            <tr><td>2</td><td>B (h = 60)</td><td>A 80, F 70, K 30 (S sudah dilalui)</td><td>S, B, K; 25 + 50 = 75</td><td>h(K) = 30 &lt; 60, pindah ke K</td></tr>
+                            <tr><td>3</td><td>K (h = 30)</td><td>F 70, G 0 (B sudah dilalui)</td><td>S, B, K, G; 105</td><td>G adalah tujuan</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>Rute: <strong>S → B → K → G</strong>, jarak <strong>105</strong>, lebih panjang dari hasil A* (95): hill climbing tidak menjamin rute optimal.</p>
+                </details>
 
                 <h3>Pelengkap: Simulated Annealing dan Generate and Test</h3>
                 <div class="info-box">
@@ -2135,7 +1861,7 @@ Goal tercapai.</pre>
             </section>
 
             <section id="perbandingan">
-                <h2>14. Perbandingan: Greedy BFS vs A* vs UCS vs Hill Climbing <span class="badge">Ringkasan</span></h2>
+                <h2>10. Perbandingan: Greedy BFS vs A* vs UCS vs Hill Climbing <span class="badge">Ringkasan</span></h2>
 
                 <div class="compare-cols">
                     <div class="compare-col greedy">
@@ -2224,6 +1950,379 @@ Goal tercapai.</pre>
                 </div>
             </section>
 
+            <section id="admissible">
+                <h2>11. Tambahan: Sifat Admissible (Dapat Diterima) <span class="badge badge-hard">Pembuktian</span></h2>
+
+                <div class="info-box">
+                    <strong><i class="fa-solid fa-thumbtack"></i> Definisi Admissible:</strong>
+                    <p style="margin-top:6px;">Fungsi heuristik <em>h(n)</em> dikatakan <strong>admissible</strong> jika untuk setiap simpul <em>n</em>:</p>
+                    <p style="text-align:center; font-family:'Consolas',monospace; font-size:1.2em; color:#1565c0; margin:10px 0;">h(n) ≤ h*(n)</p>
+                    <p>di mana <em>h*(n)</em> adalah biaya aktual (sesungguhnya) dari <em>n</em> ke tujuan. Heuristik admissible <strong>tidak pernah melebih-lebihkan</strong> biaya yang sebenarnya.</p>
+                </div>
+
+                <h3>Teorema: A* dengan Heuristik Admissible adalah Optimal</h3>
+                <div style="background:#f5f8ff; border-radius:10px; padding:20px; margin:15px 0; border:1px solid #b0c4de;">
+                    <p><strong>Teorema:</strong> Jika h(n) admissible, maka A* pada pohon pencarian <em>pasti menemukan solusi optimal</em>.</p>
+                    <br>
+                    <p><strong>Sketsa Bukti (Kontradiksi):</strong></p>
+                    <div class="proof-step">
+                        <div class="proof-icon"><span class="step-num">1</span></div>
+                        <div class="proof-body">
+                            <strong>Misalkan A* mengembalikan solusi suboptimal G₂</strong>
+                            <p>Dengan biaya lintasan f(G₂) = g(G₂) &gt; C* (biaya solusi optimal G₁).</p>
+                        </div>
+                    </div>
+                    <div class="proof-step">
+                        <div class="proof-icon"><span class="step-num">2</span></div>
+                        <div class="proof-body">
+                            <strong>Pasti ada simpul n di frontier pada lintasan menuju G₁</strong>
+                            <p>Karena G₁ belum diekspansi, ada simpul n pada lintasan optimal yang masih di frontier.</p>
+                        </div>
+                    </div>
+                    <div class="proof-step">
+                        <div class="proof-icon"><span class="step-num">3</span></div>
+                        <div class="proof-body">
+                            <strong>f(n) ≤ C* karena h admissible</strong>
+                            <p>f(n) = g(n) + h(n) ≤ g(n) + h*(n) = C* (karena h(n) ≤ h*(n)).</p>
+                        </div>
+                    </div>
+                    <div class="proof-step">
+                        <div class="proof-icon"><span class="step-num">4</span></div>
+                        <div class="proof-body">
+                            <strong>Kontradiksi: f(n) ≤ C* &lt; g(G₂) = f(G₂)</strong>
+                            <p>Artinya A* seharusnya memilih n sebelum G₂ — kontradiksi dengan asumsi bahwa G₂ dipilih. ∎</p>
+                        </div>
+                    </div>
+                </div>
+
+                <h3>Contoh Heuristik Admissible</h3>
+                <div class="card-grid">
+                    <div class="card card-green">
+                        <div class="card-icon"><i class="fa-solid fa-ruler"></i></div>
+                        <h4>Jarak Garis Lurus (SLD)</h4>
+                        <p>Untuk masalah rute peta: SLD selalu ≤ jarak jalan sebenarnya. <strong>Admissible.</strong></p>
+                    </div>
+                    <div class="card card-blue">
+                        <div class="card-icon"><i class="fa-solid fa-hashtag"></i></div>
+                        <h4>Jumlah Ubin Salah Tempat</h4>
+                        <p>Untuk 8-puzzle: setiap ubin butuh minimal 1 gerakan — selalu ≤ gerakan aktual. <strong>Admissible.</strong></p>
+                    </div>
+                    <div class="card card-teal">
+                        <div class="card-icon"><i class="fa-solid fa-arrows-left-right"></i></div>
+                        <h4>Manhattan Distance</h4>
+                        <p>Jumlah gerak horizontal + vertikal setiap ubin ke posisi tujuan. <strong>Admissible</strong> (lebih tajam dari jumlah ubin salah).</p>
+                    </div>
+                    <div class="card card-red">
+                        <div class="card-icon"><i class="fa-solid fa-ban"></i></div>
+                        <h4>Contoh TIDAK Admissible</h4>
+                        <p>h(n) = 2 × jarak_sld. Bisa melebihi biaya aktual pada jalan lurus — <strong>tidak admissible.</strong></p>
+                    </div>
+                </div>
+
+                <h3>Memeriksa Admissible: Graf Latihan S–G</h3>
+                <p>Untuk membuktikan heuristik admissible pada graf kecil, bandingkan h(n) dengan biaya jalur termurah h*(n) dari setiap simpul ke G. Pada graf Latihan 1, semua simpul memenuhi h(n) ≤ h*(n), jadi heuristiknya <strong>admissible</strong> dan A* pada Latihan 2 dijamin menemukan rute optimal (biaya 26).</p>
+                <table>
+                    <thead><tr><th>n</th><th>S</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>H</th><th>I</th><th>J</th><th>G</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>h(n)</strong></td><td>20</td><td>21</td><td>15</td><td>8</td><td>14</td><td>5</td><td>4</td><td>6</td><td>3</td><td>2</td><td>0</td></tr>
+                        <tr><td><strong>h*(n)</strong></td><td>26</td><td>22</td><td>19</td><td>16</td><td>17</td><td>8</td><td>8</td><td>12</td><td>6</td><td>2</td><td>0</td></tr>
+                    </tbody>
+                </table>
+                <div class="warning-box">
+                    <strong><i class="fa-solid fa-ban"></i> Contoh penyangkalan dari bagian 7:</strong>
+                    <p style="margin-top:6px;">Pada A* 8-puzzle, h yang ikut menghitung blank memberi h(awal) = 3, padahal solusinya hanya 2 gerakan. Satu contoh h(n) &gt; h*(n) sudah cukup untuk menunjukkan bahwa heuristik itu <strong>tidak admissible</strong>.</p>
+                </div>
+
+                <h3>Lab Heuristik: Apa yang Terjadi Jika h(n) &gt; h*(n)? <span class="badge badge-new">Interaktif</span></h3>
+                <p>Grid berikut adalah masalah rute sederhana: bergerak ke atas, bawah, kiri, atau kanan dengan biaya 1 per langkah; petak gelap adalah dinding. Heuristik yang dipilih adalah <strong>Manhattan × 2</strong>. Petak berbingkai merah menandai h(n) &gt; h*(n), jadi heuristik ini <em>tidak admissible</em>. Akibatnya A* bergegas lurus ke arah tujuan, tertahan dinding, lalu lintasan yang ditemukannya lebih mahal dari lintasan optimal.</p>
+                <ul>
+                    <li>Ganti heuristik ke <strong>Manhattan</strong>: bingkai merah hilang dan biaya kembali optimal.</li>
+                    <li>Geser nilai <strong>w</strong>: makin besar w, makin sedikit simpul diekspansi — tetapi optimalitas dikorbankan. Inilah <em>weighted A*</em>, yang sengaja dipakai ketika kecepatan lebih penting daripada solusi terbaik.</li>
+                    <li>Klik atau seret pada grid untuk menambah dan menghapus dinding, lalu amati perubahannya.</li>
+                </ul>
+                <div data-viz="grid-lab" data-heuristic="weighted" data-weight="2"></div>
+
+                <h3>Verifikasi Admissible: Contoh 8-Puzzle</h3>
+                <div class="demo-box">
+                    <h5>Heuristik h₁ = Jumlah ubin salah tempat</h5>
+                    <div style="display:flex; gap:20px; flex-wrap:wrap; justify-content:center; margin:10px 0; align-items:center;">
+                        <div>
+                            <p style="text-align:center; font-size:0.85em; font-weight:600; color:#1565c0; margin-bottom:6px;">Keadaan Saat Ini</p>
+                            <div style="display:grid; grid-template-columns:repeat(3,42px); gap:2px;">
+                                <div style="background:#1565c0;color:white;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-weight:700;">8</div>
+                                <div style="background:#c62828;color:white;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-weight:700;">1</div>
+                                <div style="background:#2e7d32;color:white;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-weight:700;">3</div>
+                                <div style="background:#c62828;color:white;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-weight:700;">4</div>
+                                <div style="background:#e3f2fd;width:42px;height:42px;border-radius:4px;border:2px dashed #1565c0;"></div>
+                                <div style="background:#2e7d32;color:white;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-weight:700;">2</div>
+                                <div style="background:#c62828;color:white;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-weight:700;">7</div>
+                                <div style="background:#c62828;color:white;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-weight:700;">6</div>
+                                <div style="background:#c62828;color:white;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-weight:700;">5</div>
+                            </div>
+                        </div>
+                        <div style="font-size:1.5em; color:#1565c0;">⟶</div>
+                        <div>
+                            <p style="text-align:center; font-size:0.85em; font-weight:600; color:#2e7d32; margin-bottom:6px;">Tujuan</p>
+                            <div style="display:grid; grid-template-columns:repeat(3,42px); gap:2px;">
+                                <div style="background:#e3f2fd;width:42px;height:42px;border-radius:4px;border:2px dashed #1565c0;"></div>
+                                <div style="background:#2e7d32;color:white;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-weight:700;">1</div>
+                                <div style="background:#2e7d32;color:white;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-weight:700;">2</div>
+                                <div style="background:#2e7d32;color:white;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-weight:700;">3</div>
+                                <div style="background:#2e7d32;color:white;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-weight:700;">4</div>
+                                <div style="background:#2e7d32;color:white;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-weight:700;">5</div>
+                                <div style="background:#2e7d32;color:white;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-weight:700;">6</div>
+                                <div style="background:#2e7d32;color:white;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-weight:700;">7</div>
+                                <div style="background:#2e7d32;color:white;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-weight:700;">8</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="margin-top:10px; padding:10px; background:#e3f2fd; border-radius:6px; font-size:0.9em;">
+                        <p>Ubin salah tempat (merah): <strong>8, 4, 7, 6, 5</strong> = <strong style="color:#1565c0;">h₁ = 5</strong></p>
+                        <p>Ubin benar (hijau): <strong>1, 3, 2</strong> (sudah di posisi tujuan)</p>
+                        <p>h₁ = 5 ≤ h*(n) karena setiap ubin butuh minimal 1 gerakan. <strong style="color:#2e7d32;"><i class="fa-solid fa-check"></i> Admissible</strong></p>
+                    </div>
+                </div>
+            </section>
+
+
+            <section id="konsisten">
+                <h2>12. Tambahan: Konsistensi (Monotonicity) <span class="badge badge-hard">Teorema</span></h2>
+
+                <div class="info-box">
+                    <strong><i class="fa-solid fa-thumbtack"></i> Definisi Konsistensi:</strong>
+                    <p style="margin-top:6px;">Heuristik <em>h(n)</em> dikatakan <strong>konsisten</strong> (atau <em>monotone</em>) jika untuk setiap simpul <em>n</em> dan setiap penerus <em>n'</em> melalui aksi <em>a</em>:</p>
+                    <p style="text-align:center; font-family:'Consolas',monospace; font-size:1.1em; color:#1565c0; margin:10px 0;">h(n) ≤ cost(n, a, n') + h(n')</p>
+                    <p>Ini adalah bentuk <em>ketidaksamaan segitiga</em> — estimasi biaya dari n tidak boleh melebihi biaya satu langkah ke n' ditambah estimasi dari n'.</p>
+                </div>
+
+                <h3>Visualisasi Konsistensi</h3>
+                <div class="tree-svg-wrap">
+                    <svg width="340" height="180" viewBox="0 0 340 180">
+                        <line x1="90"  y1="60"  x2="230" y2="130" class="edge"/>
+                        <line x1="90"  y1="60"  x2="300" y2="60"  class="edge" stroke-dasharray="6,4"/>
+
+                        <circle cx="90"  cy="60"  r="25" class="node-default"/>
+                        <text x="90"  y="65"  class="node-text" text-anchor="middle" font-size="12">n</text>
+
+                        <circle cx="230" cy="130" r="25" class="node-current"/>
+                        <text x="230" y="135" class="node-text" text-anchor="middle" font-size="11">n'</text>
+
+                        <circle cx="300" cy="60"  r="25" class="node-goal"/>
+                        <text x="300" y="65"  class="node-text" text-anchor="middle" font-size="10">Goal</text>
+
+                        <text x="140" y="105" class="edge-cost">c(n,a,n')</text>
+                        <text x="90"  y="40"  class="h-val" text-anchor="middle">h(n)</text>
+                        <text x="230" y="115" class="h-val" text-anchor="middle">h(n')</text>
+
+                        <!-- triangle inequality annotation -->
+                        <text x="170" y="170" fill="#1565c0" font-size="12" text-anchor="middle"
+                              font-family="'Segoe UI', sans-serif">
+                            h(n) ≤ c(n,a,n') + h(n')
+                        </text>
+                    </svg>
+                </div>
+
+                <h3>Contoh Pelanggaran: Graf Latihan S–G</h3>
+                <p>Periksa setiap sisi graf Latihan 1. Hampir semua sisi memenuhi ketidaksamaan segitiga, kecuali sisi D–H:</p>
+                <p style="text-align:center; font-family:'Consolas',monospace; font-size:1.05em; color:#c62828; margin:10px 0;">h(D) = 14 &gt; c(D, H) + h(H) = 5 + 6 = 11</p>
+                <p>Jadi heuristik ini <strong>admissible tetapi tidak konsisten</strong>. Akibatnya terlihat pada Latihan 2: A* mengambil H lebih dahulu lewat S → C → H (g = 16, f = 22). Sesudah itu ditemukan jalur S → B → D → H yang lebih murah (g = 15), sehingga H harus <em>dibuka kembali</em> dari Closed dan nilai f-nya turun menjadi 21. Dengan heuristik yang konsisten, nilai f simpul yang diambil tidak pernah turun, dan simpul di Closed tidak perlu dibuka kembali.</p>
+
+                <h3>Hubungan Konsistensi dengan Admissible dan Optimalitas</h3>
+                <table>
+                    <thead>
+                        <tr><th>Properti</th><th>Definisi</th><th>Implikasi</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Admissible</strong></td>
+                            <td>h(n) ≤ h*(n) untuk semua n</td>
+                            <td>A* pada pohon pencarian menghasilkan solusi optimal</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Konsisten</strong></td>
+                            <td>h(n) ≤ c(n,a,n') + h(n') untuk semua n, a, n'</td>
+                            <td>A* pada graf pencarian menghasilkan solusi optimal; nilai f tidak pernah turun sepanjang lintasan</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Hubungan</strong></td>
+                            <td colspan="2">Konsisten ⟹ Admissible. Admissible tidak selalu konsisten, tapi hampir selalu dalam praktik.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="success-box">
+                    <strong><i class="fa-solid fa-circle-check"></i> Jika h konsisten:</strong>
+                    <ul style="margin-top:8px;">
+                        <li>Nilai f(n) tidak pernah menurun sepanjang lintasan yang dipilih A*.</li>
+                        <li>Setiap simpul yang diekspansi A* pasti melalui lintasan optimal ke simpul tersebut.</li>
+                        <li>A* pada graf pencarian (dengan explored set) tetap optimal — tidak perlu periksa ulang simpul yang sudah diekspansi.</li>
+                    </ul>
+                </div>
+            </section>
+
+
+            <section id="desain-h">
+                <h2>13. Tambahan: Merancang Fungsi Heuristik <span class="badge badge-tip">Teknik</span></h2>
+
+                <p>Merancang heuristik yang baik adalah seni sekaligus ilmu dalam AI. Heuristik yang terlalu lemah membuat A* lambat; heuristik yang tidak admissible membuat A* tidak optimal.</p>
+
+                <h3>Teknik 1: Masalah yang Dilonggarkan (Relaxed Problem)</h3>
+                <div class="info-box">
+                    <strong><i class="fa-solid fa-lightbulb"></i> Ide:</strong>
+                    <p style="margin-top:6px;">Buat versi masalah yang lebih mudah dengan <em>menghapus sebagian batasan</em>. Biaya optimal masalah yang dilonggarkan selalu ≤ biaya masalah asli → otomatis admissible!</p>
+                </div>
+
+                <div class="card-grid">
+                    <div class="card card-blue">
+                        <div class="card-icon"><i class="fa-solid fa-puzzle-piece"></i></div>
+                        <h4>8-Puzzle: h₁</h4>
+                        <p><strong>Batasan dihapus:</strong> Ubin bisa dipindah ke mana saja (bukan hanya ke ruang kosong).<br>
+                        → <em>h₁ = jumlah ubin salah tempat.</em></p>
+                    </div>
+                    <div class="card card-green">
+                        <div class="card-icon"><i class="fa-solid fa-map"></i></div>
+                        <h4>8-Puzzle: h₂</h4>
+                        <p><strong>Batasan dihapus:</strong> Ubin bisa melewati ubin lain (hanya tidak bisa diagonal).<br>
+                        → <em>h₂ = Manhattan distance.</em></p>
+                    </div>
+                    <div class="card card-orange">
+                        <div class="card-icon"><i class="fa-solid fa-dove"></i></div>
+                        <h4>Peta Rute: h_SLD</h4>
+                        <p><strong>Batasan dihapus:</strong> Boleh terbang garis lurus, tidak perlu ikuti jalan.<br>
+                        → <em>h_SLD = jarak garis lurus ke tujuan.</em></p>
+                    </div>
+                    <div class="card card-purple">
+                        <div class="card-icon"><i class="fa-solid fa-link"></i></div>
+                        <h4>Rute String: Jaccard</h4>
+                        <p><strong>Integrasi penelitian [Ref. 23]:</strong> Jaccard similarity sebagai heuristik jarak edit kata — masalah yang dilonggarkan dari edit distance.<br></p>
+                    </div>
+                </div>
+
+                <h3>Teknik 2: Heuristik Komposit (Maksimum)</h3>
+                <pre><code><span class="cm"># Jika punya beberapa heuristik admissible, ambil maksimumnya</span>
+<span class="cm"># Hasilnya tetap admissible dan lebih tajam!</span>
+
+<span class="kw">def</span> <span class="fn">h_composite</span>(state):
+    h1 = <span class="fn">misplaced_tiles</span>(state)    <span class="cm"># h₁: ubin salah tempat</span>
+    h2 = <span class="fn">manhattan_distance</span>(state)  <span class="cm"># h₂: Manhattan distance</span>
+    <span class="kw">return</span> <span class="fn">max</span>(h1, h2)              <span class="cm"># max tetap admissible, lebih tajam</span>
+
+<span class="cm"># Mengapa max admissible?</span>
+<span class="cm"># h1 ≤ h*(n) dan h2 ≤ h*(n)</span>
+<span class="cm"># → max(h1, h2) ≤ h*(n)  ✓</span></code></pre>
+
+                <h3>Teknik 3: Heuristik dari Pola Database</h3>
+                <div class="info-box">
+                    <strong>Pattern Database Heuristics:</strong>
+                    <p style="margin-top:6px;">Pra-komputasi biaya optimal untuk sub-masalah (misalnya, hanya gerakan ubin 1–4) dan simpan dalam database. Biaya sub-masalah selalu ≤ biaya masalah penuh → admissible dan sangat tajam. Digunakan untuk memecahkan 15-puzzle dan 24-puzzle.</p>
+                </div>
+
+                <h3>Checklist Heuristik yang Baik</h3>
+                <div class="algo-steps">
+                    <div class="algo-step">
+                        <div class="step-num">✓</div>
+                        <div class="step-content">
+                            <strong>h(goal) = 0</strong>
+                            <p>Heuristik harus bernilai 0 di semua keadaan tujuan.</p>
+                        </div>
+                    </div>
+                    <div class="algo-step">
+                        <div class="step-num">✓</div>
+                        <div class="step-content">
+                            <strong>h(n) ≥ 0 untuk semua n</strong>
+                            <p>Nilai heuristik tidak boleh negatif.</p>
+                        </div>
+                    </div>
+                    <div class="algo-step">
+                        <div class="step-num">✓</div>
+                        <div class="step-content">
+                            <strong>h(n) ≤ h*(n) — Admissible</strong>
+                            <p>Tidak pernah melebih-lebihkan biaya sebenarnya ke tujuan.</p>
+                        </div>
+                    </div>
+                    <div class="algo-step">
+                        <div class="step-num">✓</div>
+                        <div class="step-content">
+                            <strong>Efisien dihitung</strong>
+                            <p>Waktu komputasi h(n) harus jauh lebih kecil dari biaya pencarian. O(1) atau O(n) lebih baik dari O(n²).</p>
+                        </div>
+                    </div>
+                    <div class="algo-step">
+                        <div class="step-num">✓</div>
+                        <div class="step-content">
+                            <strong>Tajam (h lebih besar = lebih baik)</strong>
+                            <p>Di antara dua heuristik admissible, pilih yang nilainya lebih besar — ia lebih mendekati h*(n) dan mengurangi simpul yang diekspansi.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+            <section id="dominasi">
+                <h2>14. Tambahan: Dominasi Heuristik <span class="badge">Analisis</span></h2>
+
+                <div class="info-box">
+                    <strong><i class="fa-solid fa-thumbtack"></i> Definisi Dominasi:</strong>
+                    <p style="margin-top:6px;">Heuristik <em>h₂</em> <strong>mendominasi</strong> <em>h₁</em> jika untuk semua simpul <em>n</em>:</p>
+                    <p style="text-align:center; font-family:'Consolas',monospace; font-size:1.1em; color:#1565c0; margin:10px 0;">h₂(n) ≥ h₁(n)  (dan keduanya admissible)</p>
+                    <p>Heuristik yang lebih dominan <strong>selalu menghasilkan lebih sedikit simpul diekspansi</strong> oleh A*.</p>
+                </div>
+
+                <h3>Perbandingan h₁ vs h₂ pada 8-Puzzle</h3>
+                <table>
+                    <thead>
+                        <tr><th>Kedalaman Solusi</th><th>h₁ (Ubin Salah)</th><th>h₂ (Manhattan)</th><th>Rasio Pengurangan</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>2</td><td>6 simpul</td><td>6 simpul</td><td>—</td></tr>
+                        <tr><td>4</td><td>13 simpul</td><td>12 simpul</td><td>~8%</td></tr>
+                        <tr><td>8</td><td>39 simpul</td><td>25 simpul</td><td>~36%</td></tr>
+                        <tr><td>12</td><td>227 simpul</td><td>73 simpul</td><td>~68%</td></tr>
+                        <tr><td>16</td><td>1.301 simpul</td><td>211 simpul</td><td>~84%</td></tr>
+                        <tr><td>20</td><td>7.276 simpul</td><td>676 simpul</td><td>~91%</td></tr>
+                        <tr><td>24</td><td>39.135 simpul</td><td>1.641 simpul</td><td>~96%</td></tr>
+                    </tbody>
+                </table>
+
+                <p>Karena h₂ (Manhattan) ≥ h₁ (ubin salah tempat) untuk semua keadaan, h₂ mendominasi h₁. Hasilnya: A* dengan h₂ mengekspansi jauh lebih sedikit simpul, terutama pada kedalaman besar.</p>
+
+                <h3>Visualisasi Pengaruh Kekuatan Heuristik</h3>
+                <div class="demo-box">
+                    <h5>Jumlah simpul diekspansi pada kedalaman 20 (8-Puzzle)</h5>
+                    <div style="margin-top:10px;">
+                        <div class="dom-row">
+                            <div class="dom-label">h = 0 (UCS)</div>
+                            <div class="dom-bar" style="width:95%; background:#c62828;">~10⁶ simpul</div>
+                        </div>
+                        <div class="dom-row">
+                            <div class="dom-label">h₁ = misplaced</div>
+                            <div class="dom-bar" style="width:45%; background:#e65100;">7.276 simpul</div>
+                        </div>
+                        <div class="dom-row">
+                            <div class="dom-label">h₂ = Manhattan</div>
+                            <div class="dom-bar" style="width:15%; background:#1565c0;">676 simpul</div>
+                        </div>
+                        <div class="dom-row">
+                            <div class="dom-label">h = h* (sempurna)</div>
+                            <div class="dom-bar" style="width:5%; background:#2e7d32;">~20 simpul</div>
+                        </div>
+                    </div>
+                    <p style="font-size:0.82em; color:#666; margin-top:8px;">h = 0 setara UCS (tanpa heuristik). h = h* adalah batas ideal — A* hanya ekspansi simpul pada lintasan optimal.</p>
+                </div>
+
+                <h3>Lab Heuristik: Bandingkan Ketajaman Heuristik <span class="badge badge-new">Interaktif</span></h3>
+                <p>Pada grid dengan gerak empat arah, ketiga heuristik berikut admissible dan saling mendominasi: 0 ≤ h<sub>Euclid</sub>(n) ≤ h<sub>Manhattan</sub>(n) ≤ h*(n). Grafik di panel kanan menjalankan A* dengan setiap heuristik pada grid yang sama. Makin tajam heuristiknya, makin sedikit simpul yang diekspansi, sementara biayanya tetap optimal. Tekan <strong>Jalankan</strong> untuk melihat urutan ekspansinya.</p>
+                <div data-viz="grid-lab" data-heuristic="manhattan"></div>
+                <div class="viz-link">
+                    <i class="fa-solid fa-up-right-from-square"></i>
+                    <div><p><strong>Eksplorasi lanjutan:</strong> <a href="https://jsurrea.github.io/aima-visualizations/chapter-03/" target="_blank" rel="noopener">AIMA Visualizations — Bab 3</a>, bagian <em>Heuristic Functions</em> (lab heuristik pada grid 8×8 dengan pembanding BFS) dan bagian <em>Example Problems</em> (8-puzzle interaktif). Bahasa Inggris.</p></div>
+                </div>
+
+                <div class="success-box">
+                    <strong><i class="fa-solid fa-circle-check"></i> Kesimpulan Dominasi:</strong>
+                    <p style="margin-top:6px;">Semakin tajam heuristik (semakin mendekati h*), semakin dekat A* ke <em>pencarian optimal</em> yang hanya mengekspansi simpul pada lintasan solusi. Di sinilah nilai dari heuristik yang dirancang dengan cermat.</p>
+                </div>
+            </section>
 
             <!-- ============================================================ -->
             <!-- 15. Rangkuman -->
@@ -2238,10 +2337,11 @@ Goal tercapai.</pre>
                         <li>Contoh heuristik: pada 8-puzzle, h₁ (ubin benar), h₂ (ubin salah), h₃ (total gerakan / Manhattan); pada peta, jarak garis lurus (SLD).</li>
                         <li>Heuristik diterima jika <strong>tidak melebihi biaya sebenarnya</strong> (admissible); heuristik yang baik mendekati biaya sebenarnya.</li>
                         <li><strong>Greedy BFS</strong>: f(n) = h(n). Cepat, tetapi tidak optimal (Arad → Bucharest 450 km).</li>
-                        <li><strong>A*</strong>: f(n) = g(n) + h(n). Optimal jika h admissible (Arad → Bucharest 418 km). Uji tujuan saat simpul diambil dari Open, dan simpul di Closed dibuka kembali bila ditemukan jalur lebih murah.</li>
+                        <li>Contoh nyata: SLD Mataram–Sembalun ± 52 km, jarak jalan ± 100 km, sehingga SLD tidak melebihi biaya sebenarnya.</li>
+                        <li><strong>A*</strong>: f(n) = g(n) + h(n). Optimal jika h admissible (Arad → Bucharest 418 km; graf Latihan 2: 95, sedangkan GBFS 105). Uji tujuan saat simpul diambil dari Open, dan simpul di Closed dibuka kembali bila ditemukan jalur lebih murah.</li>
                         <li><strong>Konsisten:</strong> h(n) ≤ c(n,a,n') + h(n'). Heuristik yang konsisten tidak pernah memaksa A* membuka kembali simpul.</li>
                         <li><strong>Teknik desain heuristik:</strong> masalah yang dilonggarkan, maksimum beberapa heuristik, pattern database. <strong>Dominasi:</strong> heuristik yang lebih tajam mengekspansi lebih sedikit simpul.</li>
-                        <li><strong>Hill climbing</strong> hanya menyimpan satu keadaan. <strong>Simple HC</strong> mengambil tetangga pertama yang lebih baik; <strong>Steepest-Ascent HC</strong> mengambil tetangga terbaik. Keduanya bisa terjebak di optimum lokal, dataran, atau shoulder.</li>
+                        <li><strong>Hill climbing</strong> hanya menyimpan satu keadaan. <strong>Simple HC</strong> mengambil tetangga pertama yang lebih baik; <strong>Steepest-Ascent HC</strong> mengambil tetangga terbaik. Keduanya bisa terjebak di optimum lokal, dataran, atau shoulder, dan tidak menjamin rute optimal (Latihan 5: 105 vs 95 dengan A*).</li>
                     </ul>
                 </div>
 
@@ -2443,3 +2543,4 @@ Goal tercapai.</pre>
     </script>
 </body>
 </html>
+

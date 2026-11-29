@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Materi 8 — Particle Swarm Optimization (PSO): Optimasi dengan Kawanan Partikel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="style.css?v=20260927a">
+    <style>
+        /* ---- Inline styles khusus materi-6 ---- */
+
+        /* daftar isi kecil di dalam satu bagian (tidak menambah menu sidebar) */
+        .mini-toc {
+            display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px;
+            background: #f5f8ff; border: 1px solid #d6e2f3; border-radius: 10px;
+            padding: 8px 12px; margin: 0 0 18px; font-size: 0.86em;
+        }
+        .mini-toc > span { font-weight: 700; color: #1a2a4a; margin-right: 4px; }
+        .mini-toc button {
+            background: #fff; border: 1px solid #b0c4de; border-radius: 14px;
+            padding: 3px 11px; font: inherit; font-size: 0.95em; color: #1565c0; cursor: pointer;
+        }
+        .mini-toc button:hover { background: #e3f2fd; }
+
+        /* aturan IF-THEN */
+        .rule-box {
+            font-family: 'Consolas', 'Monaco', monospace;
+            background: #fff; border: 1px solid #d6e2f3; border-left: 4px solid #1565c0;
+            border-radius: 0 8px 8px 0; padding: 12px 16px; margin: 14px 0;
+            line-height: 1.9; font-size: 0.95em; color: #1a2a4a;
+        }
+        .rule-box .kw { color: #1565c0; font-weight: 700; }
+        .rule-box .ind { display: block; padding-left: 2em; }
+        .rule-box small { font-family: 'Segoe UI', sans-serif; color: #607d8b; }
+
+        /* peta mata kuliah */
+        .peta { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin: 14px 0; }
+        .peta div { background: #fff; border: 1px solid #d6e2f3; border-radius: 8px; padding: 8px 10px; font-size: 0.84em; color: #546e7a; }
+        .peta div b { display: block; color: #1a2a4a; font-size: 0.95em; }
+        .peta div.now { background: #fff3e0; border-color: #e65100; color: #7a3300; }
+        .peta div.now b { color: #bf360c; }
+        .peta div.gap { opacity: 0.55; border-style: dashed; }
+
+        /* diagram alur dari kotak */
+        .flow-row { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: 8px; margin: 14px 0; }
+        .flow-box {
+            flex: 1 1 150px; max-width: 235px; background: #fff; border: 1.5px solid #b0c4de;
+            border-radius: 10px; padding: 10px 12px; text-align: center; font-size: 0.88em;
+        }
+        .flow-box b { display: block; color: #1a2a4a; margin-bottom: 3px; }
+        .flow-box small { color: #607d8b; display: block; line-height: 1.4; }
+        .flow-box.hl { border-color: #2e7d32; background: #f1f8f1; }
+        .flow-box.or { border-color: #e65100; background: #fff8f0; }
+        .flow-box.pu { border-color: #6a1b9a; background: #faf4fc; }
+        .flow-arrow { align-self: center; font-size: 1.4em; color: #1565c0; font-weight: 700; }
+
+        /* percakapan */
+        .dlg { display: flex; flex-direction: column; gap: 7px; margin: 14px 0; }
+        .dlg > div { max-width: 86%; padding: 8px 12px; border-radius: 12px; font-size: 0.92em; line-height: 1.5; }
+        .dlg .a { align-self: flex-start; background: #e3f2fd; border-bottom-left-radius: 3px; }
+        .dlg .b { align-self: flex-end; background: #e8f5e9; border-bottom-right-radius: 3px; }
+        .dlg small { display: block; font-weight: 700; color: #546e7a; margin-bottom: 2px; }
+
+        /* dua kolom perbandingan */
+        .compare-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 15px 0; }
+        .compare-col { background: #fff; border-radius: 10px; padding: 16px 18px; box-shadow: 0 2px 10px rgba(0,0,0,0.09); }
+        .compare-col.fw { border-top: 4px solid #2e7d32; }
+        .compare-col.bw { border-top: 4px solid #e65100; }
+        .compare-col h4 { margin-bottom: 8px; }
+        .compare-col ul { margin: 0 0 0 18px; font-size: 0.92em; }
+        .compare-col li { margin-bottom: 4px; }
+
+        /* diagram SVG statis */
+        .fig { background: #fff; border: 1px solid #e3e8f0; border-radius: 10px; padding: 8px; margin: 14px 0; overflow-x: auto; }
+        .fig svg { display: block; width: 100%; height: auto; min-width: 520px; }
+        .fig figcaption { font-size: 0.82em; color: #607d8b; padding: 4px 6px 0; }
+        .fig.fig-sm svg { min-width: 0; max-width: 460px; margin: 0 auto; }
+        .fig.fig-sm .vn-t { font-size: 12px; }
+        .fig.fig-sm .vn-i { font-size: 11.5px; }
+        .fig.fig-sm .vn-c { font-size: 12px; }
+        .fig text { font-family: 'Segoe UI', Tahoma, sans-serif; }
+        .vn-t { font-size: 13px; font-weight: 700; }
+        .vn-i { font-size: 12px; fill: #37474f; }
+        .vn-c { font-size: 12.5px; font-weight: 700; fill: #4a148c; }
+
+        /* tabel kecil */
+        .tbl-wrap { overflow-x: auto; margin: 12px 0; }
+        .tbl-wrap table { margin: 0; }
+        .small-table { font-size: 0.88em; }
+        .small-table td:first-child { font-weight: 700; color: #1a2a4a; }
+
+        /* peringatan pada antarmuka sistem pakar */
+        .ui-mock {
+            border: 2px solid #f9a825; background: #fffde7; border-radius: 10px;
+            padding: 12px 16px; margin: 14px 0; font-size: 0.92em;
+        }
+        .ui-mock strong { color: #7a4f00; }
+        .ui-mock ul { margin: 6px 0 0 18px; }
+
+        /* kunci jawaban latihan */
+        details.kunci {
+            margin-top: 10px; background: #fff; border: 1px solid #d6e2f3;
+            border-radius: 8px; padding: 8px 12px;
+        }
+        details.kunci summary { cursor: pointer; font-weight: 600; color: #1565c0; }
+        details.kunci[open] summary { margin-bottom: 6px; }
+        details.kunci ul, details.kunci ol { margin: 0 0 0 18px; font-size: 0.92em; }
+        details.kunci p { font-size: 0.92em; margin: 4px 0; text-align: left; }
+
+        /* blok kode yang bisa disalin (pre[data-copy]) */
+        .code-wrap { margin: 15px 0; }
+        .code-head {
+            display: flex; justify-content: space-between; align-items: center; gap: 10px;
+            background: #10203d; color: #cfd8dc; padding: 7px 10px 7px 16px;
+            border-radius: 8px 8px 0 0; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.85em;
+        }
+        .code-head .fa-python { color: #ffd54f; margin-right: 6px; }
+        .code-head .fa-file-code { color: #81d4fa; margin-right: 6px; }
+        .code-wrap pre { margin: 0; border-radius: 0 0 8px 8px; }
+        .copy-btn {
+            display: inline-flex; align-items: center; gap: 6px; background: #1565c0; color: #fff;
+            border: 0; border-radius: 6px; padding: 5px 12px; font-family: 'Segoe UI', sans-serif;
+            font-size: 0.95em; font-weight: 600; cursor: pointer;
+        }
+        .copy-btn:hover { background: #0d47a1; }
+        .copy-btn.done { background: #2e7d32; }
+
+        /* ---- Keterbacaan: huruf lebih besar (lebar kolom baca tetap seperti materi lain) ---- */
+        .content { font-size: 1.125rem; line-height: 1.75; }
+        .content section p { margin-bottom: 1.1em; }
+        .content section li { margin: 0.55em 0; }
+        .content section h3 {
+            margin-top: 2.2em; padding-top: 0.7em; border-top: 1px solid #dde6f1;
+        }
+        .content section .mini-toc + h3,
+        .content section h2 + h3 { margin-top: 1.4em; border-top: 0; padding-top: 0; }
+        .content section h4 { margin-top: 1.6em; }
+        .mini-toc { font-size: 0.8em; }
+
+        @media (max-width: 700px) {
+            .compare-cols { grid-template-columns: 1fr; }
+            .dlg > div { max-width: 96%; }
+        }
+        @media (max-width: 700px) {
+            .content { font-size: 1.04rem; }
+        }
+
+        /* ---- Tambahan khusus materi-6 ---- */
+
+        /* rumus */
+        .rumus {
+            background: #fff; border: 1px solid #d6e2f3; border-left: 4px solid #1565c0;
+            border-radius: 0 8px 8px 0; padding: 10px 16px; margin: 14px 0; overflow-x: auto;
+            font-family: 'Cambria Math', 'STIX Two Math', 'Times New Roman', serif;
+            font-size: 1.12em; line-height: 2.1; color: #1a2a4a;
+        }
+        .rumus .baris { display: block; margin: 2px 0; }
+        .rumus .ket { font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 0.74em; color: #607d8b; font-style: normal; margin-left: 14px; }
+        .rumus .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 0.3em; line-height: 1.4; }
+        .rumus .frac > span:first-child { border-bottom: 1.5px solid #1a2a4a; padding: 0 0.35em 2px; text-align: center; }
+        .rumus .frac > span:last-child { padding: 2px 0.35em 0; text-align: center; }
+        .rumus.merah { border-left-color: #c62828; }
+        .rumus.hijau { border-left-color: #2e7d32; }
+        .rumus.oranye { border-left-color: #e65100; }
+
+        /* skala istilah (SVG statis) */
+        .fig .sk-j { font: 700 14px 'Segoe UI', sans-serif; fill: #1a2a4a; }
+        .fig .sk-s { font: 600 11px 'Segoe UI', sans-serif; fill: #607d8b; }
+        .fig .sk-ax { stroke: #37474f; stroke-width: 2; }
+        .fig .sk-t { stroke: #37474f; stroke-width: 1; }
+        .fig .sk-n { font: 600 11px 'Segoe UI', sans-serif; fill: #455a64; }
+        .fig .sk-d { stroke: #1565c0; stroke-width: 1.5; stroke-dasharray: 5 4; }
+        .fig .sk-l { font: 600 12.5px 'Segoe UI', sans-serif; fill: #1a2a4a; }
+        .fig .sk-v { fill: #607d8b; font-weight: 400; }
+        .fig .sk-u { fill: #eceff1; stroke: #90a4ae; }
+        .fig .sk-lu { fill: #607d8b; font-style: italic; font-weight: 400; }
+
+        /* dua pesan antarmuka: buruk dan baik */
+        .ui-banding { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0; }
+        .ui-banding > div { border-radius: 10px; padding: 12px 16px; font-size: 0.92em; }
+        .ui-banding .buruk { background: #fce4ec; border: 1.5px solid #ef9a9a; }
+        .ui-banding .baik { background: #e8f5e9; border: 1.5px solid #81c784; }
+        .ui-banding b.t { display: block; margin-bottom: 4px; }
+        @media (max-width: 700px) { .ui-banding { grid-template-columns: 1fr; } }
+
+        /* ---- Studi kasus penyakit sapi (CF): tambahan ---- */
+        .slide-ref { font-size: 0.8em; color: #607d8b; margin: -6px 0 10px; }
+        .slide-ref b { color: #1565c0; }
+        .ops-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 16px 0; }
+        .ops-card { background: #fff; border-radius: 10px; padding: 14px 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.09); border-top: 4px solid #1565c0; }
+        .ops-card.o2 { border-top-color: #00838f; }
+        .ops-card.o3 { border-top-color: #e65100; }
+        .ops-card h4 { margin: 0 0 2px; }
+        .ops-card .sub { font-size: 0.82em; color: #607d8b; margin-bottom: 6px; line-height: 1.4; }
+        .ops-card .fm { background: #f5f8ff; border: 1px solid #d6e2f3; border-radius: 8px; padding: 8px 10px; font-weight: 700; font-size: 0.86em; color: #1a2a4a; margin: 8px 0; line-height: 1.5; }
+        .ops-card .ex { font-size: 0.84em; color: #37474f; }
+        @media (max-width: 700px) { .ops-grid { grid-template-columns: 1fr; } }
+        .small-table tr.neg td { background: #fdecea; }
+        .small-table tr.neg td:nth-child(n+2) { color: #b42318; font-weight: 700; }
+        .small-table td.sh, .small-table span.sh { color: #1565c0; font-weight: 700; }
+        .small-table.kode3 td:nth-child(3) { font-weight: 700; color: #1a2a4a; }
+        .cf-bars { margin: 14px 0; background: #fff; border: 1px solid #e3e8f0; border-radius: 10px; padding: 10px 14px; }
+        .cf-bars .brs { display: grid; grid-template-columns: 120px 1fr 52px; gap: 10px; align-items: center; margin: 8px 0; font-size: 0.9em; }
+        .cf-bars .track { background: #eceff1; border-radius: 6px; height: 22px; }
+        .cf-bars .fill { height: 100%; border-radius: 6px; background: #1565c0; }
+        .cf-bars .fill.neg { background: #c62828; }
+        .cf-bars .val { font-weight: 700; text-align: right; color: #1a2a4a; }
+        .cf-bars .cap { font-size: 0.82em; color: #607d8b; margin-top: 4px; }
+        .sapi-calc { background: #fff; border: 1px solid #d6e2f3; border-radius: 10px; padding: 12px 14px; margin: 14px 0; }
+        .sapi-calc table { margin: 0 0 8px; font-size: 0.9em; }
+        .sapi-calc select { font: inherit; padding: 3px 6px; border: 1px solid #b0c4de; border-radius: 6px; background: #fff; }
+        .sapi-calc .presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
+        .sapi-calc .presets button { background: #fff; border: 1px solid #b0c4de; border-radius: 14px; padding: 4px 12px; font: inherit; font-size: 0.86em; color: #1565c0; cursor: pointer; }
+        .sapi-calc .presets button:hover { background: #e3f2fd; }
+        .sapi-calc .hasil { font-family: 'Cambria Math', 'STIX Two Math', 'Times New Roman', serif; background: #f5f8ff; border-left: 4px solid #1565c0; border-radius: 0 8px 8px 0; padding: 8px 14px; line-height: 1.9; }
+        .sapi-calc .hasil .akhir { font-weight: 700; font-size: 1.15em; color: #1565c0; }
+        .sapi-calc .hasil .akhir.neg { color: #c62828; }
+
+        /* ---- Pemula: kotak lipat ---- */
+        details.lipat { margin: 12px 0; border: 1px solid #d6e2f3; border-radius: 8px; background: #fafcff; padding: 8px 14px; }
+        details.lipat > summary { cursor: pointer; font-weight: 600; color: #1565c0; }
+        details.lipat[open] > summary { margin-bottom: 10px; }
+        .info-box ul { margin: 6px 0 0 18px; }
+        .info-box details.kunci { margin-top: 8px; }
+    
+        /* ---- Tambahan khusus halaman optimasi (materi-7 dan materi-8) ---- */
+        .bitrow { display: inline-flex; gap: 3px; vertical-align: middle; }
+        .bitrow i {
+            display: inline-flex; align-items: center; justify-content: center; width: 1.7em; height: 1.7em;
+            border-radius: 5px; font-style: normal; font-weight: 700; font-family: 'Consolas', 'Monaco', monospace;
+            border: 1.5px solid #b0c4de; background: #fff; color: #607d8b;
+        }
+        .bitrow i.b1 { background: #1565c0; border-color: #1565c0; color: #fff; }
+        .bitrow i.cut { margin-right: 6px; position: relative; }
+        .bitrow i.cut::after { content: ""; position: absolute; right: -6px; top: -4px; bottom: -4px; border-right: 2px dashed #e65100; }
+        .bitrow.sm i { width: 1.4em; height: 1.4em; font-size: 0.9em; border-radius: 4px; }
+        .sil-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 8px 0; }
+        .sil-row b { min-width: 5.5em; color: #1a2a4a; }
+        .out-pre { background: #0f1b33; color: #cfe3ff; font-size: 0.82em; }
+        .tbl-wrap td.l, .tbl-wrap th.l { text-align: left; }
+        .small-table td.num, .small-table th.num { text-align: right; }
+        .small-table tr.best td { background: #e8f5e9; font-weight: 700; }
+        .small-table tr.worst td { background: #fdecea; }
+        .teal-box { background: #e0f2f1; border-left: 5px solid #00838f; border-radius: 0 8px 8px 0; padding: 12px 16px; margin: 14px 0; }
+        .teal-box strong { color: #006064; }
+        .tag-tambahan { display: inline-block; background: #fff3e0; color: #e65100; border: 1px solid #ffcc80; border-radius: 10px; padding: 0 9px; font-size: 0.72em; font-weight: 700; margin-left: 8px; vertical-align: middle; }
+    </style>
+</head>
+<body>
+
+    <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">
+        <span></span><span></span><span></span>
+    </button>
+    <div class="sidebar-overlay" onclick="toggleMobileMenu()"></div>
+
+    <header>
+        <h1>Kecerdasan Buatan — Pertemuan 15</h1>
+        <p>Sub-CPMK8 · Particle Swarm Optimization (PSO): Persamaan Pembaruan, Parameter, dan Pelaporan Hasil</p>
+    </header>
+
+    <div class="container">
+        <nav class="sidebar">
+            <h3>Daftar Materi</h3>
+            <ul>
+                <li><a href="#cpmk" class="active">0. Capaian &amp; Peta</a></li>
+                <li><a href="#dari-ga">1. Dari GA ke PSO</a></li>
+                <li><a href="#persamaan">2. Persamaan Pembaruan</a></li>
+                <li><a href="#contoh">3. Contoh Hitung Tangan</a></li>
+                <li><a href="#algoritma">4. Algoritma, Parameter &amp; Kawanan</a></li>
+                <li><a href="#eksperimen">5. Eksperimen &amp; Pelaporan</a></li>
+                <li><a href="#batas">6. Batas Keberlakuan &amp; ML</a></li>
+                <li><a href="#latihan">7. Latihan &amp; Rangkuman</a></li>
+            </ul>
+        </nav>
+
+        <button class="sidebar-collapse-toggle" onclick="toggleSidebarCollapse()" aria-label="Perkecil/perbesar sidebar" title="Perkecil/perbesar sidebar">
+            <i class="fa-solid fa-chevron-left"></i>
+        </button>
+
+        <main class="content">
+
+            <section id="cpmk">
+                <h2>Capaian Pembelajaran <span class="badge">Sub-CPMK8</span></h2>
+                <div class="success-box">
+                    <strong>Kemampuan Akhir yang Diharapkan:</strong>
+                    <p style="margin-top:8px;">Mahasiswa mampu <strong>menjelaskan dan menghitung gerak partikel pada PSO</strong>, menulis sendiri PSO untuk persoalan kontinu dengan Python, mengatur parameternya, lalu <strong>melaporkan hasilnya sebagai sebaran</strong> dibandingkan pencarian acak, beserta batas keberlakuannya.</p>
+                </div>
+                <div class="card-grid">
+                    <div class="card card-blue">
+                        <div class="card-icon"><i class="fa-solid fa-feather-pointed"></i></div>
+                        <h4>8.5 Prinsip PSO</h4>
+                        <p>Menjelaskan partikel, posisi, kecepatan, <em>pbest</em>, dan <em>gbest</em>.</p>
+                    </div>
+                    <div class="card card-green">
+                        <div class="card-icon"><i class="fa-solid fa-calculator"></i></div>
+                        <h4>Menghitung Pembaruan</h4>
+                        <p>Menghitung kecepatan dan posisi baru dengan tangan, satu dan dua dimensi.</p>
+                    </div>
+                    <div class="card card-purple">
+                        <div class="card-icon"><i class="fa-solid fa-sliders"></i></div>
+                        <h4>8.7 Parameter</h4>
+                        <p>Menganalisis pengaruh w, c1, c2, jumlah partikel, dan Vmax.</p>
+                    </div>
+                    <div class="card card-orange">
+                        <div class="card-icon"><i class="fa-solid fa-chart-simple"></i></div>
+                        <h4>8.6 Sebaran Hasil</h4>
+                        <p>Melaporkan banyak kali jalan dan pembanding pencarian acak.</p>
+                    </div>
+                    <div class="card card-red">
+                        <div class="card-icon"><i class="fa-solid fa-scale-balanced"></i></div>
+                        <h4>8.8 Batas Keberlakuan</h4>
+                        <p>Menyatakan asumsi data dan batas kesimpulan.</p>
+                    </div>
+                </div>
+
+                <h3>Peta: Kita di Mana?</h3>
+                <div class="peta">
+                    <div><b>Minggu 11</b>Ketidakpastian: CF dan Bayes</div>
+                    <div><b>Minggu 12–13</b>Logika fuzzy</div>
+                    <div><b>Minggu 14</b>Algoritma genetika: kromosom, seleksi, silang, mutasi</div>
+                    <div class="now"><b>Minggu 15 — di sini</b>PSO: partikel, kecepatan, kerja sama kawanan</div>
+                    <div class="gap"><b>Proyek akhir</b>Satu komponen penalaran + satu komponen optimasi</div>
+                </div>
+
+                <div class="teal-box">
+                    <strong><i class="fa-solid fa-circle-info"></i> Cara memakai halaman ini:</strong>
+                    <p style="margin-top:6px;">Urutan mengikuti slide <em>09. PSO v1.0</em>: dari GA ke PSO, persamaan pembaruan, contoh hitung satu dan dua dimensi, algoritma dan parameter, eksperimen dan pelaporan, batas keberlakuan, lalu latihan. Simulasi interaktif dan program Python lengkap diberi tanda <span class="tag-tambahan">Tambahan</span>. Hitung dulu dengan tangan, baru cocokkan dengan simulasi. Pertemuan ini memakai <strong>persoalan kontinu</strong>, berbeda dengan GA yang memakai pilihan 0/1.</p>
+                </div>
+                <div class="warning-box">
+                    <strong><i class="fa-solid fa-triangle-exclamation"></i> Tentang angka percobaan:</strong>
+                    <p style="margin-top:6px;">Tabel hasil pada Bagian 5 berasal dari program Python di halaman ini (seed tetap), sama dengan tabel pada slide. Simulasi di browser memakai pembangkit bilangan acak yang berbeda, sehingga angkanya mirip tetapi tidak identik; polanya sama.</p>
+                </div>
+            </section>
+
+
+            <section id="dari-ga">
+                <h2>1. Dari GA ke PSO <span class="badge badge-algo">Inti</span></h2>
+                <nav class="mini-toc" aria-label="Isi bagian ini">
+                    <span>Di bagian ini:</span>
+                    <button type="button" data-goto="g-ide">1.1 Gagasan kawanan</button>
+                    <button type="button" data-goto="g-istilah">1.2 Istilah</button>
+                    <button type="button" data-goto="g-banding">1.3 GA dan PSO</button>
+                    <button type="button" data-goto="g-siklus">1.4 Siklus PSO</button>
+                </nav>
+
+                <h3 id="g-ide">1.1 Gagasan: Kawanan yang Saling Memberi Tahu</h3>
+                <p>Kennedy dan Eberhart (1995) [15] terinspirasi pergerakan kawanan burung dan ikan. Ini analogi saja: tidak ada burung sungguhan dalam algoritma, hanya titik-titik di ruang pencarian. Bayangkan sekawanan burung mencari makanan di lapangan luas:</p>
+                <div class="card-grid">
+                    <div class="card card-blue">
+                        <div class="card-icon"><i class="fa-solid fa-person-walking"></i></div>
+                        <h4>Terus bergerak</h4>
+                        <p>Tiap burung punya arah dan kecepatan sendiri, dan tidak langsung berbelok total.</p>
+                    </div>
+                    <div class="card card-green">
+                        <div class="card-icon"><i class="fa-solid fa-brain"></i></div>
+                        <h4>Ingat pengalaman sendiri</h4>
+                        <p>Ia ingat tempat terbaik yang pernah ia temukan (<em>pbest</em>).</p>
+                    </div>
+                    <div class="card card-orange">
+                        <div class="card-icon"><i class="fa-solid fa-users"></i></div>
+                        <h4>Lihat kawanan</h4>
+                        <p>Ia tahu tempat terbaik yang ditemukan seluruh kawanan (<em>gbest</em>).</p>
+                    </div>
+                </div>
+                <p><strong>Inti PSO:</strong> tiap partikel menyeimbangkan arah geraknya saat ini, ingatan pribadinya, dan informasi kawanan.</p>
+
+                <h3 id="g-istilah">1.2 Istilah Penting</h3>
+                <div class="tbl-wrap">
+                    <table class="small-table">
+                        <thead><tr><th>Istilah</th><th>Arti</th><th>Padanan di GA</th></tr></thead>
+                        <tbody>
+                            <tr><td>Partikel</td><td>Satu kandidat solusi yang bergerak</td><td>Kromosom</td></tr>
+                            <tr><td>Posisi <i>x</i></td><td>Nilai variabel keputusan saat ini</td><td>Isi kromosom</td></tr>
+                            <tr><td>Kecepatan <i>v</i></td><td>Perubahan posisi tiap iterasi (punya arah)</td><td>(tidak ada)</td></tr>
+                            <tr><td><i>pbest</i></td><td>Posisi terbaik yang pernah dicapai partikel itu sendiri</td><td>(tidak ada)</td></tr>
+                            <tr><td><i>gbest</i></td><td>Posisi terbaik yang pernah dicapai seluruh kawanan</td><td>Kromosom terbaik sejauh ini</td></tr>
+                            <tr><td>Kawanan (<em>swarm</em>)</td><td>Kumpulan partikel</td><td>Populasi</td></tr>
+                            <tr><td>Iterasi</td><td>Satu putaran pembaruan semua partikel</td><td>Generasi</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3 id="g-banding">1.3 GA dan PSO Berdampingan</h3>
+                <div class="tbl-wrap">
+                    <table class="small-table">
+                        <thead><tr><th>Aspek</th><th>GA (Pertemuan 14)</th><th>PSO (Pertemuan 15)</th></tr></thead>
+                        <tbody>
+                            <tr><td>Wujud solusi</td><td>Kromosom (di materi kita: bit 0/1)</td><td>Posisi di ruang bilangan real</td></tr>
+                            <tr><td>Cara membuat kandidat baru</td><td>Seleksi, pindah silang, mutasi</td><td>Pembaruan kecepatan, lalu posisi</td></tr>
+                            <tr><td>Ingatan</td><td>Hanya populasi saat ini (+ yang terbaik dicatat)</td><td>Tiap partikel ingat <i>pbest</i>; kawanan ingat <i>gbest</i></td></tr>
+                            <tr><td>Informasi dibagi lewat</td><td>Induk menurunkan sifat ke anak</td><td>Partikel tertarik ke <i>gbest</i></td></tr>
+                            <tr><td>Parameter utama</td><td>N, pc, pm, generasi</td><td>N, w, c1, c2, Vmax, iterasi</td></tr>
+                            <tr><td>Paling alami untuk</td><td>Pilihan diskret (pilih/tidak, urutan)</td><td>Parameter kontinu</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>Keduanya berpopulasi, acak, dan <strong>tidak menjamin optimum global</strong>. Karena itu cara melaporkannya sama: sebaran dari banyak kali jalan, pembanding pencarian acak, dan batas keberlakuan.</p>
+
+                <h3 id="g-siklus">1.4 Siklus Algoritma PSO</h3>
+                <div class="algo-steps">
+                    <div class="algo-step"><div class="step-num">1</div><div class="step-content"><strong>Inisialisasi</strong><p>Sebar partikel acak di wilayah pencarian; beri kecepatan awal kecil; <i>pbest</i> = posisi awal.</p></div></div>
+                    <div class="algo-step"><div class="step-num">2</div><div class="step-content"><strong>Evaluasi</strong><p>Hitung nilai fungsi tujuan tiap partikel; tentukan <i>gbest</i>.</p></div></div>
+                    <div class="algo-step"><div class="step-num">3</div><div class="step-content"><strong>Perbarui kecepatan</strong><p>Gabungkan inersia, tarikan ke <i>pbest</i>, dan tarikan ke <i>gbest</i>.</p></div></div>
+                    <div class="algo-step"><div class="step-num">4</div><div class="step-content"><strong>Perbarui posisi</strong><p>Geser posisi dengan kecepatan baru, jaga tetap di dalam batas wilayah.</p></div></div>
+                    <div class="algo-step"><div class="step-num">5</div><div class="step-content"><strong>Perbarui <i>pbest</i> dan <i>gbest</i></strong><p>Bila posisi baru lebih baik, simpan. Ulangi langkah 3 sampai 5 hingga iterasi habis atau hasil tidak membaik lagi.</p></div></div>
+                </div>
+            </section>
+
+
+            <section id="persamaan">
+                <h2>2. Persamaan Pembaruan <span class="badge badge-algo">Inti</span></h2>
+                <nav class="mini-toc" aria-label="Isi bagian ini">
+                    <span>Di bagian ini:</span>
+                    <button type="button" data-goto="p-rumus">2.1 Dua persamaan</button>
+                    <button type="button" data-goto="p-tiga">2.2 Tiga suku</button>
+                    <button type="button" data-goto="p-param">2.3 Arti parameter</button>
+                    <button type="button" data-goto="p-batas">2.4 Vmax dan batas</button>
+                </nav>
+
+                <h3 id="p-rumus">2.1 Dua Persamaan Saja</h3>
+                <p>Seluruh PSO bertumpu pada dua persamaan, dihitung untuk <strong>setiap dimensi</strong> setiap partikel:</p>
+                <div class="rumus">
+                    <div class="baris"><i>v</i> ← <span style="color:#c62828"><i>w</i> · <i>v</i></span> + <span style="color:#2e7d32"><i>c</i><sub>1</sub> · <i>r</i><sub>1</sub> · (<i>pbest</i> − <i>x</i>)</span> + <span style="color:#e65100"><i>c</i><sub>2</sub> · <i>r</i><sub>2</sub> · (<i>gbest</i> − <i>x</i>)</span></div>
+                    <div class="baris"><i>x</i> ← <i>x</i> + <i>v</i></div>
+                </div>
+                <p><i>r</i><sub>1</sub> dan <i>r</i><sub>2</sub> adalah bilangan acak antara 0 dan 1, diundi baru untuk tiap dimensi dan tiap iterasi.</p>
+
+                <h3 id="p-tiga">2.2 Tiga Suku, Tiga Tarikan</h3>
+                <div class="card-grid">
+                    <div class="card card-red">
+                        <div class="card-icon"><i class="fa-solid fa-arrow-right"></i></div>
+                        <h4>Inersia: w · v</h4>
+                        <p>Melanjutkan arah yang sedang dituju. Menjaga gerak tetap mulus dan menjelajah.</p>
+                    </div>
+                    <div class="card card-green">
+                        <div class="card-icon"><i class="fa-solid fa-brain"></i></div>
+                        <h4>Kognitif: c1 · r1 · (pbest − x)</h4>
+                        <p>Tertarik kembali ke tempat terbaik milik sendiri. Ingatan pribadi.</p>
+                    </div>
+                    <div class="card card-orange">
+                        <div class="card-icon"><i class="fa-solid fa-users"></i></div>
+                        <h4>Sosial: c2 · r2 · (gbest − x)</h4>
+                        <p>Tertarik ke tempat terbaik seluruh kawanan. Informasi bersama.</p>
+                    </div>
+                </div>
+                <div class="info-box">
+                    <strong><i class="fa-solid fa-lightbulb"></i> Perhatikan selisihnya:</strong>
+                    <p style="margin-top:6px;">Tarikan sebanding dengan <em>jarak</em> ke target. Makin jauh dari <i>pbest</i> atau <i>gbest</i>, makin kuat tarikannya; di posisi <i>pbest</i> itu sendiri, tarikan kognitifnya nol.</p>
+                </div>
+
+                <h3 id="p-param">2.3 Arti Parameter</h3>
+                <div class="tbl-wrap">
+                    <table class="small-table">
+                        <thead><tr><th>Parameter</th><th>Nilai awal yang umum</th><th>Pengaruh</th></tr></thead>
+                        <tbody>
+                            <tr><td><i>w</i> (inersia)</td><td>0,4 sampai 0,9</td><td>Besar: menjelajah luas tetapi sulit menetap. Kecil: cepat menetap tetapi mudah terjebak.</td></tr>
+                            <tr><td><i>c</i><sub>1</sub> (kognitif)</td><td>1,5 sampai 2</td><td>Besar: partikel mengandalkan pengalaman sendiri.</td></tr>
+                            <tr><td><i>c</i><sub>2</sub> (sosial)</td><td>1,5 sampai 2</td><td>Besar: partikel cepat berkumpul ke <i>gbest</i>.</td></tr>
+                            <tr><td>Jumlah partikel <i>N</i></td><td>20 sampai 50</td><td>Makin banyak, makin luas jelajahnya, tetapi evaluasi makin banyak.</td></tr>
+                            <tr><td>Iterasi <i>T</i></td><td>Menurut anggaran</td><td>Evaluasi total = N × (T + 1).</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3 id="p-batas">2.4 Batas Kecepatan dan Batas Wilayah</h3>
+                <ul>
+                    <li><strong>Vmax:</strong> bila |v| melebihi Vmax, potong menjadi Vmax. Umumnya 10 sampai 20 persen dari lebar rentang variabel. Mencegah partikel meloncat jauh melewati optimum.</li>
+                    <li><strong>Batas wilayah:</strong> posisi di luar rentang yang diizinkan dijepit ke batas.</li>
+                </ul>
+                <p>Urutannya: hitung kecepatan, potong dengan Vmax, geser posisi, jepit ke batas wilayah. Pada eksperimen Bagian 5 dipakai Vmax 20 persen dari lebar rentang.</p>
+            </section>
+
+
+            <section id="contoh">
+                <h2>3. Contoh Hitung Tangan <span class="badge badge-algo">Inti</span></h2>
+                <nav class="mini-toc" aria-label="Isi bagian ini">
+                    <span>Di bagian ini:</span>
+                    <button type="button" data-goto="c-1d">3.1 Satu dimensi</button>
+                    <button type="button" data-goto="c-sim1d">3.2 Coba sendiri <span class="tag-tambahan">Tambahan</span></button>
+                    <button type="button" data-goto="c-2d">3.3 Dua dimensi: pupuk</button>
+                    <button type="button" data-goto="c-vek">3.4 Tiga tarikan <span class="tag-tambahan">Tambahan</span></button>
+                </nav>
+
+                <h3 id="c-1d">3.1 Satu Dimensi: Mencari Puncak f(x) = 20 − (x − 4)²</h3>
+                <p>Kita <strong>memaksimalkan</strong> f(x) = 20 − (x − 4)²; puncaknya di x = 4 dengan nilai 20 (kita pura-pura tidak tahu). Tiga partikel di x = 1, 6, 9 dengan kecepatan awal 1, −1, −2. Parameter: w = 0,5; c1 = c2 = 2. <i>pbest</i> awal = posisi awal, dan <i>gbest</i> awal adalah partikel terbaik: f(1) = 11, f(6) = 16, f(9) = −5, jadi <i>gbest</i> = 6.</p>
+                <p>Bilangan acak sengaja ditetapkan agar hitungannya bisa dicocokkan: iterasi 1 memakai (r1, r2) = (0,5; 0,3) untuk P1 dan P2, (0,5; 0,6) untuk P3; iterasi 2 memakai (0,5; 0,4) untuk semuanya. Pada contoh tangan ini <i>gbest</i> diperbarui di akhir setiap iterasi.</p>
+                <div class="info-box">
+                    <strong><i class="fa-solid fa-calculator"></i> Satu partikel, selangkah demi selangkah (P1, iterasi 1)</strong>
+                    <p style="margin-top:6px;">v = 0,5 × 1 + 2 × 0,5 × (1 − 1) + 2 × 0,3 × (6 − 1) = 0,5 + 0 + 3,0 = <strong>3,5</strong>. Tarikan kognitif nol karena <i>pbest</i> sama dengan posisinya sendiri. Lalu x = 1 + 3,5 = <strong>4,5</strong> dan f(4,5) = 19,75, jauh lebih baik dari f(1) = 11.</p>
+                </div>
+                <p><strong>Iterasi 1</strong></p><div class="tbl-wrap"><table class="small-table"><thead><tr><th>Partikel</th><th class="num">x</th><th class="num">v</th><th class="num">pbest</th><th class="num">gbest</th><th class="num">r1 / r2</th><th class="num">v baru</th><th class="num">x baru</th><th class="num">f(x baru)</th></tr></thead><tbody><tr><td>P1</td><td class="num">1,00</td><td class="num">1,00</td><td class="num">1,00</td><td class="num">6,00</td><td class="num">0,5 / 0,3</td><td class="num">3,50</td><td class="num"><b>4,50</b></td><td class="num">19,75</td></tr><tr><td>P2</td><td class="num">6,00</td><td class="num">−1,00</td><td class="num">6,00</td><td class="num">6,00</td><td class="num">0,5 / 0,3</td><td class="num">−0,50</td><td class="num"><b>5,50</b></td><td class="num">17,75</td></tr><tr><td>P3</td><td class="num">9,00</td><td class="num">−2,00</td><td class="num">9,00</td><td class="num">6,00</td><td class="num">0,5 / 0,6</td><td class="num">−4,60</td><td class="num"><b>4,40</b></td><td class="num">19,84</td></tr></tbody></table></div><p><strong>Iterasi 2</strong></p><div class="tbl-wrap"><table class="small-table"><thead><tr><th>Partikel</th><th class="num">x</th><th class="num">v</th><th class="num">pbest</th><th class="num">gbest</th><th class="num">r1 / r2</th><th class="num">v baru</th><th class="num">x baru</th><th class="num">f(x baru)</th></tr></thead><tbody><tr><td>P1</td><td class="num">4,50</td><td class="num">3,50</td><td class="num">4,50</td><td class="num">4,40</td><td class="num">0,5 / 0,4</td><td class="num">1,67</td><td class="num"><b>6,17</b></td><td class="num">15,29</td></tr><tr><td>P2</td><td class="num">5,50</td><td class="num">−0,50</td><td class="num">5,50</td><td class="num">4,40</td><td class="num">0,5 / 0,4</td><td class="num">−1,13</td><td class="num"><b>4,37</b></td><td class="num">19,86</td></tr><tr><td>P3</td><td class="num">4,40</td><td class="num">−4,60</td><td class="num">4,40</td><td class="num">4,40</td><td class="num">0,5 / 0,4</td><td class="num">−2,30</td><td class="num"><b>2,10</b></td><td class="num">16,39</td></tr></tbody></table></div>
+                <p><strong>Terbaca:</strong> setelah iterasi 1, ketiga partikel berkumpul di sekitar x = 4,4 sampai 5,5 dan <i>gbest</i> berpindah dari 6 ke 4,4 (f = 19,84). Pada iterasi 2 sebagian partikel melampaui puncak (P1 ke 6,17; P3 ke 2,1) karena kecepatannya masih besar, lalu akan ditarik kembali. <i>gbest</i> menjadi 4,37 (f = 19,86). Tidak ada yang berjalan lurus ke puncak: partikel berayun mengelilinginya, dan ayunannya mengecil.</p>
+
+                <h3 id="c-sim1d">3.2 Coba Sendiri: Simulasi Satu Dimensi <span class="tag-tambahan">Tambahan</span></h3>
+                <p>Geser iterasi k dan ubah w, c1, c2. Pada setelan awal (w = 0,5; c1 = c2 = 2) hasilnya harus sama dengan tabel di atas. Perhatikan apa yang berubah pada tiap suku bila w dibuat 0 atau 1.</p>
+                <div data-viz="pso-1d"></div>
+
+                <h3 id="c-2d">3.3 Dua Dimensi: Takaran Pupuk</h3>
+                <p>Kini ada dua variabel keputusan: takaran pupuk nitrogen N dan fosfor P (kg/ha). Hasil panen dimodelkan dengan fungsi buatan (data sintetis):</p>
+                <div class="rumus">
+                    <div class="baris"><i>y</i>(<i>N</i>, <i>P</i>) = 20 + 0,8<i>N</i> − 0,004<i>N</i>² + 0,6<i>P</i> − 0,006<i>P</i>²</div>
+                    <div class="baris">optimum di (<i>N</i>, <i>P</i>) = (100, 50) dengan <i>y</i> = 75 <span class="ket">(tidak diketahui oleh partikel)</span></div>
+                </div>
+                <p>Satu partikel A berada di (60, 30) dengan kecepatan (12, 6). <i>pbest</i> A = (70, 35) dengan y = 70,05, dan <i>gbest</i> kawanan = (80, 40) dengan y = 72,8. Parameter: w = 0,7; c1 = c2 = 1,5. Bilangan acak: untuk N, r1 = 0,4 dan r2 = 0,5; untuk P, r1 = 0,6 dan r2 = 0,2.</p>
+                <div class="tbl-wrap">
+                    <table class="small-table">
+                        <thead><tr><th>Dimensi</th><th>Inersia</th><th>Kognitif</th><th>Sosial</th><th class="num">v baru</th><th class="num">x baru</th></tr></thead>
+                        <tbody>
+                            <tr><td>N</td><td>0,7 × 12 = 8,4</td><td>1,5 × 0,4 × (70 − 60) = 6,0</td><td>1,5 × 0,5 × (80 − 60) = 15,0</td><td class="num"><b>29,4</b></td><td class="num">60 + 29,4 = <b>89,4</b></td></tr>
+                            <tr><td>P</td><td>0,7 × 6 = 4,2</td><td>1,5 × 0,6 × (35 − 30) = 4,5</td><td>1,5 × 0,2 × (40 − 30) = 3,0</td><td class="num"><b>11,7</b></td><td class="num">30 + 11,7 = <b>41,7</b></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>Posisi baru (89,4; 41,7) memberi y ≈ 74,14, naik dari y(60, 30) = 20 + 48 − 14,4 + 18 − 5,4 = 66,2 dan lebih baik daripada <i>gbest</i> lama (72,8). Jadi <i>gbest</i> kawanan akan diperbarui ke posisi ini, dan <i>pbest</i> A juga (70,05 → 74,14).</p>
+                <div class="info-box">
+                    <strong><i class="fa-solid fa-lightbulb"></i> Cek Vmax</strong>
+                    <p style="margin-top:6px;">Bila Vmax untuk N = 30 dan untuk P = 16 (20 persen rentang), maka v = (29,4; 11,7) masih di dalam batas, sehingga tidak dipotong.</p>
+                </div>
+
+                <h3 id="c-vek">3.4 Tiga Tarikan Terlihat sebagai Panah <span class="tag-tambahan">Tambahan</span></h3>
+                <p>Posisi baru adalah hasil menjumlahkan tiga panah (inersia, kognitif, sosial) yang disambung ujung ke pangkal. Garis elips adalah kontur hasil panen; optimum ada di pusatnya. Ubah r untuk melihat panah kognitif dan sosial memendek atau memanjang.</p>
+                <div data-viz="pso-vektor"></div>
+            </section>
+
+
+            <section id="algoritma">
+                <h2>4. Algoritma, Parameter &amp; Kawanan <span class="badge badge-algo">Inti</span></h2>
+                <nav class="mini-toc" aria-label="Isi bagian ini">
+                    <span>Di bagian ini:</span>
+                    <button type="button" data-goto="a-kode">4.1 Kerangka</button>
+                    <button type="button" data-goto="a-rast">4.2 Fungsi uji Rastrigin</button>
+                    <button type="button" data-goto="a-swarm">4.3 Lihat kawanan <span class="tag-tambahan">Tambahan</span></button>
+                    <button type="button" data-goto="a-kasus">4.4 Pengaruh parameter</button>
+                </nav>
+
+                <h3 id="a-kode">4.1 Kerangka Algoritma dalam Python</h3>
+                <p>Sesuai RPS, algoritma <strong>ditulis sendiri</strong>. Kerangka ini memakai satu dimensi agar pendek; versi dua dimensi lengkap ada di Bagian 5.6. Perhatikan: kecepatan dihitung per dimensi, dipotong Vmax, lalu posisi dijepit ke batas.</p>
+<pre><code><span class="cm"># satu dimensi, memaksimalkan f; X, V, PB, PF adalah daftar milik tiap partikel</span>
+<span class="kw">for</span> t <span class="kw">in</span> range(T):
+    <span class="kw">for</span> i <span class="kw">in</span> range(N):
+        r1, r2 = random(), random()
+        V[i] = w * V[i] + c1 * r1 * (PB[i] - X[i]) + c2 * r2 * (GB - X[i])
+        V[i] = max(-vmax, min(vmax, V[i]))             <span class="cm"># potong dengan Vmax</span>
+        X[i] = max(bawah, min(atas, X[i] + V[i]))      <span class="cm"># geser dan jepit ke batas</span>
+        <span class="kw">if</span> f(X[i]) &gt; PF[i]:                            <span class="cm"># pbest diperbarui</span>
+            PF[i], PB[i] = f(X[i]), X[i]
+        <span class="kw">if</span> f(X[i]) &gt; f(GB):                            <span class="cm"># gbest diperbarui</span>
+            GB = X[i]</code></pre>
+                <div class="info-box">
+                    <strong><i class="fa-solid fa-circle-info"></i> Kapan <i>gbest</i> diperbarui?</strong>
+                    <p style="margin-top:6px;">Ada dua pilihan yang sama-sama sah. <em>Sinkron</em>: <i>gbest</i> diperbarui setelah semua partikel selesai bergerak pada iterasi itu (dipakai pada contoh tangan). <em>Segera</em> (asinkron): <i>gbest</i> langsung diperbarui begitu ada partikel yang lebih baik (dipakai pada program Bagian 5.6 dan percobaannya). Sebutkan pilihan Anda pada laporan, karena angkanya sedikit berbeda.</p>
+                </div>
+
+                <h3 id="a-rast">4.2 Fungsi Uji: Rastrigin dua Dimensi</h3>
+                <p>Untuk percobaan kita pakai fungsi uji standar yang <strong>sengaja sulit</strong>: banyak lembah palsu (optimum lokal) dan satu lembah terdalam. Tujuannya <em>meminimalkan</em> f.</p>
+                <div class="rumus">
+                    <div class="baris"><i>f</i>(<i>x</i>, <i>y</i>) = 20 + <i>x</i>² − 10 cos(2π<i>x</i>) + <i>y</i>² − 10 cos(2π<i>y</i>)</div>
+                    <div class="baris">wilayah: −5,12 ≤ <i>x</i>, <i>y</i> ≤ 5,12 <span class="ket">minimum global f = 0 di (0, 0); lembah palsu di sekitar bilangan bulat, nilai sekitar 1, 2, 4, ...</span></div>
+                </div>
+                <p>Hill climbing dari satu titik awal hampir pasti berhenti di salah satu lembah palsu. Kawanan yang saling memberi tahu punya peluang lebih baik menemukan lembah terdalam.</p>
+
+                <h3 id="a-swarm">4.3 Lihat Kawanan Bergerak <span class="tag-tambahan">Tambahan</span></h3>
+                <p>Peta warna adalah nilai f: biru tua = rendah (bagus), terang = tinggi. Tekan “Langkah” atau “Jalankan”. Amati: awalnya tersebar, lalu terkumpul. Coba setelan di bawah ini.</p>
+                <div data-viz="pso-swarm"></div>
+                <div class="algo-steps">
+                    <div class="algo-step"><div class="step-num">1</div><div class="step-content"><strong>w = 0,9 dan jalankan.</strong><p>Gerak lebih lama berayun; kawanan sulit menetap.</p></div></div>
+                    <div class="algo-step"><div class="step-num">2</div><div class="step-content"><strong>c1 = 2,5 dan c2 = 0.</strong><p>Tidak ada informasi bersama: tiap partikel mencari sendiri-sendiri dan sering berhenti di lembah palsu.</p></div></div>
+                    <div class="algo-step"><div class="step-num">3</div><div class="step-content"><strong>c1 = 0 dan c2 = 2,5.</strong><p>Semua hanya mengejar <i>gbest</i>: cepat berkumpul, tetapi tergantung pada <i>gbest</i> yang kebetulan bagus.</p></div></div>
+                    <div class="algo-step"><div class="step-num">4</div><div class="step-content"><strong>N = 5, lalu “Seed berikutnya” beberapa kali.</strong><p>Kawanan kecil sering salah lembah, dan hasilnya sangat bervariasi antar-seed. Satu kali jalan tidak cukup untuk menyimpulkan apa pun.</p></div></div>
+                </div>
+
+                <h3 id="a-kasus">4.4 Pengaruh Tiap Parameter</h3>
+                <div class="tbl-wrap">
+                    <table class="small-table">
+                        <thead><tr><th>Parameter</th><th>Terlalu kecil</th><th>Terlalu besar</th></tr></thead>
+                        <tbody>
+                            <tr><td><i>w</i></td><td>Cepat menetap, mudah terjebak lembah palsu</td><td>Berayun terlalu lama, lambat konvergen</td></tr>
+                            <tr><td><i>c</i><sub>1</sub></td><td>Partikel kurang mengandalkan pengalamannya</td><td>Tiap partikel jalan sendiri-sendiri</td></tr>
+                            <tr><td><i>c</i><sub>2</sub></td><td>Kawanan kurang kompak</td><td>Cepat berkumpul tetapi bisa terlalu dini (<em>premature convergence</em>)</td></tr>
+                            <tr><td><i>N</i></td><td>Jelajah sempit, mudah salah lembah</td><td>Evaluasi banyak</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="warning-box">
+                    <strong><i class="fa-solid fa-triangle-exclamation"></i> Konvergensi dini:</strong>
+                    <p style="margin-top:6px;">Bila seluruh partikel berkumpul di satu titik sebelum menemukan lembah terdalam, kawanan tidak bisa menjelajah lagi. Gejalanya sama dengan GA: kurva berhenti naik padahal hasil belum optimum. Penanganan: perbesar N atau w, kurangi c2, atau jalankan ulang dari sebaran awal lain.</p>
+                </div>
+            </section>
+
+
+            <section id="eksperimen">
+                <h2>5. Eksperimen &amp; Pelaporan <span class="badge badge-tip">Penting</span></h2>
+                <nav class="mini-toc" aria-label="Isi bagian ini">
+                    <span>Di bagian ini:</span>
+                    <button type="button" data-goto="e-rancang">5.1 Rancangan</button>
+                    <button type="button" data-goto="e-lab">5.2 Laboratorium <span class="tag-tambahan">Tambahan</span></button>
+                    <button type="button" data-goto="e-hasil">5.3 Hasil Python</button>
+                    <button type="button" data-goto="e-banding">5.4 Pembanding adil</button>
+                    <button type="button" data-goto="e-lapor">5.5 Pelaporan</button>
+                    <button type="button" data-goto="e-kode">5.6 Program lengkap <span class="tag-tambahan">Tambahan</span></button>
+                </nav>
+
+                <h3 id="e-rancang">5.1 Rancangan Eksperimen</h3>
+                <ul>
+                    <li><strong>Persoalan:</strong> Rastrigin 2 dimensi pada [−5,12; 5,12]², minimisasi; f<sub>min</sub> = 0 di (0, 0).</li>
+                    <li><strong>Algoritma</strong> (ditulis sendiri): N = 20, w = 0,7, c1 = c2 = 1,5, Vmax = 20 persen rentang (± 2,05), 50 iterasi, jadi 20 × 51 = 1.020 evaluasi.</li>
+                    <li><strong>Pengukuran:</strong> tiap pengaturan dijalankan 30 kali (seed 100 sampai 129). Dicatat rata-rata f akhir, berapa kali <strong>tepat</strong> (f &lt; 0,01, lembah terdalam) dan <strong>dekat</strong> (f &lt; 1).</li>
+                    <li><strong>Pembanding:</strong> tebakan acak dengan jumlah evaluasi yang sama.</li>
+                </ul>
+                <p>Mengapa dua kriteria? f &lt; 1 berarti kawanan masuk lembah dengan nilai terendah atau hampir terendah; f &lt; 0,01 berarti benar-benar di dasar lembah terdalam. Hasil akhir sering berkelompok di sekitar 0, 1, atau 2 (lembah-lembah palsu terdekat), sehingga rata-rata saja menyembunyikan polanya.</p>
+
+                <h3 id="e-lab">5.2 Laboratorium PSO <span class="tag-tambahan">Tambahan</span></h3>
+                <p>Ubah parameter, lihat sebaran 30 jalan, dan bandingkan dengan tebakan acak yang evaluasinya sama. Garis hijau di grafik titik adalah nol (optimum).</p>
+                <div data-viz="pso-lab"></div>
+                <div class="algo-steps">
+                    <div class="algo-step"><div class="step-num">1</div><div class="step-content"><strong>Bandingkan “w = 0,4”, “w = 0,7”, “w = 0,9”.</strong><p>Rata-rata ketiganya mirip, tetapi jumlah jalan yang tepat sangat berbeda. w = 0,9 jarang sampai ke dasar lembah dalam 50 iterasi. Rata-rata saja menyesatkan.</p></div></div>
+                    <div class="algo-step"><div class="step-num">2</div><div class="step-content"><strong>Bandingkan N = 5, 20, 50.</strong><p>N = 5 sering salah lembah. N = 50 hampir selalu tepat, tetapi evaluasinya 10 kali lipat dari N = 5.</p></div></div>
+                    <div class="algo-step"><div class="step-num">3</div><div class="step-content"><strong>“Hanya kognitif” dan “hanya sosial”.</strong><p>Tanpa tarikan sosial, kawanan tidak berbagi informasi dan hasilnya jauh lebih buruk, bahkan bisa lebih buruk dari tebakan acak.</p></div></div>
+                    <div class="algo-step"><div class="step-num">4</div><div class="step-content"><strong>“Seed berikutnya” beberapa kali.</strong><p>Titik berpindah dan rata-rata bergeser sedikit: ini sebaran antar-kali-jalan yang harus dilaporkan.</p></div></div>
+                </div>
+
+                <h3 id="e-hasil">5.3 Hasil dari Program Python</h3>
+                <p>Berikut hasil program di Bagian 5.6 (30 jalan per baris, seed 100–129). Sama dengan tabel pada slide.</p>
+                <div class="tbl-wrap">
+                    <table class="small-table">
+                        <thead><tr><th>Pengaturan</th><th class="num">Rata-rata f</th><th class="num">Tepat (f &lt; 0,01)</th><th class="num">Dekat (f &lt; 1)</th><th class="num">Evaluasi</th></tr></thead>
+                        <tbody>
+                            <tr><td>w = 0,4</td><td class="num">0,301</td><td class="num">21/30</td><td class="num">29/30</td><td class="num">1.020</td></tr>
+                            <tr class="best"><td>w = 0,7 (acuan)</td><td class="num">0,152</td><td class="num">24/30</td><td class="num">28/30</td><td class="num">1.020</td></tr>
+                            <tr class="worst"><td>w = 0,9</td><td class="num">0,222</td><td class="num">3/30</td><td class="num">28/30</td><td class="num">1.020</td></tr>
+                            <tr class="worst"><td>N = 5</td><td class="num">1,613</td><td class="num">5/30</td><td class="num">17/30</td><td class="num">255</td></tr>
+                            <tr class="best"><td>N = 50</td><td class="num">0,000</td><td class="num">30/30</td><td class="num">30/30</td><td class="num">2.550</td></tr>
+                            <tr class="worst"><td>hanya kognitif (c1 = 2,5; c2 = 0)</td><td class="num">2,696</td><td class="num">1/30</td><td class="num">8/30</td><td class="num">1.020</td></tr>
+                            <tr><td>hanya sosial (c1 = 0; c2 = 2,5)</td><td class="num">0,169</td><td class="num">24/30</td><td class="num">28/30</td><td class="num">1.020</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p><strong>Terbaca:</strong></p>
+                <ul>
+                    <li>w = 0,9 memiliki rata-rata yang mirip w = 0,7 tetapi hanya 3 dari 30 jalan yang tepat: ayunan yang terlalu besar membuat kawanan belum menetap setelah 50 iterasi.</li>
+                    <li>Tanpa tarikan sosial (hanya kognitif), hasil terburuk: berbagi informasi memang inti kekuatan PSO.</li>
+                    <li>Pengaturan “hanya sosial” tidak jelek pada percobaan ini. Jangan menyimpulkan bahwa tarikan kognitif tidak perlu: ini hanya satu fungsi uji dan satu sebaran.</li>
+                    <li>N = 50 sempurna, tetapi memakai 2.550 evaluasi; pembandingnya harus diberi anggaran yang sama.</li>
+                </ul>
+
+                <h3 id="e-banding">5.4 Pembanding yang Adil</h3>
+                <div class="tbl-wrap">
+                    <table class="small-table">
+                        <thead><tr><th>Metode</th><th class="num">Evaluasi</th><th class="num">Rata-rata f</th><th class="num">Dekat (f &lt; 1)</th><th class="num">Tepat (f &lt; 0,01)</th></tr></thead>
+                        <tbody>
+                            <tr><td>Tebakan acak</td><td class="num">250</td><td class="num">3,637</td><td class="num">1/30</td><td class="num">0/30</td></tr>
+                            <tr><td>PSO N = 5</td><td class="num">255</td><td class="num">1,613</td><td class="num">17/30</td><td class="num">5/30</td></tr>
+                            <tr><td>Tebakan acak</td><td class="num">1.000</td><td class="num">1,790</td><td class="num">4/30</td><td class="num">0/30</td></tr>
+                            <tr class="best"><td>PSO N = 20</td><td class="num">1.020</td><td class="num">0,152</td><td class="num">28/30</td><td class="num">24/30</td></tr>
+                            <tr><td>Tebakan acak</td><td class="num">2.500</td><td class="num">1,096</td><td class="num">11/30</td><td class="num">1/30</td></tr>
+                            <tr class="best"><td>PSO N = 50</td><td class="num">2.550</td><td class="num">0,000</td><td class="num">30/30</td><td class="num">30/30</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>PSO unggul pada tiap pasangan beranggaran sama. Hill climbing dari satu titik awal (langkah 0,1; delapan tetangga) berhenti setelah sekitar 37 evaluasi dengan rata-rata f = 17,71 dan tidak satu pun jalan yang f &lt; 1. Perbandingan itu tidak adil karena anggarannya jauh berbeda; yang menarik adalah <em>jenis</em> kegagalannya: terjebak di lembah palsu.</p>
+                <p>Ukuran sebaran: pada tebakan acak 2.500 evaluasi, rata-rata f = 1,096 (rentang 0,006 sampai 2,13). PSO N = 20 menghasilkan rentang 0 sampai 1,99 dengan 24 dari 30 jalan yang tepat.</p>
+
+                <h3 id="e-lapor">5.5 Pelaporan: Sebaran, Pembanding, dan Batas</h3>
+                <div class="tbl-wrap">
+                    <table class="small-table">
+                        <thead><tr><th>Pengaturan</th><th class="num">Rata-rata f</th><th class="num">Median</th><th class="num">Min – Maks</th><th class="num">Tepat</th><th class="num">Evaluasi</th></tr></thead>
+                        <tbody>
+                            <tr><td>PSO N=20, w=0,7</td><td class="num">0,152</td><td class="num">0,000</td><td class="num">0,000 – 1,99</td><td class="num">24/30</td><td class="num">1.020</td></tr>
+                            <tr><td>PSO N=5, w=0,7</td><td class="num">1,613</td><td class="num">0,997</td><td class="num">0,000 – 4,98</td><td class="num">5/30</td><td class="num">255</td></tr>
+                            <tr><td>Acak</td><td class="num">1,790</td><td class="num">1,824</td><td class="num">0,076 – 3,82</td><td class="num">0/30</td><td class="num">1.000</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p><strong>Yang harus tercantum:</strong> fungsi atau data dan wilayah pencarian; semua parameter (N, w, c1, c2, Vmax, iterasi); jumlah ulangan dan seed; pembanding beranggaran sama; ukuran sebaran (rata-rata, median, min–maks); dan kriteria “berhasil” yang dinyatakan jelas.</p>
+                <div class="warning-box">
+                    <strong><i class="fa-solid fa-triangle-exclamation"></i> Contoh laporan keliru:</strong>
+                    <p style="margin-top:6px;">“PSO selalu berhasil menemukan minimum Rastrigin.” Pernyataan ini tidak menyebut berapa kali dijalankan, tidak ada sebaran, tidak ada pembanding acak, dan tidak menyatakan batas: hasil 24/30 tepat bukan “selalu”, dan fungsi ujinya satu saja.</p>
+                </div>
+
+                <h3 id="e-kode">5.6 Program Python Lengkap <span class="tag-tambahan">Tambahan</span></h3>
+                <p>Tanpa pustaka optimasi (aturan RPS). Jalankan program, lalu cocokkan keluarannya dengan tabel di atas. Karena seed tetap, komputer Anda harus menampilkan angka yang sama.</p>
+                <pre data-copy="pso_rastrigin.py"><code><span class="cm"># pso_rastrigin.py - PSO untuk fungsi Rastrigin 2 dimensi (minimisasi, f_min = 0 di (0, 0))</span>
+<span class="cm"># Hanya memakai pustaka standar Python.</span>
+<span class="kw">import</span> math
+<span class="kw">import</span> random
+<span class="kw">import</span> statistics <span class="kw">as</span> st
+
+BATAS_BAWAH, BATAS_ATAS = -<span class="nm">5.12</span>, <span class="nm">5.12</span>
+
+
+<span class="kw">def</span> <span class="fn">rastrigin</span>(x, y):
+    <span class="kw">return</span> <span class="nm">20</span> + x * x - <span class="nm">10</span> * math.cos(<span class="nm">2</span> * math.pi * x) + y * y - <span class="nm">10</span> * math.cos(<span class="nm">2</span> * math.pi * y)
+
+
+<span class="kw">def</span> <span class="fn">pso</span>(seed, n=<span class="nm">20</span>, iterasi=<span class="nm">50</span>, w=<span class="nm">0.7</span>, c1=<span class="nm">1.5</span>, c2=<span class="nm">1.5</span>):
+    r = random.Random(seed)
+    vmax = <span class="nm">0.2</span> * (BATAS_ATAS - BATAS_BAWAH)                       <span class="cm"># batas kecepatan</span>
+    X = [[r.uniform(BATAS_BAWAH, BATAS_ATAS) <span class="kw">for</span> _ <span class="kw">in</span> range(<span class="nm">2</span>)] <span class="kw">for</span> _ <span class="kw">in</span> range(n)]
+    V = [[r.uniform(-<span class="nm">1</span>, <span class="nm">1</span>) <span class="kw">for</span> _ <span class="kw">in</span> range(<span class="nm">2</span>)] <span class="kw">for</span> _ <span class="kw">in</span> range(n)]
+    PB = [x[:] <span class="kw">for</span> x <span class="kw">in</span> X]                                        <span class="cm"># pbest = posisi awal</span>
+    PF = [rastrigin(*x) <span class="kw">for</span> x <span class="kw">in</span> X]
+    g = min(range(n), key=<span class="kw">lambda</span> i: PF[i])
+    GB, GF = PB[g][:], PF[g]                                      <span class="cm"># gbest</span>
+    <span class="kw">for</span> _ <span class="kw">in</span> range(iterasi):
+        <span class="kw">for</span> i <span class="kw">in</span> range(n):
+            <span class="kw">for</span> d <span class="kw">in</span> range(<span class="nm">2</span>):
+                V[i][d] = (w * V[i][d]
+                           + c1 * r.random() * (PB[i][d] - X[i][d])
+                           + c2 * r.random() * (GB[d] - X[i][d]))
+                V[i][d] = max(-vmax, min(vmax, V[i][d]))
+                X[i][d] = max(BATAS_BAWAH, min(BATAS_ATAS, X[i][d] + V[i][d]))
+            f = rastrigin(*X[i])
+            <span class="kw">if</span> f &lt; PF[i]:
+                PF[i], PB[i] = f, X[i][:]
+            <span class="kw">if</span> f &lt; GF:
+                GF, GB = f, X[i][:]
+    <span class="kw">return</span> GF
+
+
+<span class="kw">def</span> <span class="fn">acak</span>(seed, evaluasi):
+    <span class="st">&quot;&quot;&quot;Pembanding: tebak acak dengan jumlah evaluasi yang sama.&quot;&quot;&quot;</span>
+    r = random.Random(seed)
+    <span class="kw">return</span> min(rastrigin(r.uniform(BATAS_BAWAH, BATAS_ATAS), r.uniform(BATAS_BAWAH, BATAS_ATAS))
+               <span class="kw">for</span> _ <span class="kw">in</span> range(evaluasi))
+
+
+<span class="kw">def</span> <span class="fn">ringkas</span>(nama, hasil, evaluasi):
+    <span class="kw">print</span>(<span class="st">f&quot;{nama:&lt;18} rata-rata {st.mean(hasil):6.3f} | f&lt;0,01: {sum(h &lt; 0.01 for h in hasil):2d}/30 | &quot;</span>
+          <span class="st">f&quot;f&lt;1: {sum(h &lt; 1 for h in hasil):2d}/30 | {evaluasi} evaluasi&quot;</span>)
+
+
+<span class="kw">if</span> __name__ == <span class="st">&quot;__main__&quot;</span>:
+    <span class="kw">for</span> w <span class="kw">in</span> (<span class="nm">0.4</span>, <span class="nm">0.7</span>, <span class="nm">0.9</span>):
+        ringkas(<span class="st">f&quot;PSO N=20 w={w}&quot;</span>, [pso(<span class="nm">100</span> + s, w=w) <span class="kw">for</span> s <span class="kw">in</span> range(<span class="nm">30</span>)], <span class="nm">20</span> * <span class="nm">51</span>)
+    <span class="kw">for</span> n <span class="kw">in</span> (<span class="nm">5</span>, <span class="nm">50</span>):
+        ringkas(<span class="st">f&quot;PSO N={n} w=0,7&quot;</span>, [pso(<span class="nm">100</span> + s, n=n) <span class="kw">for</span> s <span class="kw">in</span> range(<span class="nm">30</span>)], n * <span class="nm">51</span>)
+    ringkas(<span class="st">&quot;PSO hanya c1&quot;</span>, [pso(<span class="nm">100</span> + s, c1=<span class="nm">2.5</span>, c2=<span class="nm">0.0</span>) <span class="kw">for</span> s <span class="kw">in</span> range(<span class="nm">30</span>)], <span class="nm">20</span> * <span class="nm">51</span>)
+    ringkas(<span class="st">&quot;PSO hanya c2&quot;</span>, [pso(<span class="nm">100</span> + s, c1=<span class="nm">0.0</span>, c2=<span class="nm">2.5</span>) <span class="kw">for</span> s <span class="kw">in</span> range(<span class="nm">30</span>)], <span class="nm">20</span> * <span class="nm">51</span>)
+    ringkas(<span class="st">&quot;Acak 1000&quot;</span>, [acak(<span class="nm">300</span> + s, <span class="nm">1000</span>) <span class="kw">for</span> s <span class="kw">in</span> range(<span class="nm">30</span>)], <span class="nm">1000</span>)</code></pre>
+                <p>Keluaran:</p>
+<pre class="out-pre"><code>PSO N=20 w=0.4     rata-rata  0.301 | f<0,01: 21/30 | f<1: 29/30 | 1020 evaluasi
+PSO N=20 w=0.7     rata-rata  0.152 | f<0,01: 24/30 | f<1: 28/30 | 1020 evaluasi
+PSO N=20 w=0.9     rata-rata  0.222 | f<0,01:  3/30 | f<1: 28/30 | 1020 evaluasi
+PSO N=5 w=0,7      rata-rata  1.613 | f<0,01:  5/30 | f<1: 17/30 | 255 evaluasi
+PSO N=50 w=0,7     rata-rata  0.000 | f<0,01: 30/30 | f<1: 30/30 | 2550 evaluasi
+PSO hanya c1       rata-rata  2.696 | f<0,01:  1/30 | f<1:  8/30 | 1020 evaluasi
+PSO hanya c2       rata-rata  0.169 | f<0,01: 24/30 | f<1: 28/30 | 1020 evaluasi
+Acak 1000          rata-rata  1.790 | f<0,01:  0/30 | f<1:  4/30 | 1000 evaluasi</code></pre>
+            </section>
+
+
+            <section id="batas">
+                <h2>6. Batas Keberlakuan &amp; Hubungan ke ML <span class="badge badge-tip">Penting</span></h2>
+                <nav class="mini-toc" aria-label="Isi bagian ini">
+                    <span>Di bagian ini:</span>
+                    <button type="button" data-goto="b-batas">6.1 Batas keberlakuan</button>
+                    <button type="button" data-goto="b-geser">6.2 Cek: optimum berpindah</button>
+                    <button type="button" data-goto="b-ml">6.3 Jembatan ke ML</button>
+                    <button type="button" data-goto="b-rsm">6.4 Gagasan riset</button>
+                    <button type="button" data-goto="b-pilih">6.5 GA atau PSO?</button>
+                    <button type="button" data-goto="b-studio">6.6 Studio proyek akhir</button>
+                </nav>
+
+                <h3 id="b-batas">6.1 Batas Keberlakuan Hasil PSO</h3>
+                <div class="card-grid">
+                    <div class="card card-blue">
+                        <div class="card-icon"><i class="fa-solid fa-database"></i></div>
+                        <h4>Data dan model</h4>
+                        <p>Hasil berlaku untuk fungsi atau data yang dipakai. Fungsi hasil panen buatan bukan lahan sebenarnya.</p>
+                    </div>
+                    <div class="card card-red">
+                        <div class="card-icon"><i class="fa-solid fa-circle-question"></i></div>
+                        <h4>Optimum belum terbukti</h4>
+                        <p>PSO memberi solusi baik, bukan jaminan optimum global. Sebaran 24/30 bukan 100 persen.</p>
+                    </div>
+                    <div class="card card-orange">
+                        <div class="card-icon"><i class="fa-solid fa-sliders"></i></div>
+                        <h4>Parameter tidak otomatis berlaku</h4>
+                        <p>Setelan yang bagus untuk Rastrigin belum tentu bagus untuk persoalan lain. Ulangi percobaan.</p>
+                    </div>
+                    <div class="card card-purple">
+                        <div class="card-icon"><i class="fa-solid fa-user-check"></i></div>
+                        <h4>Keputusan ada pada manusia</h4>
+                        <p>Takaran pupuk dari PSO adalah usulan; uji lapangan dan pertimbangan ahli tetap perlu.</p>
+                    </div>
+                </div>
+
+                <h3 id="b-geser">6.2 Cek Sederhana: Bila Optimum Berpindah</h3>
+                <p>PSO tidak tahu di mana optimumnya, jadi seharusnya tidak bergantung pada kebetulan optimum ada di titik (0, 0) yang simetris. Kita geser Rastrigin sehingga minimumnya di (2, −3) dan ulangi percobaan dengan setelan acuan:</p>
+                <div class="tbl-wrap">
+                    <table class="small-table">
+                        <thead><tr><th>Posisi optimum</th><th class="num">PSO rata-rata f</th><th class="num">Tepat</th><th class="num">Dekat</th><th class="num">Acak rata-rata</th><th class="num">Acak dekat</th></tr></thead>
+                        <tbody>
+                            <tr><td>(0, 0)</td><td class="num">0,152</td><td class="num">24/30</td><td class="num">28/30</td><td class="num">1,790</td><td class="num">4/30</td></tr>
+                            <tr><td>(2, −3)</td><td class="num">0,168</td><td class="num">23/30</td><td class="num">29/30</td><td class="num">1,736</td><td class="num">5/30</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>Hasilnya hampir sama, sehingga keunggulan PSO bukan akibat posisi optimum yang istimewa. Ini hanya satu cek pada satu fungsi; bukan bukti umum.</p>
+
+                <h3 id="b-ml">6.3 Jembatan ke Pembelajaran Mesin</h3>
+                <p>Pembelajaran mesin penuh membahas pelatihan model; di sini hanya dua titik temunya dengan optimasi:</p>
+                <div class="card-grid">
+                    <div class="card card-blue">
+                        <div class="card-icon"><i class="fa-solid fa-gears"></i></div>
+                        <h4>Pelatihan = optimasi</h4>
+                        <p>Melatih model berarti mencari parameter yang meminimalkan galat. Fungsi galatnya sering kontinu dan punya banyak lembah.</p>
+                    </div>
+                    <div class="card card-green">
+                        <div class="card-icon"><i class="fa-solid fa-sliders"></i></div>
+                        <h4>Hiperparameter</h4>
+                        <p>Laju belajar, kedalaman pohon, dan sebagainya dapat dicari dengan PSO. Tiap evaluasi berarti melatih model sekali, jadi anggaran evaluasi penting.</p>
+                    </div>
+                    <div class="card card-orange">
+                        <div class="card-icon"><i class="fa-solid fa-list-check"></i></div>
+                        <h4>Pemilihan fitur = kromosom biner</h4>
+                        <p>Memilih fitur mana yang dipakai adalah soal 0/1 seperti proyek jalan: cocok untuk GA dengan kromosom biner.</p>
+                    </div>
+                </div>
+
+                <h3 id="b-rsm">6.4 Gagasan Riset: Optimasi Permukaan Respons</h3>
+                <p>Akhyar dkk. (2025), JTIM 7(2), 352–362 [24] mengkaji pemodelan dan prediksi aktivitas antibakteri biopolimer kitosan memakai <em>Response Surface Methodology</em> (RSM). RSM menyusun persamaan hasil (respons) dari variabel percobaan, mirip persamaan hasil panen buatan kita. Bagian ini <strong>hanya mengajukan pertanyaan diskusi</strong>; artikel tersebut tidak dinyatakan memakai GA atau PSO.</p>
+                <ol>
+                    <li>Bila model RSM sudah memberi persamaan respons, apa fungsi tujuan, variabel keputusan, dan kendalanya bila kita ingin mencari kondisi percobaan terbaik?</li>
+                    <li>Apakah PSO atau GA lebih cocok untuk variabel percobaan yang kontinu? Mengapa?</li>
+                    <li>Apa yang harus dilaporkan agar solusi optimumnya dapat dipercaya, mengingat persamaannya hanya model dari sejumlah data percobaan?</li>
+                </ol>
+
+                <h3 id="b-pilih">6.5 Memilih antara GA dan PSO</h3>
+                <div class="tbl-wrap">
+                    <table class="small-table">
+                        <thead><tr><th>Pertanyaan</th><th>Condong ke GA</th><th>Condong ke PSO</th></tr></thead>
+                        <tbody>
+                            <tr><td>Variabelnya apa?</td><td>Pilihan diskret: pilih/tidak, urutan, penugasan</td><td>Nilai kontinu: takaran, parameter</td></tr>
+                            <tr><td>Kendala?</td><td>Mudah dengan penalti atau perbaikan pada kromosom</td><td>Perlu batas wilayah dan penanganan tambahan</td></tr>
+                            <tr><td>Jumlah parameter algoritma</td><td>Lebih banyak pilihan desain (operator, representasi)</td><td>Sedikit: N, w, c1, c2</td></tr>
+                            <tr><td>Penerapan di kelas</td><td>Memilih proyek, memilih fitur</td><td>Menyetel parameter model</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>Ini kecenderungan, bukan aturan. Keduanya dapat dimodifikasi untuk jenis variabel lain, dan pemenangnya bergantung pada persoalan. Yang pasti: <strong>keduanya wajib dilaporkan dengan sebaran dan pembanding acak</strong>.</p>
+
+                <h3 id="b-studio">6.6 Persiapan Studio Proyek Akhir (Minggu 15)</h3>
+                <p>Proyek akhir RPS terdiri atas <strong>satu komponen penalaran dan satu komponen optimasi</strong>. Gunakan data terbuka atau sintetis, tanpa tema kesehatan manusia.</p>
+                <div class="algo-steps">
+                    <div class="algo-step"><div class="step-num">1</div><div class="step-content"><strong>Pilih persoalan</strong><p>Satu persoalan yang punya bagian “menalar” (aturan, ketidakpastian, fuzzy) dan bagian “mengoptimalkan”.</p></div></div>
+                    <div class="algo-step"><div class="step-num">2</div><div class="step-content"><strong>Rumuskan optimasinya</strong><p>Tuliskan variabel keputusan, fungsi tujuan, dan kendala.</p></div></div>
+                    <div class="algo-step"><div class="step-num">3</div><div class="step-content"><strong>Pilih algoritma dan tulis sendiri</strong><p>GA atau PSO, dengan alasan pemilihannya.</p></div></div>
+                    <div class="algo-step"><div class="step-num">4</div><div class="step-content"><strong>Rancang eksperimen</strong><p>Parameter yang divariasikan, 30 kali jalan, dan pembanding acak beranggaran sama.</p></div></div>
+                    <div class="algo-step"><div class="step-num">5</div><div class="step-content"><strong>Siapkan laporan</strong><p>Tabel sebaran, kurva konvergensi, dan tiga sampai lima kalimat tentang batas keberlakuan.</p></div></div>
+                </div>
+            </section>
+
+
+            <section id="latihan">
+                <h2>7. Latihan &amp; Rangkuman <span class="badge badge-new">Praktik</span></h2>
+
+                <h3>Latihan A: Pembaruan PSO dengan Tangan</h3>
+                <p>Maksimalkan f(x) = 30 − (x − 5)². Parameter: w = 0,5; c1 = c2 = 1,5. Tiga partikel (<i>pbest</i> awal = posisi awal; <i>gbest</i> diperbarui di akhir iterasi):</p>
+                <div class="tbl-wrap">
+                    <table class="small-table">
+                        <thead><tr><th>Partikel</th><th class="num">x</th><th class="num">v</th><th class="num">r1</th><th class="num">r2</th></tr></thead>
+                        <tbody>
+                            <tr><td>P1</td><td class="num">2</td><td class="num">2</td><td class="num">0,6</td><td class="num">0,4</td></tr>
+                            <tr><td>P2</td><td class="num">7</td><td class="num">−1</td><td class="num">0,5</td><td class="num">0,5</td></tr>
+                            <tr><td>P3</td><td class="num">9</td><td class="num">−3</td><td class="num">0,3</td><td class="num">0,8</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <ol type="a">
+                    <li>Tentukan f tiap partikel dan <i>gbest</i> awal.</li>
+                    <li>Hitung v baru, x baru, dan f(x baru) untuk ketiganya (iterasi 1).</li>
+                    <li>Perbarui <i>gbest</i>. Partikel mana yang menjadi <i>gbest</i>?</li>
+                    <li>Hitung iterasi 2 untuk P1 dengan r1 = r2 = 0,5. Apakah <i>pbest</i> P1 berubah?</li>
+                    <li>Mengapa P1 pada langkah (d) bergerak ke x yang lebih jauh dari puncak (x = 5)?</li>
+                    <li>Bila w dinaikkan menjadi 0,9, apa yang berubah pada v baru P1 iterasi 1? Hitung x barunya.</li>
+                    <li>Seorang mahasiswa menulis “PSO selalu berhasil menemukan optimum”. Sebutkan tiga hal yang kurang pada laporan itu.</li>
+                </ol>
+                <details class="kunci"><summary>Lihat kunci</summary>
+                    <ol type="a">
+                        <li>f(2) = 30 − 9 = 21; f(7) = 30 − 4 = 26; f(9) = 30 − 16 = 14. <i>gbest</i> awal = P2 (x = 7, f = 26).</li>
+                        <li>P1: v = 0,5 × 2 + 1,5 × 0,6 × (2 − 2) + 1,5 × 0,4 × (7 − 2) = 1 + 0 + 3 = <b>4</b>; x = 6; f = 29. P2: v = 0,5 × (−1) + 0 + 1,5 × 0,5 × (7 − 7) = <b>−0,5</b>; x = 6,5; f = 27,75. P3: v = 0,5 × (−3) + 0 + 1,5 × 0,8 × (7 − 9) = −1,5 − 2,4 = <b>−3,9</b>; x = 5,1; f = 29,99.</li>
+                        <li>Yang terbaik adalah P3 (f = 29,99 pada x = 5,1), jadi <i>gbest</i> = 5,1. <i>pbest</i> P1 = 6 (29) dan P2 = 6,5 (27,75).</li>
+                        <li>v = 0,5 × 4 + 1,5 × 0,5 × (6 − 6) + 1,5 × 0,5 × (5,1 − 6) = 2 + 0 − 0,675 = <b>1,325</b>; x = 7,325; f = 30 − 2,325² = 24,594. Lebih buruk dari pbest (29), jadi <i>pbest</i> P1 tetap 6.</li>
+                        <li>Kecepatan sebelumnya (4) masih besar, dan suku inersia (2) lebih kuat daripada tarikan balik ke <i>gbest</i> (−0,675). Partikel melampaui puncak sebelum sempat berbalik: ayunan yang wajar pada PSO.</li>
+                        <li>Suku inersia naik dari 1 menjadi 0,9 × 2 = 1,8, sehingga v baru = 1,8 + 0 + 3 = 4,8 dan x baru = 6,8 (f = 26,76). Inersia lebih besar membuat gerak lebih jauh, dan partikel lebih lama mengayun sebelum menetap.</li>
+                        <li>Kurang: (1) tidak ada banyak kali jalan dan sebaran; (2) tidak ada pembanding pencarian acak dengan jumlah evaluasi sama; (3) tidak ada batas keberlakuan (fungsi uji, parameter) dan kata “selalu” tidak didukung data (misalnya 24 dari 30 jalan).</li>
+                    </ol>
+                </details>
+
+                <h3>Latihan B: Pemahaman</h3>
+                <ol>
+                    <li>Mengapa PSO tidak memerlukan pindah silang dan mutasi? Dari mana variasi acaknya?</li>
+                    <li>Apa yang terjadi pada tarikan kognitif sebuah partikel yang tepat berada di <i>pbest</i>-nya? Bagaimana dengan partikel yang tepat di <i>gbest</i>?</li>
+                    <li>Mengapa hasil “hanya kognitif (c2 = 0)” jauh lebih buruk? Bagaimana hal ini mengaitkan PSO dengan gagasan berbagi informasi?</li>
+                    <li>Untuk memilih 12 fitur terbaik dari 40 fitur sebuah dataset, mana yang lebih cocok, GA atau PSO? Jelaskan dengan representasinya.</li>
+                </ol>
+                <details class="kunci"><summary>Lihat kunci</summary>
+                    <ol>
+                        <li>Variasi acak datang dari r1 dan r2 yang diundi tiap dimensi dan tiap iterasi, serta dari sebaran awal. Gerak partikel bukan kawin silang, melainkan tarikan ke posisi terbaik.</li>
+                        <li>Tarikan kognitif nol karena (pbest − x) = 0; partikel itu hanya dipengaruhi inersia dan tarikan sosial. Partikel yang tepat di <i>gbest</i> kehilangan kedua tarikan, sehingga bergerak karena inersia saja sampai ada partikel lain yang menemukan posisi lebih baik.</li>
+                        <li>Tanpa tarikan sosial, tiap partikel mencari sendiri dan tidak memanfaatkan temuan kawanan; kawanan berubah menjadi sekumpulan pencari lokal yang terjebak di lembah palsu masing-masing.</li>
+                        <li>Pilihan 0/1 (pakai atau tidak) lebih alami untuk GA dengan kromosom biner 40 bit, dengan kendala tepat 12 bit bernilai 1 (diatasi dengan perbaikan atau penalti). PSO biasa berlaku untuk nilai kontinu dan butuh modifikasi untuk 0/1.</li>
+                    </ol>
+                </details>
+
+                <h3>Rangkuman</h3>
+                <div class="algo-steps">
+                    <div class="algo-step"><div class="step-num">1</div><div class="step-content"><strong>Gagasan</strong><p>Kawanan partikel di ruang pencarian; tiap partikel mengingat posisi terbaiknya sendiri (<i>pbest</i>), dan kawanan berbagi posisi terbaik bersama (<i>gbest</i>).</p></div></div>
+                    <div class="algo-step"><div class="step-num">2</div><div class="step-content"><strong>Persamaan</strong><p>v ← w·v + c1·r1·(pbest − x) + c2·r2·(gbest − x), lalu x ← x + v, dengan Vmax dan batas wilayah.</p></div></div>
+                    <div class="algo-step"><div class="step-num">3</div><div class="step-content"><strong>Parameter</strong><p>w mengatur ayunan, c1 dan c2 mengatur tarikan pribadi dan sosial, N mengatur luas jelajah. Pengaruhnya diukur lewat percobaan berulang.</p></div></div>
+                    <div class="algo-step"><div class="step-num">4</div><div class="step-content"><strong>Pelaporan</strong><p>Hasil sebagai sebaran dari banyak kali jalan, dengan pembanding pencarian acak beranggaran sama dan kriteria berhasil yang jelas.</p></div></div>
+                    <div class="algo-step"><div class="step-num">5</div><div class="step-content"><strong>Batas</strong><p>Tanpa jaminan optimum global; hasil berlaku pada fungsi dan data yang dipakai; keputusan akhir tetap pada manusia.</p></div></div>
+                </div>
+
+                <h3>Referensi</h3>
+                <table class="small-table">
+                    <thead><tr><th>No.</th><th>Rujukan</th></tr></thead>
+                    <tbody>
+                        <tr><td>15</td><td>Kennedy, J. dan Eberhart, R. (1995). Particle Swarm Optimization. <em>Proceedings of IEEE International Conference on Neural Networks</em>.</td></tr>
+                        <tr><td>9</td><td>Simon, D. (2013). <em>Evolutionary Optimization Algorithms</em>. Hoboken: John Wiley &amp; Sons.</td></tr>
+                        <tr><td>19</td><td>DEAP Documentation. <a href="https://deap.readthedocs.io" target="_blank" rel="noopener">https://deap.readthedocs.io</a> (hanya untuk membandingkan hasil dengan kode sendiri)</td></tr>
+                        <tr><td>24</td><td>Akhyar dkk. (2025). Studi pemodelan dan prediksi aktivitas antibakteri biopolimer kitosan menggunakan RSM. <em>JTIM</em> 7(2), 352–362.</td></tr>
+                        <tr><td>—</td><td>Slide kuliah <em>09. PSO v1.0</em> (2026), Teknik Informatika, Universitas Mataram.</td></tr>
+                    </tbody>
+                </table>
+            </section>
+
+        </main>
+    </div>
+
+    <footer>
+        <p>Kecerdasan Buatan · MKL1303131 · Teknik Informatika UNRAM ·
+           <a href="index.html">Daftar Materi</a> ·
+           Pahrul Irfan &amp; Halil Akhyar</p>
+    </footer>
+
+    <script src="pso-viz.js?v=20261129a"></script>
+<script>
+        function toggleMobileMenu() {
+            document.querySelector('.sidebar').classList.toggle('active');
+            document.querySelector('.sidebar-overlay').classList.toggle('active');
+        }
+        function closeMobileMenu() {
+            document.querySelector('.sidebar').classList.remove('active');
+            document.querySelector('.sidebar-overlay').classList.remove('active');
+        }
+
+        // ---- Perkecil/perbesar sidebar (desktop), diingat lewat localStorage ----
+        function toggleSidebarCollapse() {
+            document.body.classList.toggle('sidebar-collapsed');
+            try {
+                localStorage.setItem('ai-sidebar-collapsed', document.body.classList.contains('sidebar-collapsed') ? '1' : '0');
+            } catch (e) {}
+        }
+        try {
+            if (localStorage.getItem('ai-sidebar-collapsed') === '1') document.body.classList.add('sidebar-collapsed');
+        } catch (e) {}
+
+        // ---- Tombol "Salin kode" untuk blok kode yang bisa dijalankan (pre[data-copy]) ----
+        // navigator.clipboard hanya tersedia di konteks aman (https/localhost); selain itu pakai execCommand.
+        function copyText(text) {
+            if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            const ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+            return ok ? Promise.resolve() : Promise.reject(new Error('copy gagal'));
+        }
+        document.querySelectorAll('pre[data-copy]').forEach(pre => {
+            const wrap = document.createElement('div');
+            wrap.className = 'code-wrap';
+            const head = document.createElement('div');
+            head.className = 'code-head';
+            const icon = /\.py$/.test(pre.dataset.copy) ? 'fa-brands fa-python' : 'fa-solid fa-file-code';
+            head.innerHTML = '<span><i class="' + icon + '"></i>' + pre.dataset.copy + '</span>';
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'copy-btn';
+            const label = '<i class="fa-regular fa-copy"></i> Salin kode';
+            btn.innerHTML = label;
+            btn.addEventListener('click', () => {
+                copyText(pre.querySelector('code').textContent).then(() => {
+                    btn.classList.add('done');
+                    btn.innerHTML = '<i class="fa-solid fa-check"></i> Tersalin';
+                }, () => {
+                    btn.innerHTML = '<i class="fa-solid fa-xmark"></i> Gagal, salin manual';
+                }).finally(() => setTimeout(() => { btn.classList.remove('done'); btn.innerHTML = label; }, 2000));
+            });
+            head.appendChild(btn);
+            pre.parentNode.insertBefore(wrap, pre);
+            wrap.appendChild(head);
+            wrap.appendChild(pre);
+        });
+
+        // ---- Daftar isi kecil di dalam bagian: gulir ke subbagian (tanpa mengubah hash) ----
+        document.querySelectorAll('.mini-toc button[data-goto]').forEach(b => {
+            b.addEventListener('click', () => {
+                const t = document.getElementById(b.dataset.goto);
+                if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+
+        // ---- Tampilkan satu bagian materi saja (sesuai pilihan di sidebar) ----
+        document.body.classList.add('materi-tab');
+        const sections = Array.from(document.querySelectorAll('.content section[id]'));
+        const navLinks = Array.from(document.querySelectorAll('.sidebar ul li a[href^="#"]'));
+
+        function sectionTitle(section) {
+            const h2 = section.querySelector('h2');
+            if (!h2) return section.id;
+            const clone = h2.cloneNode(true);
+            clone.querySelectorAll('.badge').forEach(b => b.remove());
+            return clone.textContent.trim();
+        }
+
+        function showSection(id, push) {
+            const target = sections.find(s => s.id === id) || sections[0];
+            sections.forEach(s => s.classList.toggle('section-active', s === target));
+            navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + target.id));
+            if (push !== false && ('#' + target.id) !== location.hash) {
+                history.pushState(null, '', '#' + target.id);
+            }
+            window.scrollTo(0, 0);
+        }
+
+        navLinks.forEach(a => {
+            a.addEventListener('click', e => {
+                e.preventDefault();
+                showSection(a.getAttribute('href').slice(1));
+                closeMobileMenu();
+            });
+        });
+
+        // Navigasi "Sebelumnya / Selanjutnya" di tiap bagian
+        sections.forEach((section, i) => {
+            const nav = document.createElement('div');
+            nav.className = 'section-nav';
+
+            const prev = document.createElement('button');
+            prev.className = 'prev';
+            if (i > 0) {
+                prev.innerHTML = '<small>&larr; Sebelumnya</small>' + sectionTitle(sections[i - 1]);
+                prev.addEventListener('click', () => showSection(sections[i - 1].id));
+            } else {
+                prev.disabled = true;
+                prev.innerHTML = '<small>&nbsp;</small>Awal materi';
+            }
+
+            const next = document.createElement('button');
+            next.className = 'next';
+            if (i < sections.length - 1) {
+                next.innerHTML = '<small>Selanjutnya &rarr;</small>' + sectionTitle(sections[i + 1]);
+                next.addEventListener('click', () => showSection(sections[i + 1].id));
+            } else {
+                next.disabled = true;
+                next.innerHTML = '<small>&nbsp;</small>Akhir materi';
+            }
+
+            nav.appendChild(prev);
+            nav.appendChild(next);
+            section.appendChild(nav);
+        });
+
+        window.addEventListener('hashchange', () => {
+            showSection(location.hash.slice(1) || sections[0].id, false);
+        });
+
+        showSection(location.hash.slice(1) || sections[0].id, false);
+    </script>
+</body>
+</html>

@@ -18,7 +18,7 @@
  *   data-viz="bayes-lab"    kotak peluang (mosaik) dua kejadian
  *                           data-fokus="peluang" (gabungan, bersyarat, independen) atau "bayes" (posterior)
  *   data-viz="bayes-update" tiga hipotesis dan tiga bukti; bukti diamati satu per satu
- *   data-viz="bayes-net"    jaringan Bayes Berawan-Sprinkler-Hujan-Rumput basah (enumerasi)
+ *   data-viz="bayes-net"    jaringan Bayes Mendung-Sprinkler-Hujan-Rumput basah (enumerasi)
  *   data-viz="bayes-hugin"  laboratorium jaringan Bayes ala Hugin Lite: edit/jalankan, bukti, CPT, ekspor .net, contoh soal
  *   data-viz="dup-lab"      bukti yang sama dihitung berulang: Bayes naif dan CF menjadi terlalu yakin
  */
@@ -59,9 +59,9 @@
 
     /** Istilah untuk nilai CF, dibaca dari skala istilah slide (sisi kanan). */
     const ISTILAH = [
-        [1.0, 'pasti'], [0.8, 'hampir pasti'], [0.6, 'kemungkinan besar'], [0.4, 'mungkin'],
+        [1.0, 'pasti'], [0.8, 'hampir pasti'], [0.6, 'sangat mungkin'], [0.4, 'mungkin'],
         [0.0, 'belum dapat dikatakan'],
-        [-0.4, 'mungkin tidak'], [-0.6, 'kemungkinan besar tidak'], [-0.8, 'hampir pasti tidak'], [-1.0, 'pasti tidak']
+        [-0.4, 'mungkin tidak'], [-0.6, 'sangat mungkin tidak'], [-0.8, 'hampir pasti tidak'], [-1.0, 'pasti tidak']
     ];
     function istilahCF(x) {
         if (Math.abs(x) <= 0.2 + 1e-9) return 'belum dapat dikatakan';
@@ -136,7 +136,7 @@
     // ---------- jaringan Bayes ----------
     // Baris terakhir CPT rumput basah pada slide tertulis T = 1,0 dan F = 0,0; yang benar T = 0,0 dan F = 1,0.
     const NET = {
-        C: { nama: 'Berawan', p: () => 0.5 },
+        C: { nama: 'Mendung', p: () => 0.5 },
         S: { nama: 'Sprinkler menyala', p: s => (s.C ? 0.1 : 0.5) },
         R: { nama: 'Hujan', p: s => (s.C ? 0.8 : 0.2) },
         W: { nama: 'Rumput basah', p: s => (s.S ? (s.R ? 0.99 : 0.9) : (s.R ? 0.9 : 0.0)) }
@@ -703,7 +703,8 @@
 
     /* ---------- bayes-update ---------- */
     function initBayesUpdate(rootEl) {
-        const HIP = { A1: 'A1', A2: 'A2', A3: 'A3' };
+        const HIP = { A1: 'A1 Flu', A2: 'A2 DBD', A3: 'A3 Tifus' };
+        const BUK = { B1: 'B1 nyeri sendi', B2: 'B2 mual', B3: 'B3 ruam' };
         let urut = [];                 // bukti yang sudah diamati, menurut urutan
         let ubah = false;              // P(B3|A1) = 0,1 bukan 0,0
         const likSekarang = () => {
@@ -719,28 +720,28 @@
             '<div class="kp-out" data-role="out"></div>';
         function render() {
             const lik = likSekarang();
-            $q(rootEl, 'tabel').innerHTML = '<table class="kp-tab"><thead><tr><th></th>' + Object.keys(HIP).map(a => '<th>' + a + '</th>').join('') + '</tr></thead><tbody>' +
+            $q(rootEl, 'tabel').innerHTML = '<table class="kp-tab"><thead><tr><th></th>' + Object.keys(HIP).map(a => '<th>' + HIP[a] + '</th>').join('') + '</tr></thead><tbody>' +
                 '<tr><td>P(Ai) prior</td>' + Object.keys(HIP).map(a => '<td>' + num(PRIOR[a], 1) + '</td>').join('') + '</tr>' +
-                ['B1', 'B2', 'B3'].map(b => '<tr><td>P(' + b + '|Ai)</td>' + Object.keys(HIP).map(a => '<td' + (ubah && b === 'B3' && a === 'A1' ? ' style="background:#ffe0b2;font-weight:700"' : '') + '>' + num(lik[b][a], 1) + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
+                ['B1', 'B2', 'B3'].map(b => '<tr><td>P(' + BUK[b] + ' | Ai)</td>' + Object.keys(HIP).map(a => '<td' + (ubah && b === 'B3' && a === 'A1' ? ' style="background:#ffe0b2;font-weight:700"' : '') + '>' + num(lik[b][a], 1) + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
             $q(rootEl, 'chips').innerHTML = ['B1', 'B2', 'B3'].map(b =>
-                '<button type="button" class="kp-chip' + (urut.includes(b) ? ' on' : '') + '" data-b="' + b + '" aria-pressed="' + urut.includes(b) + '">' + b + (urut.includes(b) ? ' <small>diamati ke-' + (urut.indexOf(b) + 1) + '</small>' : '') + '</button>').join(' ');
+                '<button type="button" class="kp-chip' + (urut.includes(b) ? ' on' : '') + '" data-b="' + b + '" aria-pressed="' + urut.includes(b) + '">' + BUK[b] + (urut.includes(b) ? ' <small>diamati ke-' + (urut.indexOf(b) + 1) + '</small>' : '') + '</button>').join(' ');
             const t = posterior(urut, lik);
             const kunci = Object.keys(HIP);
             let html = '';
             // riwayat
-            html += '<p><b>Posterior setelah tiap bukti</b></p><table class="kp-tab"><thead><tr><th>Bukti yang sudah diketahui</th>' + kunci.map(a => '<th>P(' + a + '| …)</th>').join('') + '</tr></thead><tbody>' +
+            html += '<p><b>Posterior setelah tiap bukti</b></p><table class="kp-tab"><thead><tr><th>Bukti yang sudah diketahui</th>' + kunci.map(a => '<th>P(' + HIP[a] + ' | …)</th>').join('') + '</tr></thead><tbody>' +
                 [[]].concat(urut.map((_, i) => urut.slice(0, i + 1))).map((bk, i, arr) => {
                     const p = posterior(bk, lik).post;
-                    return '<tr class="' + (i === arr.length - 1 ? 'hit' : '') + '"><td>' + (bk.length ? bk.join(', ') : 'belum ada (prior)') + '</td>' + kunci.map(a => '<td>' + pct(p[a]) + '</td>').join('') + '</tr>';
+                    return '<tr class="' + (i === arr.length - 1 ? 'hit' : '') + '"><td>' + (bk.length ? bk.map(x => BUK[x]).join(', ') : 'belum ada (prior)') + '</td>' + kunci.map(a => '<td>' + pct(p[a]) + '</td>').join('') + '</tr>';
                 }).join('') + '</tbody></table>';
-            html += '<div style="display:grid;gap:6px;margin-top:10px">' + kunci.map((a, i) => '<div style="display:grid;grid-template-columns:34px 1fr;gap:8px;align-items:center"><b>' + a + '</b>' + bar(t.post[a], pct(t.post[a]), i === 0 ? '' : i === 1 ? 'b2' : 'b3') + '</div>').join('') + '</div>';
+            html += '<div style="display:grid;gap:6px;margin-top:10px">' + kunci.map((a, i) => '<div style="display:grid;grid-template-columns:78px 1fr;gap:8px;align-items:center"><b>' + HIP[a] + '</b>' + bar(t.post[a], pct(t.post[a]), i === 0 ? '' : i === 1 ? 'b2' : 'b3') + '</div>').join('') + '</div>';
             if (urut.length) {
                 html += '<p style="margin-top:12px"><b>Hitungan terakhir</b> (peluang bukti dikalikan karena bukti dianggap bebas bila hipotesis diketahui):</p>' +
                     '<table class="kp-tab"><thead><tr><th>Hipotesis</th><th>P(Ai) × ' + urut.map(b => 'P(' + b + '|Ai)').join(' × ') + '</th><th>Pembilang</th><th>÷ ' + num(t.z, 4) + '</th></tr></thead><tbody>' +
-                    kunci.map(a => '<tr class="' + (t.pembilang[a] === 0 ? 'gone' : '') + '"><td>' + a + '</td><td>' + [num(PRIOR[a], 1)].concat(urut.map(b => num(lik[b][a], 1))).join(' × ') + '</td><td>' + num(t.pembilang[a], 4) + '</td><td><b>' + pct(t.post[a]) + '</b></td></tr>').join('') + '</tbody></table>' +
+                    kunci.map(a => '<tr class="' + (t.pembilang[a] === 0 ? 'gone' : '') + '"><td>' + HIP[a] + '</td><td>' + [num(PRIOR[a], 1)].concat(urut.map(b => num(lik[b][a], 1))).join(' × ') + '</td><td>' + num(t.pembilang[a], 4) + '</td><td><b>' + pct(t.post[a]) + '</b></td></tr>').join('') + '</tbody></table>' +
                     '<p class="kp-note">Penyebut ' + num(t.z, 4) + ' = jumlah ketiga pembilang, sehingga ketiga posterior berjumlah 100%. Urutan klik tidak mengubah hasil akhir; coba klik ulang dengan urutan lain.</p>';
                 const gugur = kunci.filter(a => t.pembilang[a] === 0);
-                if (gugur.length) html += '<div class="kp-warn"><b>' + gugur.join(', ') + ' gugur.</b> Satu bukti berpeluang 0 pada hipotesis itu, sehingga seluruh hasil kali menjadi 0, dan tidak ada bukti berikutnya yang dapat menghidupkannya lagi. Karena itu pakar jarang diminta memberi peluang tepat 0 atau 1.</div>';
+                if (gugur.length) html += '<div class="kp-warn"><b>' + gugur.map(a => HIP[a]).join(', ') + ' gugur.</b> Satu bukti berpeluang 0 pada hipotesis itu, sehingga seluruh hasil kali menjadi 0, dan tidak ada bukti berikutnya yang dapat menghidupkannya lagi. Karena itu pakar jarang diminta memberi peluang tepat 0 atau 1.</div>';
             } else {
                 html += '<p class="kp-note">Belum ada bukti: yang berlaku peluang awal. Klik B1, B2, atau B3.</p>';
             }
@@ -763,19 +764,19 @@
             ['Rumput basah', { C: '?', S: '?', R: '?', W: 'y' }],
             ['Basah dan sprinkler menyala', { C: '?', S: 'y', R: '?', W: 'y' }],
             ['Basah dan sprinkler mati', { C: '?', S: 'n', R: '?', W: 'y' }],
-            ['Berawan', { C: 'y', S: '?', R: '?', W: '?' }]
+            ['Mendung', { C: 'y', S: '?', R: '?', W: '?' }]
         ];
         rootEl.classList.add('viz', 'kp');
         rootEl.innerHTML = presetRow(PRE) +
             '<div class="kp-row"><b>Bukti (klik untuk mengganti: tidak diketahui → ya → tidak):</b><span data-role="chips"></span></div>' +
-            '<div class="kp-stage"><svg viewBox="0 0 520 320" role="img" aria-label="Jaringan Bayes: Berawan menuju Sprinkler dan Hujan; keduanya menuju Rumput basah"><g data-role="svg"></g></svg></div>' +
+            '<div class="kp-stage"><svg viewBox="0 0 520 320" role="img" aria-label="Jaringan Bayes: Mendung menuju Sprinkler dan Hujan; keduanya menuju Rumput basah"><g data-role="svg"></g></svg></div>' +
             '<div class="kp-out" data-role="out"></div>' +
             '<div class="kp-cpt">' +
-            '<table><caption>Berawan</caption><tr><th>P(Berawan)</th></tr><tr><td>0,5</td></tr></table>' +
-            '<table><caption>Sprinkler menyala</caption><tr><th>Berawan?</th><th>P(ya)</th></tr><tr><td>ya</td><td>0,1</td></tr><tr><td>tidak</td><td>0,5</td></tr></table>' +
-            '<table><caption>Hujan</caption><tr><th>Berawan?</th><th>P(ya)</th></tr><tr><td>ya</td><td>0,8</td></tr><tr><td>tidak</td><td>0,2</td></tr></table>' +
+            '<table><caption>Mendung</caption><tr><th>P(Mendung)</th></tr><tr><td>0,5</td></tr></table>' +
+            '<table><caption>Sprinkler menyala</caption><tr><th>Mendung?</th><th>P(ya)</th></tr><tr><td>ya</td><td>0,1</td></tr><tr><td>tidak</td><td>0,5</td></tr></table>' +
+            '<table><caption>Hujan</caption><tr><th>Mendung?</th><th>P(ya)</th></tr><tr><td>ya</td><td>0,8</td></tr><tr><td>tidak</td><td>0,2</td></tr></table>' +
             '<table><caption>Rumput basah</caption><tr><th>Sprinkler</th><th>Hujan</th><th>P(ya)</th></tr><tr><td>ya</td><td>ya</td><td>0,99</td></tr><tr><td>ya</td><td>tidak</td><td>0,9</td></tr><tr><td>tidak</td><td>ya</td><td>0,9</td></tr><tr><td>tidak</td><td>tidak</td><td><b>0,0</b></td></tr></table></div>' +
-            '<p class="kp-note">Baris terakhir tabel rumput basah pada slide 2022 tertulis T = 1,0 dan F = 0,0, yang berarti rumput pasti basah tanpa hujan dan tanpa sprinkler. Yang benar T = 0,0 dan F = 1,0 (jumlah tiap baris harus 1).</p>';
+            '<p class="kp-note">Baris terakhir tabel rumput basah: T = 0,0 dan F = 1,0, seperti slide v3.6 (slide versi lama 2022 salah ketik T = 1,0 dan F = 0,0, yang berarti rumput pasti basah tanpa hujan dan tanpa sprinkler). Jumlah tiap baris harus 1.</p>';
         const POS = { C: [260, 40], S: [110, 150], R: [410, 150], W: [260, 270] };
         const ARC = [['C', 'S'], ['C', 'R'], ['S', 'W'], ['R', 'W']];
         function render() {
@@ -890,11 +891,11 @@
         },
         {
             kunci: 'rumput_basah', judul: 'Rumput basah (slide)',
-            cerita: 'Contoh dari slide: langit <b>berawan</b> memengaruhi apakah <b>sprinkler</b> dinyalakan dan apakah <b>hujan</b> turun; sprinkler dan hujan membuat <b>rumput basah</b>. Baris terakhir tabel rumput basah sudah diperbaiki menjadi P(basah) = 0.',
+            cerita: 'Contoh dari slide: langit <b>mendung</b> memengaruhi apakah <b>sprinkler</b> dinyalakan dan apakah <b>hujan</b> turun; sprinkler dan hujan membuat <b>rumput basah</b>. Baris terakhir tabel rumput basah sudah diperbaiki menjadi P(basah) = 0.',
             nodes: [
-                { id: 'Berawan', name: 'Berawan', states: ['Ya', 'Tidak'], parents: [], cpt: [[0.5, 0.5]], x: 320, y: 50 },
-                { id: 'Sprinkler', name: 'Sprinkler', states: ['Ya', 'Tidak'], parents: ['Berawan'], cpt: [[0.1, 0.9], [0.5, 0.5]], x: 160, y: 175 },
-                { id: 'Hujan', name: 'Hujan', states: ['Ya', 'Tidak'], parents: ['Berawan'], cpt: [[0.8, 0.2], [0.2, 0.8]], x: 480, y: 175 },
+                { id: 'Mendung', name: 'Mendung', states: ['Ya', 'Tidak'], parents: [], cpt: [[0.5, 0.5]], x: 320, y: 50 },
+                { id: 'Sprinkler', name: 'Sprinkler', states: ['Ya', 'Tidak'], parents: ['Mendung'], cpt: [[0.1, 0.9], [0.5, 0.5]], x: 160, y: 175 },
+                { id: 'Hujan', name: 'Hujan', states: ['Ya', 'Tidak'], parents: ['Mendung'], cpt: [[0.8, 0.2], [0.2, 0.8]], x: 480, y: 175 },
                 { id: 'Basah', name: 'Rumput basah', states: ['Ya', 'Tidak'], parents: ['Sprinkler', 'Hujan'], cpt: [[0.99, 0.01], [0.9, 0.1], [0.9, 0.1], [0, 1]], x: 320, y: 300 }
             ],
             soal: [
@@ -902,8 +903,8 @@
                     b: 'P(hujan, basah) = 0,4581 dan P(basah) = 0,6471, sehingga 0,4581 / 0,6471 ≈ 70,8%. Naik dari 50%.' },
                 { t: 'Rumput basah <b>dan sprinkler ternyata menyala</b>. Berapa peluang hujan sekarang?', ev: { Basah: 0, Sprinkler: 0 }, q: 'Hujan', s: 0, jenis: 'Explaining away',
                     b: 'Turun ke sekitar 32%. Sprinkler sudah cukup menjelaskan rumput basah, sehingga hujan tidak lagi dibutuhkan sebagai penjelasan. Dua penyebab yang semula bebas menjadi saling “bersaing” setelah akibatnya diamati.' },
-                { t: 'Rumput basah. Berapa peluang <b>langit berawan</b>?', ev: { Basah: 0 }, q: 'Berawan', s: 0, jenis: 'Diagnostik dua langkah',
-                    b: 'Bukti mengalir naik dua langkah: rumput basah → (sprinkler, hujan) → berawan. Hasilnya sekitar 57,6%. Kenaikannya kecil karena berawan menaikkan hujan tetapi menurunkan sprinkler, dan keduanya sama-sama membuat rumput basah.' }
+                { t: 'Rumput basah. Berapa peluang <b>langit mendung</b>?', ev: { Basah: 0 }, q: 'Mendung', s: 0, jenis: 'Diagnostik dua langkah',
+                    b: 'Bukti mengalir naik dua langkah: rumput basah → (sprinkler, hujan) → mendung. Hasilnya sekitar 57,6%. Kenaikannya kecil karena mendung menaikkan hujan tetapi menurunkan sprinkler, dan keduanya sama-sama membuat rumput basah.' }
             ]
         },
         {
