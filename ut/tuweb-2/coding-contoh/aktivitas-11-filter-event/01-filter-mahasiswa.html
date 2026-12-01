@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Filter dan Event Vue</title>
+</head>
+
+<body>
+    <div id="app">
+        <h1>Data Nilai Mahasiswa Tuweb 2</h1>
+
+        <input v-model="keyword" @keyup.enter="catatPencarian" placeholder="Cari nama mahasiswa">
+
+        <select v-model="statusFilter">
+            <option value="semua">Semua</option>
+            <option value="lulus">Lulus</option>
+            <option value="tidak-lulus">Tidak Lulus</option>
+        </select>
+
+        <p>Jumlah data tampil: {{ mahasiswaTampil.length }}</p>
+
+        <ul>
+            <li v-for="mhs in mahasiswaTampil" :key="mhs.nim">
+                {{ mhs.nama }} - {{ mhs.nilai }} - {{ mhs.nilai >=80 ? 'lulus': 'tidak lulus'}}
+                <button @click.stop="pilihMahasiswa(mhs)">Pilih</button>
+            </li>
+        </ul>
+
+        <p v-if="pesan">{{ pesan }}</p>
+    </div>
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script>
+        const { createApp } = Vue;
+
+        createApp({
+            data() {
+                return {
+                    keyword: '',
+                    statusFilter: 'semua',
+                    pesan: '',
+                    mahasiswa: [
+                        { nim: 'F1D001', nama: 'Andi', nilai: 82 },
+                        { nim: 'F1D002', nama: 'Siti', nilai: 90 },
+                        { nim: 'F1D003', nama: 'Raka', nilai: 58 },
+                        { nim: 'F1D004', nama: 'Maya', nilai: 70 }
+                    ]
+                };
+            },
+            computed: {
+                mahasiswaTampil() {
+                    return this.mahasiswa.filter((mhs) => {
+                        const cocokNama = mhs.nama
+                            .toLowerCase()
+                            .includes(this.keyword.toLowerCase());
+
+                        const lulus = mhs.nilai >= 60;
+                        const cocokStatus =
+                            this.statusFilter === 'semua' ||
+                            (this.statusFilter === 'lulus' && lulus) ||
+                            (this.statusFilter === 'tidak-lulus' && !lulus);
+
+                        return cocokNama && cocokStatus;
+                    });
+                }
+            },
+            methods: {
+                pilihMahasiswa(mhs) {
+                    this.pesan = `Mahasiswa dipilih: ${mhs.nama}`;
+                },
+                catatPencarian() {
+                    this.pesan = `Pencarian dijalankan untuk: ${this.keyword}`;
+                }
+            }
+        }).mount('#app');
+    </script>
+</body>
+
+</html>

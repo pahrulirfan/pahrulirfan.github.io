@@ -309,9 +309,19 @@
     </style>
 </head>
 <body>
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" onclick="toggleMobileMenu()"></div>
+
     <header>
         <h1>Materi Laravel - Pemrograman Web</h1>
-        <p>Framework PHP Modern untuk Pengembangan Web</p>
+        <p>Sub-CPMK 8: Membangun Aplikasi Web dengan Laravel Framework</p>
     </header>
 
     <div class="container">
@@ -333,7 +343,6 @@
                 <li><a href="#asset">13. Asset (CSS, JS, Gambar)</a></li>
                 <li><a href="#env">14. Konfigurasi (.env)</a></li>
                 <li><a href="#static-pages">15. Praktek: Halaman Statik</a></li>
-                <li><a href="#latihan">16. Latihan & Tugas</a></li>
                 <li><a href="#cpmk">Capaian Pembelajaran</a></li>
             </ul>
 
@@ -2775,86 +2784,6 @@ Route::<span class="php-function">get</span>(<span class="php-string">'/contact'
                 </div>
             </section>
 
-            <!-- Section 16 (dulu Section 17) -->
-            <section id="latihan">
-                <h2>16. Latihan & Tugas <span class="badge badge-important">Tugas</span></h2>
-
-                <h3>Tugas: Website Statik dengan Laravel</h3>
-
-                <div class="info-box">
-                    <strong>Instruksi:</strong>
-                    <p>Buat website profil/company profile dengan <strong>minimal 5 halaman statik</strong> menggunakan Laravel.</p>
-                </div>
-
-                <h3>Kebutuhan:</h3>
-                <table>
-                    <tr>
-                        <th>No</th>
-                        <th>Fitur</th>
-                        <th>Keterangan</th>
-                    </tr>
-                    <tr>
-                        <td>1</td>
-                        <td>Minimal 5 halaman</td>
-                        <td>Home, About, Services, Portfolio/Gallery, Contact</td>
-                    </tr>
-                    <tr>
-                        <td>2</td>
-                        <td>Layout master</td>
-                        <td>Gunakan <code>@extends</code>, <code>@yield</code>, <code>@section</code></td>
-                    </tr>
-                    <tr>
-                        <td>3</td>
-                        <td>Controller</td>
-                        <td>Semua route menggunakan Controller</td>
-                    </tr>
-                    <tr>
-                        <td>4</td>
-                        <td>Kirim data ke view</td>
-                        <td>Minimal 2 halaman menerima data dari controller</td>
-                    </tr>
-                    <tr>
-                        <td>5</td>
-                        <td>Blade directive</td>
-                        <td>Gunakan <code>@foreach</code>, <code>@if</code>, <code>@include</code></td>
-                    </tr>
-                    <tr>
-                        <td>6</td>
-                        <td>Named routes</td>
-                        <td>Semua link menggunakan <code>route('name')</code></td>
-                    </tr>
-                    <tr>
-                        <td>7</td>
-                        <td>Bootstrap / CSS</td>
-                        <td>Tampilan responsive dan menarik</td>
-                    </tr>
-                    <tr>
-                        <td>8</td>
-                        <td>Active nav link</td>
-                        <td>Highlight menu yang sedang aktif</td>
-                    </tr>
-                </table>
-
-                <h3>Kriteria Penilaian</h3>
-                <table>
-                    <tr>
-                        <th>Kriteria</th>
-                        <th>Bobot</th>
-                    </tr>
-                    <tr><td>Routing + Controller terstruktur</td><td>25%</td></tr>
-                    <tr><td>Layout + Blade Template benar</td><td>25%</td></tr>
-                    <tr><td>Data dari Controller ke View</td><td>15%</td></tr>
-                    <tr><td>Blade directive (@foreach, @if, @include)</td><td>15%</td></tr>
-                    <tr><td>Tampilan UI (Bootstrap/CSS)</td><td>20%</td></tr>
-                </table>
-
-                <div class="success-box">
-                    <strong>📅 Deadline:</strong> Sesuai jadwal di eLearning<br>
-                    <strong>📤 Submit:</strong> Upload ZIP ke <a href="https://berajah-if.unram.ac.id/course/view.php?id=28" target="_blank">eLearning</a><br>
-                    <strong>📁 Format:</strong> ZIP seluruh project Laravel (tanpa folder <code>vendor/</code> dan <code>node_modules/</code>)
-                </div>
-            </section>
-
             <!-- CPMK -->
             <section id="cpmk">
                 <h2>Capaian Pembelajaran</h2>
@@ -2872,7 +2801,6 @@ Route::<span class="php-function">get</span>(<span class="php-string">'/contact'
                     <tr><td>Asset & Konfigurasi .env</td><td>Section 13-14</td></tr>
                     <tr><td>Praktek Halaman Statik</td><td>Section 15</td></tr>
                     <tr><td>Praktek CRUD Sederhana</td><td>Lihat: <a href="materi-laravel-crud.html">materi-laravel-crud.html</a></td></tr>
-                    <tr><td>Latihan & Tugas</td><td>Section 16</td></tr>
                 </table>
 
                 <h3>📚 Referensi</h3>
@@ -2917,6 +2845,25 @@ Route::<span class="php-function">get</span>(<span class="php-string">'/contact'
         // Tampilkan section sesuai hash URL, atau section pertama
         const initId = location.hash ? location.hash.slice(1) : sections[0]?.id;
         if (initId) showSection(initId);
+    </script>
+
+    <script>
+        // Toggle mobile menu
+        function toggleMobileMenu() {
+            const sidebar = document.querySelector('.sidebar');
+            const overlay = document.querySelector('.sidebar-overlay');
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+        }
+
+        // Close sidebar when clicking menu item on mobile
+        document.querySelectorAll('.sidebar a').forEach(link => {
+            link.addEventListener('click', function() {
+                if (window.innerWidth <= 768) {
+                    toggleMobileMenu();
+                }
+            });
+        });
     </script>
 </body>
 </html>

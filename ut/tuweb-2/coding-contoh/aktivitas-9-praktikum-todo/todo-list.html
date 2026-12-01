@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <title>To-Do List Vue</title>
+</head>
+
+<body>
+    <div id="app">
+        <h1>To-Do List Praktikum</h1>
+
+        <form @submit.prevent="tambahTugas">
+            <input v-model="tugasBaru" placeholder="Contoh: Kerjakan laporan praktikum">
+            <button type="submit">Tambah</button>
+        </form>
+
+        <p>Sisa tugas: {{ sisaTugas }}</p>
+
+        <p v-if="daftarTugas.length === 0">Belum ada tugas.</p>
+
+        <ul>
+            <li v-for="(tugas, index) in daftarTugas" :key="tugas.id">
+                <label>
+                    <input type="checkbox" v-model="tugas.selesai">
+                    <span>{{ tugas.nama }}</span>
+                </label>
+                <button @click="hapusTugas(index)">Hapus</button>
+            </li>
+        </ul>
+    </div>
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script>
+        const { createApp } = Vue;
+
+        createApp({
+            data() {
+                return {
+                    tugasBaru: '',
+                    daftarTugas: [
+                        { id: 1, nama: 'Membaca materi computed', selesai: false },
+                        { id: 2, nama: 'Mencoba contoh watcher', selesai: false }
+                    ]
+                };
+            },
+            computed: {
+                sisaTugas() {
+                    return this.daftarTugas.filter((tugas) => !tugas.selesai).length;
+                }
+            },
+            methods: {
+                tambahTugas() {
+                    const nama = this.tugasBaru.trim();
+
+                    if (nama === '') {
+                        alert('Nama tugas tidak boleh kosong');
+                        return;
+                    }
+
+                    this.daftarTugas.push({
+                        id: Date.now(),
+                        nama: nama,
+                        selesai: false
+                    });
+
+                    this.tugasBaru = '';
+                },
+                hapusTugas(index) {
+                    this.daftarTugas.splice(index, 1);
+                }
+            }
+        }).mount('#app');
+    </script>
+</body>
+
+</html>

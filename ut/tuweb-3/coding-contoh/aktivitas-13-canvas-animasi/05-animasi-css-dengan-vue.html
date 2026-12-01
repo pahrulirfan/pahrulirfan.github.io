@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Animasi CSS + Vue</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .kotak {
+            width: 100px; height: 100px;
+            background: #3498db; border-radius: 8px; margin: 30px auto;
+        }
+
+        @keyframes putar {
+            from { transform: rotate(0deg); }
+            to   { transform: rotate(360deg); }
+        }
+        @keyframes lompat {
+            0%, 100% { transform: translateY(0); }
+            50%       { transform: translateY(-60px); }
+        }
+        @keyframes denyut {
+            0%, 100% { transform: scale(1); }
+            50%       { transform: scale(1.5); }
+        }
+        @keyframes geser {
+            0%   { transform: translateX(0); }
+            50%  { transform: translateX(150px); }
+            100% { transform: translateX(0); }
+        }
+
+        .anim-putar  { animation: putar  1s linear infinite; }
+        .anim-lompat { animation: lompat 0.8s ease-in-out infinite; }
+        .anim-denyut { animation: denyut 0.6s ease-in-out infinite; }
+        .anim-geser  { animation: geser  1.2s ease-in-out infinite; }
+
+        .tombol-grup { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+        .tombol-grup button {
+            padding: 8px 16px; border: none; border-radius: 6px;
+            cursor: pointer; background: #3498db; color: white;
+        }
+        .tombol-grup button.aktif { background: #2c3e50; }
+        .tombol-grup button:hover { opacity: 0.85; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <h2 style="text-align:center">Kontrol Animasi CSS dengan Vue</h2>
+
+        <div class="tombol-grup">
+            <button
+                v-for="pilihan in daftarAnimasi"
+                :key="pilihan.nilai"
+                :class="{ aktif: animasi === pilihan.nilai }"
+                @click="animasi = pilihan.nilai"
+            >
+                {{ pilihan.label }}
+            </button>
+            <button @click="animasi = ''">Stop</button>
+        </div>
+
+        <!-- :class menambahkan class animasi sesuai pilihan -->
+        <div
+            class="kotak"
+            :class="kelasAktif"
+        ></div>
+
+        <p style="text-align:center">
+            Animasi aktif: <strong>{{ animasi || 'tidak ada' }}</strong>
+        </p>
+    </div>
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script>
+        const { createApp } = Vue;
+
+        createApp({
+            data() {
+                return {
+                    animasi: '',
+                    daftarAnimasi: [
+                        { nilai: 'putar',  label: 'Putar' },
+                        { nilai: 'lompat', label: 'Lompat' },
+                        { nilai: 'denyut', label: 'Denyut' },
+                        { nilai: 'geser',  label: 'Geser' }
+                    ]
+                };
+            },
+            computed: {
+                kelasAktif() {
+                    return this.animasi ? 'anim-' + this.animasi : '';
+                }
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>

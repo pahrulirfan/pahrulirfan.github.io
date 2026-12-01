@@ -1,0 +1,79 @@
+<div>
+  <!-- Pencarian: Enter = cari, Esc = reset -->
+  <section class="card shadow-sm mb-4" aria-labelledby="judulCariDO">
+    <div class="card-header fw-semibold" id="judulCariDO"><i class="fa-solid fa-magnifying-glass me-1"></i>Cari Delivery Order</div>
+    <div class="card-body">
+      <div class="input-group">
+        <input class="form-control" v-model="kataCari" @keydown="tekanTombol" placeholder="Nomor DO atau NIM, lalu tekan Enter" aria-label="Kata kunci">
+        <button type="button" class="btn btn-warning fw-semibold" @click="cari">Cari</button>
+        <button type="button" class="btn btn-outline-secondary" @click="resetCari">Reset</button>
+      </div>
+      <div class="form-text"><kbd>Enter</kbd> mencari, <kbd>Esc</kbd> mengosongkan pencarian.</div>
+    </div>
+  </section>
+
+  <!-- Hasil -->
+  <section aria-live="polite" class="mb-4">
+    <div v-if="sudahCari && hasil.length === 0" class="alert alert-warning">
+      Data untuk <strong>{{ kataDicari }}</strong> tidak ditemukan.
+    </div>
+
+    <div v-for="d in hasil" :key="d.nomorDO" class="card shadow-sm mb-3 konten-muncul">
+      <div class="card-header hasil-header d-flex flex-wrap justify-content-between">
+        <span class="fw-bold">{{ d.nomorDO }}</span>
+        <span class="badge text-bg-warning">{{ d.status }}</span>
+      </div>
+      <div class="card-body">
+        <dl class="row mb-3">
+          <dt class="col-sm-3">Nama</dt><dd class="col-sm-9">{{ d.nama }} ({{ d.nim }})</dd>
+          <dt class="col-sm-3">Ekspedisi</dt><dd class="col-sm-9">{{ d.ekspedisi }}</dd>
+          <dt class="col-sm-3">Tanggal kirim</dt><dd class="col-sm-9">{{ $filters.tanggal(d.tanggalKirim) }}</dd>
+          <dt class="col-sm-3">Paket</dt>
+          <dd class="col-sm-9">
+            {{ paketDari(d.paket) ? paketDari(d.paket).kode + ' - ' + paketDari(d.paket).nama : d.paket }}
+            <ul class="mb-0 small text-muted">
+              <li v-for="i in isiPaket(d.paket)" :key="i.kode">{{ i.kode }} - {{ i.judul }}</li>
+            </ul>
+          </dd>
+          <dt class="col-sm-3">Total</dt><dd class="col-sm-9">{{ $filters.rupiah(d.total) }}</dd>
+        </dl>
+
+        <h2 class="h6 fw-bold">Perjalanan paket</h2>
+        <ul class="timeline mb-3">
+          <li v-for="(p, i) in d.perjalanan" :key="i">
+            <div class="fw-semibold">{{ p.keterangan }}</div>
+            <small class="text-muted">{{ p.waktu }}</small>
+          </li>
+        </ul>
+
+        <!-- tambah progress: waktu otomatis dari Date, keterangan dari pengguna -->
+        <div class="input-group">
+          <input class="form-control" :class="{ 'is-invalid': errorProgress[d.nomorDO] }" v-model="progressBaru[d.nomorDO]" placeholder="Keterangan progress baru" @keyup.enter="tambahProgress(d.nomorDO)" aria-label="Keterangan progress">
+          <button type="button" class="btn btn-primary" @click="tambahProgress(d.nomorDO)"><i class="fa-solid fa-plus me-1"></i>Tambah progress</button>
+          <div class="invalid-feedback">{{ errorProgress[d.nomorDO] }}</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Daftar seluruh DO -->
+  <section class="card shadow-sm" aria-label="Semua delivery order">
+    <div class="card-header fw-semibold">Semua Delivery Order ({{ daftarDo.length }})</div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr><th scope="col">Nomor DO</th><th scope="col">Nama</th><th scope="col">Tanggal kirim</th><th scope="col" class="text-end">Total</th><th scope="col"><span class="visually-hidden">Aksi</span></th></tr>
+        </thead>
+        <tbody>
+          <tr v-for="d in daftarDo" :key="d.nomorDO">
+            <td class="fw-semibold">{{ d.nomorDO }}</td>
+            <td>{{ d.nama }}</td>
+            <td>{{ $filters.tanggal(d.tanggalKirim) }}</td>
+            <td class="text-end">{{ $filters.rupiah(d.total) }}</td>
+            <td class="text-end"><button type="button" class="btn btn-sm btn-outline-primary" @click="lihat(d.nomorDO)">Lihat</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

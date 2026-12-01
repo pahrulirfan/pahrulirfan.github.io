@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Latihan Persiapan: Stok Buku</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        table { border-collapse: collapse; margin: 16px 0; }
+        th, td { border: 1px solid #ccc; padding: 6px 12px; text-align: left; }
+        th { background: #2c3e50; color: #fff; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <h1>Stok Buku</h1>
+
+        <label>Kategori:
+            <select v-model="filterKategori">
+                <option value="">Semua</option>
+                <option v-for="k in daftarKategori" :key="k" :value="k">{{ k }}</option>
+            </select>
+        </label>
+        <button @click="filterKategori = ''">Reset</button>
+
+        <table>
+            <thead><tr><th>Judul</th><th>Kategori</th><th>Harga</th><th>Stok</th></tr></thead>
+            <tbody>
+                <tr v-for="b in bukuTampil" :key="b.judul">
+                    <td>{{ b.judul }}</td>
+                    <td>{{ b.kategori }}</td>
+                    <td>Rp {{ b.harga.toLocaleString('id-ID') }}</td>
+                    <td>{{ b.stok }} buah</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <p>Total nilai stok yang tampil: <strong>Rp {{ totalNilaiStok.toLocaleString('id-ID') }}</strong></p>
+        <p>{{ catatan }}</p>
+    </div>
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script>
+        const { createApp } = Vue;
+
+        createApp({
+            data() {
+                return {
+                    filterKategori: '',
+                    catatan: '',
+                    buku: [
+                        { judul: 'Pengantar Sistem Informasi', kategori: 'Wajib', harga: 35000, stok: 15 },
+                        { judul: 'Pemrograman Web', kategori: 'Wajib', harga: 42000, stok: 3 },
+                        { judul: 'Jaringan Komputer', kategori: 'Pilihan', harga: 30000, stok: 20 }
+                    ]
+                };
+            },
+            computed: {
+                // 1 computed: kategori unik untuk dropdown
+                daftarKategori() {
+                    return [...new Set(this.buku.map(b => b.kategori))];
+                },
+                bukuTampil() {
+                    return this.buku.filter(b => !this.filterKategori || b.kategori === this.filterKategori);
+                },
+                // 1 computed: total nilai stok = jumlah (harga x stok)
+                totalNilaiStok() {
+                    return this.bukuTampil.reduce((total, b) => total + b.harga * b.stok, 0);
+                }
+            },
+            watch: {
+                // 1 watcher: setiap filter berubah, tampilkan catatan
+                filterKategori(nilai) {
+                    this.catatan = nilai ? 'Filter aktif: ' + nilai : 'Menampilkan semua kategori';
+                }
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>

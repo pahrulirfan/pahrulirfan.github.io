@@ -1,0 +1,64 @@
+<section class="card shadow-sm" aria-labelledby="judulOrder">
+  <div class="card-header fw-semibold" id="judulOrder"><i class="fa-solid fa-cart-plus me-1"></i>Pemesanan Bahan Ajar Baru (Delivery Order)</div>
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label">Nomor DO (otomatis)</label>
+        <input class="form-control" :value="nomorDOBaru" readonly>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="oNim">NIM</label>
+        <input id="oNim" class="form-control" :class="{ 'is-invalid': errors.nim }" v-model="form.nim" inputmode="numeric" @keyup.enter="simpan">
+        <div class="invalid-feedback">{{ errors.nim }}</div>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="oNama">Nama</label>
+        <input id="oNama" class="form-control" :class="{ 'is-invalid': errors.nama }" v-model="form.nama" @keyup.enter="simpan">
+        <div class="invalid-feedback">{{ errors.nama }}</div>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="oEks">Ekspedisi</label>
+        <select id="oEks" class="form-select" :class="{ 'is-invalid': errors.ekspedisi }" v-model="form.ekspedisi">
+          <option value="">Pilih...</option>
+          <option v-for="(e, i) in pengirimanList" :key="i" :value="e.kode">{{ e.kode }} - {{ e.nama }}</option>
+        </select>
+        <div class="invalid-feedback">{{ errors.ekspedisi }}</div>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="oPaket">Paket Bahan Ajar</label>
+        <select id="oPaket" class="form-select" :class="{ 'is-invalid': errors.paket }" v-model="form.paket">
+          <option value="">Pilih...</option>
+          <option v-for="(p, i) in paket" :key="i" :value="p.kode">{{ p.kode }} - {{ p.nama }}</option>
+        </select>
+        <div class="invalid-feedback">{{ errors.paket }}</div>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="oTgl">Tanggal Kirim</label>
+        <div class="input-group has-validation">
+          <input id="oTgl" type="date" class="form-control" :class="{ 'is-invalid': errors.tanggalKirim }" v-model="form.tanggalKirim">
+          <button type="button" class="btn btn-outline-secondary" @click="isiHariIni">Hari ini</button>
+          <div class="invalid-feedback">{{ errors.tanggalKirim }}</div>
+        </div>
+        <div class="form-text" v-if="form.tanggalKirim">{{ $filters.tanggal(form.tanggalKirim) }}</div>
+      </div>
+
+      <div class="col-12 konten-muncul" v-if="paketDipilih">
+        <div class="border rounded p-3 bg-light">
+          <div class="fw-semibold mb-1">Isi {{ paketDipilih.nama }} ({{ paketDipilih.kode }})</div>
+          <ul class="mb-0">
+            <li v-for="i in isiPaket" :key="i.kode">{{ i.kode }} - {{ i.judul }}</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label">Total Harga</label>
+        <input class="form-control" :value="$filters.rupiah(form.total)" readonly>
+      </div>
+    </div>
+    <div class="mt-3 d-flex flex-wrap gap-2 align-items-center">
+      <button type="button" class="btn btn-primary" @click="simpan"><i class="fa-solid fa-floppy-disk me-1"></i>Simpan DO</button>
+      <small class="text-muted">Tekan <kbd>Enter</kbd> pada kolom isian untuk menyimpan.</small>
+    </div>
+  </div>
+</section>

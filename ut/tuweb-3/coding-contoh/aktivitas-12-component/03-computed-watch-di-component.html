@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Computed dan Watch di dalam Component</title>
+    <style>
+        .kartu { border: 1px solid #ddd; border-radius: 8px; padding: 12px 16px; margin: 8px 0; max-width: 320px; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <h1>Kartu Nilai</h1>
+        <label>Nilai Andi: <input type="number" v-model.number="nilaiAndi" min="0" max="100"></label>
+        <kartu-nilai nama="Andi" :nilai="nilaiAndi"></kartu-nilai>
+        <p>Buka Console (F12): pesan muncul saat nilai turun di bawah 60.</p>
+    </div>
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script>
+        const { createApp } = Vue;
+
+        const app = createApp({
+            data() {
+                return { nilaiAndi: 75 };
+            }
+        });
+
+        app.component('kartu-nilai', {
+            props: ['nama', 'nilai'],
+            computed: {
+                predikat() {
+                    if (this.nilai >= 85) return 'A';
+                    if (this.nilai >= 70) return 'B';
+                    if (this.nilai >= 60) return 'C';
+                    return 'D';
+                },
+                statusLulus() {
+                    return this.nilai >= 60 ? 'Lulus' : 'Tidak Lulus';
+                }
+            },
+            watch: {
+                nilai(nilaiBaru, nilaiLama) {
+                    // catatan: pakai < (perbandingan), bukan = (penugasan)
+                    if (nilaiBaru < 60 && nilaiLama >= 60) {
+                        console.log(this.nama + ' berubah menjadi tidak lulus');
+                    }
+                }
+            },
+            template: `
+                <div class="kartu">
+                    <p><strong>{{ nama }}</strong></p>
+                    <p>Nilai: {{ nilai }} - Predikat: {{ predikat }}</p>
+                    <p>Status: {{ statusLulus }}</p>
+                </div>
+            `
+        });
+
+        app.mount('#app');
+    </script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Computed dan Methods</title>
+</head>
+
+<body>
+    <div id="app">
+        <h1>Kalkulator Nilai Akhir</h1>
+
+        <label>Quiz:
+            <input type="number" v-model.number="quis">
+        </label>
+        <br>
+
+        <label>UTS:
+            <input type="number" v-model.number="uts">
+        </label>
+        <br>
+
+        <label>UAS:
+            <input type="number" v-model.number="uas">
+        </label>
+
+        <p>Nilai Akhir: {{ nilaiAkhir }}</p>
+        <p>Grade: {{ grade }}</p>
+        <button @click="resetNilai">Reset</button>
+    </div>
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script>
+        const { createApp } = Vue;
+
+        createApp({
+            data() {
+                return {
+                    quis: 60,
+                    uts: 75,
+                    uas: 90
+                };
+            },
+            computed: {
+                nilaiAkhir() {
+                    return (this.quis * 0.3) + (this.uts * 0.3) + (this.uas * 0.4);
+                },
+                grade() {
+                    if (this.nilaiAkhir >= 85) return 'A';
+                    if (this.nilaiAkhir >= 80) return 'B+';
+                    if (this.nilaiAkhir >= 75) return 'B';
+                    if (this.nilaiAkhir >= 70) return 'C+';
+                    if (this.nilaiAkhir >= 65) return 'C';
+                    return 'D';
+                }
+            },
+            methods: {
+                resetNilai() {
+                    this.quis = 0;
+                    this.uts = 0;
+                    this.uas = 0;
+                }
+            }
+        }).mount('#app');
+    </script>
+</body>
+
+</html>

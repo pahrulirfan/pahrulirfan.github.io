@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SITTA - Bahan Ajar UT</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+  <link href="assets/css/style.css" rel="stylesheet">
+</head>
+<body>
+  <div id="app">
+    <header>
+      <nav class="navbar navbar-dark bg-dark">
+        <div class="container">
+          <span class="navbar-brand fw-bold"><i class="fa-solid fa-book-open-reader me-2"></i>SITTA <small class="fw-normal opacity-75">Tugas Praktik 3</small></span>
+        </div>
+      </nav>
+      <!-- navigasi tab -->
+      <nav class="bg-white border-bottom" aria-label="Menu utama">
+        <div class="container d-flex flex-wrap gap-1 py-2">
+          <button type="button" class="btn btn-sm" :class="tab === 'stok' ? 'btn-primary' : 'btn-outline-primary'" @click="pindahTab('stok')">
+            <i class="fa-solid fa-boxes-stacked me-1"></i>Stok Bahan Ajar
+            <span class="badge text-bg-warning ms-1" v-if="jumlahReorder > 0">{{ jumlahReorder }}</span>
+          </button>
+          <button type="button" class="btn btn-sm" :class="tab === 'tracking' ? 'btn-primary' : 'btn-outline-primary'" @click="pindahTab('tracking')">
+            <i class="fa-solid fa-truck-fast me-1"></i>Tracking DO
+          </button>
+          <button type="button" class="btn btn-sm" :class="tab === 'order' ? 'btn-primary' : 'btn-outline-primary'" @click="pindahTab('order')">
+            <i class="fa-solid fa-cart-plus me-1"></i>Order Baru
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container py-4">
+      <!-- loading: spinner -->
+      <div v-if="sedangMemuat" class="spinner" role="status" aria-label="Memuat data"></div>
+
+      <!-- error -->
+      <div v-else-if="error" class="alert alert-danger">{{ error }}</div>
+
+      <!-- konten per tab: setiap pindah tab tampil dengan animasi geser -->
+      <div v-else class="konten-muncul">
+        <ba-stock-table v-if="tab === 'stok'" class="tab-konten"
+          :items="state.stok" :upbjj-list="state.upbjjList" :kategori-list="state.kategoriList"
+          @tambah="tambahStok" @ubah="ubahStok" @hapus="hapusStok"></ba-stock-table>
+
+        <do-tracking v-else-if="tab === 'tracking'" class="tab-konten"
+          :daftar-do="state.tracking" :paket="state.paket" :stok="state.stok" :fokus="fokusDO"
+          @tambah-progress="tambahProgress"></do-tracking>
+
+        <order-form v-else class="tab-konten"
+          :paket="state.paket" :pengiriman-list="state.pengirimanList" :daftar-do="state.tracking" :stok="state.stok"
+          @buat="tambahDO"></order-form>
+      </div>
+    </main>
+
+    <footer class="text-center text-muted small py-3">SITTA - Tugas Praktik 3 STSI4209 Pemrograman Web</footer>
+  </div>
+
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <script src="js/filters.js"></script>
+  <script src="js/services/api.js"></script>
+  <script src="js/components/status-badge.js"></script>
+  <script src="js/components/app-modal.js"></script>
+  <script src="js/components/stock-table.js"></script>
+  <script src="js/components/do-tracking.js"></script>
+  <script src="js/components/order-form.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

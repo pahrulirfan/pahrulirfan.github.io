@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Modifier: prevent, stop, enter</title>
+    <style>
+        form, div { margin: 10px 0; padding: 10px; border: 1px solid #ccc; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <h1>Modifier prevent, stop, dan enter</h1>
+        <form @submit.prevent="simpanData">
+            <input v-model="nama" @keyup.enter="simpanData">
+            <button type="submit">Simpan</button>
+        </form>
+
+        <div @click="pilihKartu">
+            <button @click.stop="hapusData">Hapus</button>
+        </div>
+        <p>{{ log }}</p>
+    </div>
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script>
+        const { createApp } = Vue;
+
+        createApp({
+            data() {
+                return { nama: '', log: 'Belum ada aksi' };
+            },
+            methods: {
+                simpanData() {
+                    this.log = 'simpanData dipanggil, nama = "' + this.nama + '"';
+                },
+                hapusData() {
+                    this.log = 'hapusData dipanggil (klik tidak naik ke div berkat .stop)';
+                },
+                pilihKartu() {
+                    this.log = 'pilihKartu dipanggil (klik pada div)';
+                }
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>

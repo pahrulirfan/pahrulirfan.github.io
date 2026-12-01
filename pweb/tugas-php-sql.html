@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tugas CRUD PHP & MySQL - Pemrograman Web</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        header {
+            background: linear-gradient(135deg, #2980b9 0%, #1a5276 100%) !important;
+        }
+        .sidebar h3 { color: #2980b9 !important; }
+        .sidebar ul li a:hover { border-left: 3px solid #2980b9 !important; }
+        .sidebar ul li a.active { background-color: #2980b9 !important; }
+        section h2 { border-bottom: 3px solid #2980b9 !important; }
+        th { background: linear-gradient(135deg, #2980b9 0%, #1a5276 100%) !important; }
+        .badge { background: #2980b9 !important; }
+        .sidebar::-webkit-scrollbar-thumb { background: #2980b9 !important; }
+
+        .sql-keyword { color: #2980b9; font-weight: bold; text-transform: uppercase; }
+        .sql-string { color: #27ae60; }
+        .sql-number { color: #e67e22; }
+        .sql-comment { color: #7f8c8d; font-style: italic; }
+        .sql-table { color: #8e44ad; }
+        .sql-column { color: #d35400; }
+
+        .file-label {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 5px 5px 0 0;
+            font-weight: bold;
+            font-size: 0.85em;
+            margin-bottom: -1px;
+            position: relative;
+            z-index: 1;
+        }
+        .file-output { background: #27ae60; color: white; }
+
+        .crud-label {
+            display: inline-block;
+            padding: 3px 12px;
+            border-radius: 3px;
+            color: white;
+            font-weight: bold;
+            font-size: 0.85em;
+        }
+        .crud-c { background: #27ae60; }
+        .crud-r { background: #2980b9; }
+        .crud-u { background: #f39c12; }
+        .crud-d { background: #e74c3c; }
+
+        .folder-tree {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Consolas', monospace;
+            line-height: 1.8;
+        }
+        .folder-tree .folder { color: #f39c12; }
+        .folder-tree .file { color: #3498db; }
+
+        .danger-box {
+            background: #fdedec;
+            border-left: 4px solid #e74c3c;
+            padding: 15px 20px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" onclick="toggleMobileMenu()"></div>
+
+    <!-- Header -->
+    <header>
+        <h1>Tugas 5 - CRUD PHP & MySQL</h1>
+        <p>Sub-CPMK 6-7: MySQL, CRUD PHP-MySQL & Authentikasi User</p>
+    </header>
+
+    <div class="container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <h3>Daftar</h3>
+            <ul>
+                <li><a href="#latihan" class="active">Latihan & Tugas</a></li>
+            </ul>
+        </nav>
+
+        <!-- Konten Utama -->
+        <main class="content">
+
+            <section id="latihan">
+                <h2>Latihan & Tugas <span class="badge badge-important">Tugas 5</span></h2>
+
+                <h3>Tugas 5: Aplikasi CRUD PHP & MySQL</h3>
+
+                <div class="info-box">
+                    <strong>Instruksi:</strong>
+                    <p>Buat aplikasi web CRUD lengkap menggunakan PHP dan MySQL. Nama database dan tabel disesuaikan dengan <strong>digit terakhir NIM</strong> (ganjil/genap) seperti tabel di bawah.</p>
+                </div>
+
+                <div class="danger-box">
+                    <strong>Catatan Penggunaan AI:</strong> AI (ChatGPT, Copilot, dll) boleh dipakai sebagai alat bantu belajar, namun untuk tugas ini sangat dianjurkan dikerjakan dan dipahami sendiri karena menjadi dasar kemampuan praktik Anda ke depan. Mahasiswa harus mampu menjelaskan alur kode (koneksi database, query, validasi) saat diminta — jika tidak bisa menjelaskan kode sendiri, nilai dapat dikurangi.
+                </div>
+
+                <!-- Ketentuan NIM Ganjil/Genap -->
+                <h3>Ketentuan Database Berdasarkan NIM</h3>
+                <div style="display: flex; gap: 15px; flex-wrap: wrap; margin: 15px 0;">
+
+                    <!-- NIM Ganjil -->
+                    <div style="flex: 1; min-width: 280px; border: 2px solid #27ae60; border-radius: 8px; overflow: hidden;">
+                        <div style="background: #27ae60; color: white; padding: 10px 15px; font-weight: bold; font-size: 1em;">
+                            NIM Akhir GANJIL (1, 3, 5, 7, 9)
+                        </div>
+                        <div style="padding: 15px;">
+                            <p style="margin: 0 0 8px;"><strong>Nama Database:</strong> <code>perpustakaan_db</code></p>
+                            <p style="margin: 0 0 8px;"><strong>Nama Tabel Utama:</strong> <code>buku</code></p>
+                            <p style="margin: 0 0 10px;"><strong>Kolom Tabel <code>buku</code>:</strong></p>
+                            <table style="width:100%; font-size:0.88em;">
+                                <tr><th>Kolom</th><th>Tipe</th><th>Keterangan</th></tr>
+                                <tr><td><code>id</code></td><td>INT</td><td>Primary Key, Auto Increment</td></tr>
+                                <tr><td><code>judul</code></td><td>VARCHAR(150)</td><td>Judul buku</td></tr>
+                                <tr><td><code>pengarang</code></td><td>VARCHAR(100)</td><td>Nama pengarang</td></tr>
+                                <tr><td><code>penerbit</code></td><td>VARCHAR(100)</td><td>Nama penerbit</td></tr>
+                                <tr><td><code>tahun_terbit</code></td><td>YEAR</td><td>Tahun terbit</td></tr>
+                                <tr><td><code>stok</code></td><td>INT</td><td>Jumlah stok buku</td></tr>
+                                <tr><td><code>created_at</code></td><td>TIMESTAMP</td><td>Waktu ditambahkan</td></tr>
+                            </table>
+                            <div style="margin-top: 12px; background: #f0faf4; border-radius: 5px; padding: 10px; font-size: 0.85em;">
+                                <strong>SQL:</strong>
+                                <pre style="margin: 6px 0 0; font-size: 0.9em;"><code><span class="sql-keyword">CREATE DATABASE</span> <span class="sql-table">perpustakaan_db</span>;
+<span class="sql-keyword">USE</span> <span class="sql-table">perpustakaan_db</span>;
+<span class="sql-keyword">CREATE TABLE</span> <span class="sql-table">buku</span> (
+  <span class="sql-column">id</span> <span class="sql-keyword">INT AUTO_INCREMENT PRIMARY KEY</span>,
+  <span class="sql-column">judul</span> <span class="sql-keyword">VARCHAR</span>(<span class="sql-number">150</span>) <span class="sql-keyword">NOT NULL</span>,
+  <span class="sql-column">pengarang</span> <span class="sql-keyword">VARCHAR</span>(<span class="sql-number">100</span>) <span class="sql-keyword">NOT NULL</span>,
+  <span class="sql-column">penerbit</span> <span class="sql-keyword">VARCHAR</span>(<span class="sql-number">100</span>) <span class="sql-keyword">NOT NULL</span>,
+  <span class="sql-column">tahun_terbit</span> <span class="sql-keyword">YEAR NOT NULL</span>,
+  <span class="sql-column">stok</span> <span class="sql-keyword">INT DEFAULT</span> <span class="sql-number">0</span>,
+  <span class="sql-column">created_at</span> <span class="sql-keyword">TIMESTAMP DEFAULT CURRENT_TIMESTAMP</span>
+);</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- NIM Genap -->
+                    <div style="flex: 1; min-width: 280px; border: 2px solid #2980b9; border-radius: 8px; overflow: hidden;">
+                        <div style="background: #2980b9; color: white; padding: 10px 15px; font-weight: bold; font-size: 1em;">
+                            NIM Akhir GENAP (0, 2, 4, 6, 8)
+                        </div>
+                        <div style="padding: 15px;">
+                            <p style="margin: 0 0 8px;"><strong>Nama Database:</strong> <code>inventaris_db</code></p>
+                            <p style="margin: 0 0 8px;"><strong>Nama Tabel Utama:</strong> <code>barang</code></p>
+                            <p style="margin: 0 0 10px;"><strong>Kolom Tabel <code>barang</code>:</strong></p>
+                            <table style="width:100%; font-size:0.88em;">
+                                <tr><th>Kolom</th><th>Tipe</th><th>Keterangan</th></tr>
+                                <tr><td><code>id</code></td><td>INT</td><td>Primary Key, Auto Increment</td></tr>
+                                <tr><td><code>nama_barang</code></td><td>VARCHAR(150)</td><td>Nama barang</td></tr>
+                                <tr><td><code>kategori</code></td><td>VARCHAR(100)</td><td>Kategori barang</td></tr>
+                                <tr><td><code>jumlah</code></td><td>INT</td><td>Jumlah stok</td></tr>
+                                <tr><td><code>harga</code></td><td>DECIMAL(12,2)</td><td>Harga satuan</td></tr>
+                                <tr><td><code>lokasi</code></td><td>VARCHAR(100)</td><td>Lokasi penyimpanan</td></tr>
+                                <tr><td><code>created_at</code></td><td>TIMESTAMP</td><td>Waktu ditambahkan</td></tr>
+                            </table>
+                            <div style="margin-top: 12px; background: #eaf4fb; border-radius: 5px; padding: 10px; font-size: 0.85em;">
+                                <strong>SQL:</strong>
+                                <pre style="margin: 6px 0 0; font-size: 0.9em;"><code><span class="sql-keyword">CREATE DATABASE</span> <span class="sql-table">inventaris_db</span>;
+<span class="sql-keyword">USE</span> <span class="sql-table">inventaris_db</span>;
+<span class="sql-keyword">CREATE TABLE</span> <span class="sql-table">barang</span> (
+  <span class="sql-column">id</span> <span class="sql-keyword">INT AUTO_INCREMENT PRIMARY KEY</span>,
+  <span class="sql-column">nama_barang</span> <span class="sql-keyword">VARCHAR</span>(<span class="sql-number">150</span>) <span class="sql-keyword">NOT NULL</span>,
+  <span class="sql-column">kategori</span> <span class="sql-keyword">VARCHAR</span>(<span class="sql-number">100</span>) <span class="sql-keyword">NOT NULL</span>,
+  <span class="sql-column">jumlah</span> <span class="sql-keyword">INT DEFAULT</span> <span class="sql-number">0</span>,
+  <span class="sql-column">harga</span> <span class="sql-keyword">DECIMAL</span>(<span class="sql-number">12</span>,<span class="sql-number">2</span>) <span class="sql-keyword">NOT NULL</span>,
+  <span class="sql-column">lokasi</span> <span class="sql-keyword">VARCHAR</span>(<span class="sql-number">100</span>),
+  <span class="sql-column">created_at</span> <span class="sql-keyword">TIMESTAMP DEFAULT CURRENT_TIMESTAMP</span>
+);</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="warning-box">
+                    <strong>Catatan:</strong> Tidak perlu membuat fitur login/register/autentikasi. Fokus pada CRUD dan koneksi database.
+                </div>
+
+                <h3>Kebutuhan Minimal:</h3>
+                <table>
+                    <tr>
+                        <th>No</th>
+                        <th>Fitur</th>
+                        <th>Keterangan</th>
+                    </tr>
+                    <tr>
+                        <td>1</td>
+                        <td>Database dan tabel</td>
+                        <td>Sesuai NIM (ganjil/genap)</td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td><span class="crud-label crud-c">CREATE</span></td>
+                        <td>Form tambah data + validasi input</td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td><span class="crud-label crud-r">READ</span></td>
+                        <td>Tampilkan data dalam tabel Bootstrap</td>
+                    </tr>
+                    <tr>
+                        <td>4</td>
+                        <td><span class="crud-label crud-u">UPDATE</span></td>
+                        <td>Form edit data dengan value yang sudah terisi</td>
+                    </tr>
+                    <tr>
+                        <td>5</td>
+                        <td><span class="crud-label crud-d">DELETE</span></td>
+                        <td>Hapus data dengan konfirmasi</td>
+                    </tr>
+                    <tr>
+                        <td>6</td>
+                        <td>Keamanan</td>
+                        <td>Prepared statement dan htmlspecialchars</td>
+                    </tr>
+                </table>
+
+                <h3>Struktur Folder Project</h3>
+                <div class="folder-tree">
+                    <span class="folder">T5-PHP-MySQL/</span><br>
+                    ├── <span class="folder">config/</span><br>
+                    │   └── <span class="file">database.php</span><br>
+                    ├── <span class="folder">screenshot/</span><br>
+                    │   ├── <span class="file">index.png</span><br>
+                    │   ├── <span class="file">create.png</span><br>
+                    │   ├── <span class="file">edit.png</span><br>
+                    │   └── <span class="file">database.png</span><br>
+                    ├── <span class="file">index.php</span><br>
+                    ├── <span class="file">create.php</span><br>
+                    ├── <span class="file">edit.php</span><br>
+                    ├── <span class="file">delete.php</span><br>
+                    ├── <span class="file">README.md</span><br>
+                    └── <span class="file">nama_db.sql</span> &nbsp;<span class="sql-comment">← export database dari phpMyAdmin</span>
+                </div>
+
+                <h3>Cara Pengumpulan</h3>
+                <div class="info-box">
+                    <ol style="margin: 0; padding-left: 20px; line-height: 2;">
+                        <li>Upload seluruh kode project ke <strong>GitHub</strong> (repository publik, nama repo: <code>T5-PHP-MySQL</code>)</li>
+                        <li>Sertakan file <code>.sql</code> hasil export database dari phpMyAdmin di dalam repository</li>
+                        <li>Ambil <strong>screenshot</strong> tampilan aplikasi dan simpan di folder <code>screenshot/</code> di dalam repository</li>
+                        <li>Buat file <strong>README.md</strong> yang menampilkan screenshot (lihat panduan di bawah)</li>
+                        <li>Submit <strong>link repository GitHub</strong> ke <a href="https://berajah-if.unram.ac.id/course/view.php?id=28" target="_blank"><strong>eLearning Berajah</strong></a> — pengumpulan hanya diterima dalam bentuk link GitHub, <strong>bukan</strong> file/ZIP, dan screenshot <strong>tidak</strong> diupload terpisah ke eLearning/Berajah (cukup di dalam repository)</li>
+                    </ol>
+                </div>
+
+                <div class="info-box" style="border-left-color: #8e44ad;">
+                    <strong>Screenshot yang Wajib Dikumpulkan:</strong>
+                    <ul style="margin: 8px 0 0; padding-left: 20px; line-height: 1.9;">
+                        <li>Halaman <strong>Daftar Data</strong> (index) → simpan sebagai <code>screenshot/index.png</code></li>
+                        <li>Halaman <strong>Tambah Data</strong> (form create) → simpan sebagai <code>screenshot/create.png</code></li>
+                        <li>Halaman <strong>Edit Data</strong> (form edit) → simpan sebagai <code>screenshot/edit.png</code></li>
+                        <li>Tampilan <strong>database di phpMyAdmin</strong> (struktur tabel) → simpan sebagai <code>screenshot/database.png</code></li>
+                    </ul>
+                </div>
+
+                <h3>Panduan Membuat README.md</h3>
+                <p>Buat file <code>README.md</code> di root folder repository. README akan otomatis tampil di halaman GitHub repository.</p>
+
+                <span class="file-label file-output">README.md</span>
+                <pre><code># T5-PHP-MySQL - Aplikasi CRUD PHP MySQL
+
+Nama  : Nama Lengkap
+NIM   : F1XXXXXXX
+Kelas : Pemrograman Web
+
+## Deskripsi
+Aplikasi CRUD (Create, Read, Update, Delete) menggunakan PHP, MySQL, dan Bootstrap.
+
+- Database  : perpustakaan_db / inventaris_db (sesuai NIM)
+- Tabel     : buku / barang (sesuai NIM)
+
+## Cara Menjalankan
+1. Import file .sql ke phpMyAdmin
+2. Letakkan folder project di htdocs/ (XAMPP)
+3. Buka browser ke http://localhost/T5-PHP-MySQL/
+
+## Screenshot
+
+### Daftar Data
+![Index](screenshot/index.png)
+
+### Tambah Data
+![Create](screenshot/create.png)
+
+### Edit Data
+![Edit](screenshot/edit.png)
+
+### Struktur Database (phpMyAdmin)
+![Database](screenshot/database.png)</code></pre>
+
+                <div class="info-box" style="border-left-color: #27ae60;">
+                    <strong>Catatan README:</strong>
+                    <ul style="margin: 8px 0 0; padding-left: 20px; line-height: 1.9;">
+                        <li>Nama file screenshot harus <strong>sama persis</strong> dengan yang ditulis di README (huruf kecil, ekstensi <code>.png</code>)</li>
+                        <li>Pastikan folder <code>screenshot/</code> sudah di-push ke GitHub sebelum submit</li>
+                        <li>Setelah push, buka halaman repository di GitHub — scroll ke bawah untuk melihat README tampil otomatis dengan gambar</li>
+                        <li>Jika gambar tidak muncul, cek kembali nama file dan path di README</li>
+                    </ul>
+                </div>
+
+                <h3>Kriteria Penilaian</h3>
+                <table>
+                    <tr>
+                        <th>No</th>
+                        <th>Kriteria</th>
+                        <th>Bobot</th>
+                    </tr>
+                    <tr>
+                        <td>1</td>
+                        <td>CRUD berfungsi dengan benar</td>
+                        <td>40%</td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td>Keamanan (prepared statement, htmlspecialchars)</td>
+                        <td>20%</td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td>Validasi input</td>
+                        <td>15%</td>
+                    </tr>
+                    <tr>
+                        <td>4</td>
+                        <td>Tampilan (Bootstrap)</td>
+                        <td>15%</td>
+                    </tr>
+                    <tr>
+                        <td>5</td>
+                        <td>README dan screenshot di GitHub</td>
+                        <td>10%</td>
+                    </tr>
+                </table>
+
+                <div class="success-box">
+                    <strong>Deadline:</strong> Lihat di <a href="https://berajah-if.unram.ac.id/course/view.php?id=28" target="_blank">eLearning Berajah</a><br>
+                    <strong>Submit:</strong> Link GitHub ke <a href="https://berajah-if.unram.ac.id/course/view.php?id=28" target="_blank">eLearning Berajah</a><br>
+                    <strong>Nama Repository:</strong> <code>T5-PHP-MySQL</code> (status <strong>Public</strong>)
+                </div>
+
+                <div class="warning-box">
+                    <strong>Perhatian:</strong>
+                    <ul>
+                        <li><strong>Keterlambatan:</strong> pengurangan 10 poin per hari keterlambatan (dihitung dari batas waktu di eLearning)</li>
+                        <li>Tugas hasil copy-paste murni tanpa pemahaman (dari internet maupun AI) berisiko dinilai 0, apalagi jika tidak bisa dijelaskan saat ditanya — lihat juga catatan penggunaan AI di atas</li>
+                        <li><strong>Copy-paste antar teman sekelas:</strong> nilai kedua mahasiswa (yang menyalin maupun yang disalin) masing-masing menjadi maksimal 50 poin</li>
+                        <li>Repository harus tetap <strong>public</strong> dan dapat diakses hingga <strong>akhir semester</strong> (jangan di-private/dihapus sebelum nilai akhir keluar)</li>
+                    </ul>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>Tugas Pemrograman Web - CRUD PHP & MySQL</p>
+        <p>Teknik Informatika - Universitas Mataram &copy; 2024</p>
+    </footer>
+
+    <script>
+        // Toggle mobile menu
+        function toggleMobileMenu() {
+            const sidebar = document.querySelector('.sidebar');
+            const overlay = document.querySelector('.sidebar-overlay');
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+        }
+
+        // Close sidebar when clicking menu item on mobile
+        document.querySelectorAll('.sidebar a').forEach(link => {
+            link.addEventListener('click', function() {
+                if (window.innerWidth <= 768) {
+                    toggleMobileMenu();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

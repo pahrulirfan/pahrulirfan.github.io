@@ -98,6 +98,16 @@
     </style>
 </head>
 <body>
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" onclick="toggleMobileMenu()"></div>
+
     <header>
         <h1>Materi MySQL & PHP - Pemrograman Web</h1>
         <p>Sub-CPMK 6-7: MySQL, CRUD PHP-MySQL & Authentikasi User</p>
@@ -128,11 +138,6 @@
                 <li><a href="#auth-protect">13. Proteksi Halaman</a></li>
                 <li><a href="#auth-logout">14. Logout</a></li>
             </ul>
-            <h3>Tugas</h3>
-            <ul>
-                <li><a href="#latihan">15. Latihan & Tugas</a></li>
-            </ul>
-
             <h3>Capaian Pembelajaran</h3>
             <ul>
                 <li><a href="#cpmk">CPMK 6.1 - 6.7</a></li>
@@ -1162,64 +1167,363 @@
             <section id="auth-konsep">
                 <h2>10. Konsep Authentikasi User <span class="badge">CPMK 6.7</span></h2>
 
-                <h3>Alur Authentikasi</h3>
-                <div class="db-diagram">
-                    <div class="db-box" style="background: #27ae60;"><br>Register<br>(hash password)</div>
-                    <div class="db-arrow">→</div>
-                    <div class="db-box" style="background: #2980b9;"><br>Database<br>(simpan hash)</div>
-                    <div class="db-arrow">→</div>
-                    <div class="db-box" style="background: #f39c12;"><br>Login<br>(verify hash)</div>
-                    <div class="db-arrow">→</div>
-                    <div class="db-box" style="background: #8e44ad;"><br>Session<br>(simpan status)</div>
+                <h3>Apa itu Authentikasi?</h3>
+                <p><strong>Authentikasi</strong> adalah proses memverifikasi identitas pengguna — memastikan bahwa orang yang mengakses aplikasi adalah benar-benar dia. Bayangkan seperti penjaga pintu yang memeriksa KTP Anda sebelum membiarkan Anda masuk.</p>
+
+                <div class="info-box">
+                    <strong>Analogi Sederhana:</strong>
+                    <ul>
+                        <li><strong>Register</strong> = Mendaftar keanggotaan gym (mencatat nama + membuat PIN)</li>
+                        <li><strong>Login</strong> = Masuk ke gym dengan menunjukkan kartu + PIN</li>
+                        <li><strong>Session</strong> = Gelang yang Anda pakai selama di gym (bukti sudah login)</li>
+                        <li><strong>Logout</strong> = Kembalikan gelang dan keluar dari gym</li>
+                    </ul>
                 </div>
 
-                <h3>Mengapa Bcrypt?</h3>
+                <h3>Alur Lengkap Authentikasi</h3>
+                <div class="db-diagram">
+                    <div class="db-box" style="background: #27ae60;">1. Register<br><small>hash password</small></div>
+                    <div class="db-arrow">→</div>
+                    <div class="db-box" style="background: #2980b9;">2. Database<br><small>simpan hash</small></div>
+                    <div class="db-arrow">→</div>
+                    <div class="db-box" style="background: #f39c12;">3. Login<br><small>verify hash</small></div>
+                    <div class="db-arrow">→</div>
+                    <div class="db-box" style="background: #8e44ad;">4. Session<br><small>simpan status</small></div>
+                </div>
+
+                <h3>Apa itu Session?</h3>
+                <p><strong>Session</strong> adalah mekanisme untuk menyimpan informasi tentang user di sisi server selama mereka berinteraksi dengan aplikasi. Tanpa session, setiap kali user pindah halaman, server akan "lupa" siapa mereka dan harus login ulang terus-menerus.</p>
+
+                <table>
+                    <tr>
+                        <th>Aspek</th>
+                        <th>Cookie</th>
+                        <th>Session</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Lokasi Penyimpanan</strong></td>
+                        <td>Browser user (client-side)</td>
+                        <td>Server (server-side)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Keamanan</strong></td>
+                        <td>Kurang aman (bisa dilihat/edit user)</td>
+                        <td>Lebih aman (user tidak bisa ubah)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Ukuran Data</strong></td>
+                        <td>Maksimal ~4KB per cookie</td>
+                        <td>Tidak terbatas (server)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Masa Aktif</strong></td>
+                        <td>Bisa diatur (hari/bulan/tahun)</td>
+                        <td>Sampai browser ditutup (default)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Contoh Penggunaan</strong></td>
+                        <td>Ingat username, preferensi tema</td>
+                        <td>Status login, data user sementara</td>
+                    </tr>
+                </table>
+
+                <h3>Bagaimana Session Bekerja?</h3>
+                <p>PHP menggunakan <strong>Session ID</strong> — sebuah string acak unik yang menjadi "tanda pengenal" user. Proses lengkapnya:</p>
+                <table>
+                    <tr>
+                        <th>Langkah</th>
+                        <th>Yang Terjadi</th>
+                        <th>Contoh</th>
+                    </tr>
+                    <tr>
+                        <td>1</td>
+                        <td>User login berhasil → PHP panggil <code>session_start()</code></td>
+                        <td>PHP buat Session ID: <code>abc123xyz</code></td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td>PHP simpan data user di server dalam file session</td>
+                        <td>File: <code>/tmp/sess_abc123xyz</code><br>Isi: <code>user_id=5|username=john</code></td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td>PHP kirim Session ID ke browser via cookie</td>
+                        <td>Cookie: <code>PHPSESSID=abc123xyz</code></td>
+                    </tr>
+                    <tr>
+                        <td>4</td>
+                        <td>User pindah halaman → browser kirim cookie kembali</td>
+                        <td>Request header: <code>Cookie: PHPSESSID=abc123xyz</code></td>
+                    </tr>
+                    <tr>
+                        <td>5</td>
+                        <td>PHP baca Session ID dari cookie → load data dari file</td>
+                        <td>PHP tahu ini user <code>john</code> (id=5)</td>
+                    </tr>
+                </table>
+
+                <pre><code><span class="php-tag">&lt;?php</span>
+<span class="php-comment">// ========== HALAMAN LOGIN (setelah verifikasi berhasil) ==========</span>
+<span class="php-function">session_start</span>(); <span class="php-comment">// Mulai/lanjutkan session</span>
+
+<span class="php-comment">// Simpan data ke session (seperti memasukkan barang ke loker)</span>
+<span class="php-var">$_SESSION</span>[<span class="php-string">'user_id'</span>]  = <span class="php-number">5</span>;
+<span class="php-var">$_SESSION</span>[<span class="php-string">'username'</span>] = <span class="php-string">'john'</span>;
+<span class="php-var">$_SESSION</span>[<span class="php-string">'role'</span>]     = <span class="php-string">'admin'</span>;
+
+<span class="php-comment">// ========== HALAMAN LAIN (index.php, edit.php, dll) ==========</span>
+<span class="php-function">session_start</span>(); <span class="php-comment">// Wajib dipanggil di awal setiap halaman!</span>
+
+<span class="php-comment">// Ambil data dari session (seperti membuka loker)</span>
+<span class="php-keyword">if</span> (<span class="php-function">isset</span>(<span class="php-var">$_SESSION</span>[<span class="php-string">'user_id'</span>])) {
+    <span class="php-keyword">echo</span> <span class="php-string">"User sedang login: "</span> . <span class="php-var">$_SESSION</span>[<span class="php-string">'username'</span>];
+} <span class="php-keyword">else</span> {
+    <span class="php-keyword">echo</span> <span class="php-string">"User belum login!"</span>;
+}
+<span class="php-tag">?&gt;</span></code></pre>
+
+                <div class="warning-box">
+                    <strong>⚠️ Penting:</strong> <code>session_start()</code> harus dipanggil di <strong>baris paling awal</strong> file PHP, sebelum ada output HTML apapun (bahkan spasi/enter). Jika tidak, akan muncul error <code>headers already sent</code>.
+                </div>
+
+                <h3>Apa itu Password Hashing?</h3>
+                <p><strong>Hashing</strong> adalah proses mengubah password asli menjadi string acak yang tidak bisa dikembalikan (one-way function). Jadi, meskipun database Anda bocor, hacker tidak bisa tahu password asli user.</p>
+
+                <div class="info-box">
+                    <strong>Analogi Hashing:</strong><br>
+                    Bayangkan mesin penghancur kertas (paper shredder). Anda masukkan dokumen penting → keluar potongan kecil-kecil. Hasil potongan kertas tidak bisa disusun kembali menjadi dokumen asli. Itulah hash — proses satu arah yang tidak bisa dibalik.
+                </div>
+
+                <h3>Contoh: Password Tanpa Hash vs Dengan Hash</h3>
+                <table>
+                    <tr>
+                        <th>Skenario</th>
+                        <th>Password Asli</th>
+                        <th>Disimpan di Database</th>
+                        <th>Risiko</th>
+                    </tr>
+                    <tr>
+                        <td>❌ <strong>Tanpa Hash</strong></td>
+                        <td><code>rahasia123</code></td>
+                        <td><code>rahasia123</code></td>
+                        <td>Hacker bisa langsung lihat password!</td>
+                    </tr>
+                    <tr>
+                        <td>✅ <strong>Dengan Hash (Bcrypt)</strong></td>
+                        <td><code>rahasia123</code></td>
+                        <td><code>$2y$10$N9qo8uLO...</code></td>
+                        <td>Hacker tidak tahu password asli</td>
+                    </tr>
+                </table>
+
+                <h3>Apa itu Salt?</h3>
+                <p><strong>Salt</strong> adalah string acak yang ditambahkan ke password sebelum di-hash. Tujuannya: memastikan password yang sama menghasilkan hash yang berbeda.</p>
+
+                <pre><code><span class="php-comment">// Tanpa salt (bahaya!):</span>
+<span class="php-function">md5</span>(<span class="php-string">"rahasia123"</span>) <span class="php-comment">// → 5f4dcc3b5aa765d61d8327deb882cf99 (selalu sama!)</span>
+<span class="php-function">md5</span>(<span class="php-string">"rahasia123"</span>) <span class="php-comment">// → 5f4dcc3b5aa765d61d8327deb882cf99 (hash identik)</span>
+
+<span class="php-comment">// Dengan salt otomatis (aman):</span>
+<span class="php-function">password_hash</span>(<span class="php-string">"rahasia123"</span>, PASSWORD_BCRYPT) <span class="php-comment">// → $2y$10$abc123...</span>
+<span class="php-function">password_hash</span>(<span class="php-string">"rahasia123"</span>, PASSWORD_BCRYPT) <span class="php-comment">// → $2y$10$xyz789... (beda!)</span></code></pre>
+
+                <div class="warning-box">
+                    <strong>Kenapa hash yang sama password beda-beda?</strong><br>
+                    Karena bcrypt otomatis menambahkan <strong>random salt</strong> setiap kali <code>password_hash()</code> dipanggil. Salt ini disimpan di dalam hash itu sendiri (bagian <code>$2y$10$...</code>), sehingga saat verifikasi, PHP bisa ekstrak salt dan membandingkan dengan benar.
+                </div>
+
+                <h3>Perbandingan Metode Hashing</h3>
                 <table>
                     <tr>
                         <th>Metode</th>
                         <th>Keamanan</th>
                         <th>Keterangan</th>
+                        <th>Contoh Hasil</th>
                     </tr>
                     <tr>
                         <td><code>md5()</code></td>
-                        <td> Tidak Aman</td>
-                        <td>Mudah di-crack, tidak ada salt</td>
+                        <td>❌ Tidak Aman</td>
+                        <td>Mudah di-crack, tidak ada salt, terlalu cepat</td>
+                        <td><code>5f4dcc3b5aa765d6...</code> (32 karakter)</td>
                     </tr>
                     <tr>
                         <td><code>sha256()</code></td>
-                        <td>Kurang Aman</td>
-                        <td>Terlalu cepat, vulnerable brute force</td>
+                        <td>⚠️ Kurang Aman</td>
+                        <td>Terlalu cepat, vulnerable terhadap brute force</td>
+                        <td><code>8d969eef6ecad3c...</code> (64 karakter)</td>
                     </tr>
                     <tr>
-                        <td><code>password_hash()</code> </td>
-                        <td>Aman</td>
-                        <td>Bcrypt, auto salt, configurable cost</td>
+                        <td><code>password_hash()</code></td>
+                        <td>✅ Aman</td>
+                        <td>Bcrypt, auto salt, slow by design (mencegah brute force)</td>
+                        <td><code>$2y$10$N9qo8uLO...</code> (60 karakter)</td>
                     </tr>
                 </table>
 
                 <h3>Fungsi PHP untuk Password</h3>
                 <pre><code><span class="php-tag">&lt;?php</span>
-<span class="php-comment">// === HASH PASSWORD (saat Register) ===</span>
+<span class="php-comment">// ========== 1. HASH PASSWORD (saat Register) ==========</span>
 <span class="php-var">$password</span> = <span class="php-string">"rahasia123"</span>;
 <span class="php-var">$hash</span> = <span class="php-function">password_hash</span>(<span class="php-var">$password</span>, PASSWORD_BCRYPT);
-<span class="php-comment">// Hasil: $2y$10$randomsaltdanhashdisini...</span>
-<span class="php-comment">// Setiap kali dipanggil hasilnya BERBEDA (karena random salt)</span>
 
-<span class="php-comment">// === VERIFY PASSWORD (saat Login) ===</span>
-<span class="php-var">$input_password</span> = <span class="php-string">"rahasia123"</span>;
-<span class="php-var">$hash_dari_db</span>   = <span class="php-string">'$2y$10$...'</span>; <span class="php-comment">// dari database</span>
+<span class="php-keyword">echo</span> <span class="php-var">$hash</span>;
+<span class="php-comment">// Output: $2y$10$N9qo8uLOIFxJ4jPxRlmxR.eEQ3Vx4jQ8...</span>
+<span class="php-comment">// Panjang: 60 karakter</span>
+<span class="php-comment">// Format: $2y$ (algoritma) $10$ (cost) randomsalt+hash</span>
+
+<span class="php-comment">// Setiap kali dipanggil hasilnya BERBEDA (karena random salt)</span>
+<span class="php-keyword">echo</span> <span class="php-function">password_hash</span>(<span class="php-string">"rahasia123"</span>, PASSWORD_BCRYPT);
+<span class="php-comment">// Output: $2y$10$XYZ789... (berbeda dari sebelumnya!)</span>
+
+<span class="php-comment">// ========== 2. VERIFY PASSWORD (saat Login) ==========</span>
+<span class="php-var">$input_password</span> = <span class="php-string">"rahasia123"</span>; <span class="php-comment">// dari form login</span>
+<span class="php-var">$hash_dari_db</span>   = <span class="php-string">'$2y$10$N9qo8uLO...'</span>; <span class="php-comment">// dari database</span>
 
 <span class="php-keyword">if</span> (<span class="php-function">password_verify</span>(<span class="php-var">$input_password</span>, <span class="php-var">$hash_dari_db</span>)) {
-    <span class="php-keyword">echo</span> <span class="php-string">"Password cocok! "</span>;
+    <span class="php-keyword">echo</span> <span class="php-string">"✅ Password cocok! Login berhasil."</span>;
 } <span class="php-keyword">else</span> {
-    <span class="php-keyword">echo</span> <span class="php-string">"Password salah! "</span>;
+    <span class="php-keyword">echo</span> <span class="php-string">"❌ Password salah!"</span>;
 }
+
+<span class="php-comment">// password_verify() otomatis:</span>
+<span class="php-comment">// 1. Ekstrak salt dari $hash_dari_db</span>
+<span class="php-comment">// 2. Hash ulang $input_password dengan salt yang sama</span>
+<span class="php-comment">// 3. Bandingkan hasil hash baru dengan hash lama</span>
+<span class="php-comment">// 4. Return true jika cocok, false jika tidak</span>
+
+<span class="php-comment">// ========== 3. CONTOH KESALAHAN UMUM ==========</span>
+<span class="php-comment">// ❌ SALAH: Menyimpan password tanpa hash</span>
+<span class="php-var">$stmt</span> = <span class="php-var">$pdo</span>-><span class="php-function">prepare</span>(<span class="php-string">"INSERT INTO users (username, password) VALUES (?, ?)"</span>);
+<span class="php-var">$stmt</span>-><span class="php-function">execute</span>([<span class="php-var">$username</span>, <span class="php-var">$_POST</span>[<span class="php-string">'password'</span>]]); <span class="php-comment">// BAHAYA!</span>
+
+<span class="php-comment">// ✅ BENAR: Hash dulu sebelum disimpan</span>
+<span class="php-var">$hash</span> = <span class="php-function">password_hash</span>(<span class="php-var">$_POST</span>[<span class="php-string">'password'</span>], PASSWORD_BCRYPT);
+<span class="php-var">$stmt</span> = <span class="php-var">$pdo</span>-><span class="php-function">prepare</span>(<span class="php-string">"INSERT INTO users (username, password) VALUES (?, ?)"</span>);
+<span class="php-var">$stmt</span>-><span class="php-function">execute</span>([<span class="php-var">$username</span>, <span class="php-var">$hash</span>]); <span class="php-comment">// Aman!</span>
+
+<span class="php-comment">// ❌ SALAH: Verifikasi dengan membandingkan string biasa</span>
+<span class="php-keyword">if</span> (<span class="php-var">$_POST</span>[<span class="php-string">'password'</span>] === <span class="php-var">$user</span>[<span class="php-string">'password'</span>]) { <span class="php-comment">// Tidak akan cocok!</span>
+
+<span class="php-comment">// ✅ BENAR: Gunakan password_verify()</span>
+<span class="php-keyword">if</span> (<span class="php-function">password_verify</span>(<span class="php-var">$_POST</span>[<span class="php-string">'password'</span>], <span class="php-var">$user</span>[<span class="php-string">'password'</span>])) {
 <span class="php-tag">?&gt;</span></code></pre>
+
+                <h3>Kenapa Kolom Password Harus VARCHAR(255)?</h3>
+                <p>Hash bcrypt saat ini panjangnya 60 karakter, tapi di masa depan algoritma bisa berubah dan menghasilkan hash lebih panjang. <code>VARCHAR(255)</code> memberikan ruang yang cukup untuk antisipasi perubahan algoritma.</p>
+
+                <pre><code><span class="sql-comment">-- ❌ SALAH: Terlalu pendek, hash akan terpotong!</span>
+<span class="sql-keyword">CREATE TABLE</span> <span class="sql-table">users</span> (
+    <span class="sql-column">password</span> <span class="sql-keyword">VARCHAR</span>(<span class="sql-number">50</span>)
+);
+
+<span class="sql-comment">-- ✅ BENAR: Cukup panjang untuk algoritma sekarang dan masa depan</span>
+<span class="sql-keyword">CREATE TABLE</span> <span class="sql-table">users</span> (
+    <span class="sql-column">password</span> <span class="sql-keyword">VARCHAR</span>(<span class="sql-number">255</span>) <span class="sql-keyword">NOT NULL</span>
+);</code></pre>
             </section>
 
             <!-- Section 11: Register -->
             <section id="auth-register">
                 <h2>11. Register (Bcrypt) <span class="badge">CPMK 6.7</span></h2>
+
+                <h3>Bagaimana Cara Kerja Register?</h3>
+                <p>Proses registrasi adalah langkah pertama authentikasi. User membuat akun baru dengan username dan password, lalu password di-hash sebelum disimpan ke database.</p>
+
+                <div class="db-diagram">
+                    <div class="db-box" style="background: #3498db;">1. User<br>isi form</div>
+                    <div class="db-arrow">→ POST</div>
+                    <div class="db-box" style="background: #f39c12;">2. Validasi<br>input</div>
+                    <div class="db-arrow">→</div>
+                    <div class="db-box" style="background: #e67e22;">3. Hash<br>password</div>
+                    <div class="db-arrow">→ INSERT</div>
+                    <div class="db-box" style="background: #27ae60;">4. Simpan<br>ke DB</div>
+                </div>
+
+                <h3>Alur Detail Proses Register</h3>
+                <table>
+                    <tr>
+                        <th>Langkah</th>
+                        <th>Proses</th>
+                        <th>Penjelasan</th>
+                    </tr>
+                    <tr>
+                        <td>1</td>
+                        <td>Buka halaman register</td>
+                        <td>Form ditampilkan (GET request)</td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td>User isi username, password, konfirmasi password</td>
+                        <td>Data masih di browser, belum dikirim</td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td>User klik tombol "Register"</td>
+                        <td>Form submit dengan method POST</td>
+                    </tr>
+                    <tr>
+                        <td>4</td>
+                        <td>PHP terima data dari <code>$_POST</code></td>
+                        <td>Bersihkan dengan <code>trim()</code></td>
+                    </tr>
+                    <tr>
+                        <td>5</td>
+                        <td>Validasi: cek kosong, panjang minimal, konfirmasi cocok</td>
+                        <td>Jika gagal → tampilkan pesan error</td>
+                    </tr>
+                    <tr>
+                        <td>6</td>
+                        <td>Cek apakah username sudah ada di database</td>
+                        <td>Query <code>SELECT id FROM users WHERE username = ?</code></td>
+                    </tr>
+                    <tr>
+                        <td>7</td>
+                        <td>Hash password dengan <code>password_hash()</code></td>
+                        <td>Password asli tidak pernah masuk database!</td>
+                    </tr>
+                    <tr>
+                        <td>8</td>
+                        <td>Simpan username + hash ke database</td>
+                        <td><code>INSERT INTO users (username, password) VALUES ...</code></td>
+                    </tr>
+                    <tr>
+                        <td>9</td>
+                        <td>Tampilkan notifikasi sukses</td>
+                        <td>User diminta login dengan akun baru</td>
+                    </tr>
+                </table>
+
+                <h3>Konsep Penting di Register</h3>
+                <table>
+                    <tr>
+                        <th>Konsep</th>
+                        <th>Penjelasan</th>
+                    </tr>
+                    <tr>
+                        <td><code>trim()</code></td>
+                        <td>Menghapus spasi di awal dan akhir input. Mencegah username " admin " (dengan spasi) dianggap berbeda dari "admin"</td>
+                    </tr>
+                    <tr>
+                        <td><code>strlen()</code></td>
+                        <td>Menghitung panjang string. Validasi password minimal 6 karakter untuk keamanan</td>
+                    </tr>
+                    <tr>
+                        <td><code>!==</code> untuk konfirmasi</td>
+                        <td>Bandingkan password dengan konfirmasi password. Harus persis sama (case-sensitive)</td>
+                    </tr>
+                    <tr>
+                        <td>Cek username duplikat</td>
+                        <td>Query <code>SELECT</code> sebelum <code>INSERT</code>. Kolom username harus <code>UNIQUE</code> di database</td>
+                    </tr>
+                    <tr>
+                        <td><code>password_hash()</code></td>
+                        <td>Wajib dipanggil sebelum menyimpan password. JANGAN simpan password asli!</td>
+                    </tr>
+                    <tr>
+                        <td>Variabel <code>$tipe</code></td>
+                        <td>Menentukan warna alert Bootstrap (<code>danger</code> = merah, <code>success</code> = hijau)</td>
+                    </tr>
+                </table>
 
                 <span class="file-label file-php">register.php</span>
                 <pre><code><span class="php-tag">&lt;?php</span>
@@ -1312,6 +1616,141 @@
             <section id="auth-login">
                 <h2>12. Login & Session <span class="badge">CPMK 6.7</span></h2>
 
+                <h3>Bagaimana Cara Kerja Login?</h3>
+                <p>Proses login memverifikasi identitas user dengan mencocokkan username dan password. Jika cocok, PHP membuat session dan menyimpan informasi user agar bisa diakses di halaman lain.</p>
+
+                <div class="db-diagram">
+                    <div class="db-box" style="background: #3498db;">1. Input<br>login</div>
+                    <div class="db-arrow">→ POST</div>
+                    <div class="db-box" style="background: #2980b9;">2. SELECT<br>user dari DB</div>
+                    <div class="db-arrow">→ verify</div>
+                    <div class="db-box" style="background: #f39c12;">3. Cek<br>password</div>
+                    <div class="db-arrow">→ sukses</div>
+                    <div class="db-box" style="background: #8e44ad;">4. Buat<br>session</div>
+                    <div class="db-arrow">→</div>
+                    <div class="db-box" style="background: #27ae60;">5. Redirect<br>index.php</div>
+                </div>
+
+                <h3>Alur Detail Proses Login</h3>
+                <table>
+                    <tr>
+                        <th>Langkah</th>
+                        <th>Proses</th>
+                        <th>Penjelasan</th>
+                    </tr>
+                    <tr>
+                        <td>1</td>
+                        <td>Panggil <code>session_start()</code></td>
+                        <td>Wajib di awal! Mulai atau lanjutkan session yang ada</td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td>Cek apakah user sudah login (<code>isset($_SESSION['user_id'])</code>)</td>
+                        <td>Jika sudah → redirect ke index.php (tidak perlu login lagi)</td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td>User isi username dan password, klik "Login"</td>
+                        <td>Form submit dengan method POST</td>
+                    </tr>
+                    <tr>
+                        <td>4</td>
+                        <td>Ambil data dari <code>$_POST</code>, bersihkan dengan <code>trim()</code></td>
+                        <td>Username di-trim, password tidak (bisa saja passwordnya memang ada spasi)</td>
+                    </tr>
+                    <tr>
+                        <td>5</td>
+                        <td>Cari user di database berdasarkan username</td>
+                        <td><code>SELECT * FROM users WHERE username = ?</code></td>
+                    </tr>
+                    <tr>
+                        <td>6</td>
+                        <td>Jika user tidak ditemukan → tampilkan error</td>
+                        <td>Pesan error sengaja tidak spesifik (keamanan)</td>
+                    </tr>
+                    <tr>
+                        <td>7</td>
+                        <td>Verifikasi password dengan <code>password_verify()</code></td>
+                        <td>Bandingkan input user dengan hash dari database</td>
+                    </tr>
+                    <tr>
+                        <td>8</td>
+                        <td>Jika password salah → tampilkan error</td>
+                        <td>Jangan beri tahu hacker apakah username atau password yang salah</td>
+                    </tr>
+                    <tr>
+                        <td>9</td>
+                        <td>Jika cocok → simpan data user ke session</td>
+                        <td><code>$_SESSION['user_id']</code> dan <code>$_SESSION['username']</code></td>
+                    </tr>
+                    <tr>
+                        <td>10</td>
+                        <td>Redirect ke halaman utama (index.php)</td>
+                        <td>User sekarang "logged in" dan bisa akses halaman proteksi</td>
+                    </tr>
+                </table>
+
+                <h3>Mengapa Pesan Error Tidak Spesifik?</h3>
+                <p>Perhatikan bahwa pesan error login adalah <strong>"Username atau password salah!"</strong> — tidak memberi tahu mana yang salah. Ini penting untuk keamanan:</p>
+                <table>
+                    <tr>
+                        <th>Pesan Error</th>
+                        <th>Keamanan</th>
+                        <th>Risiko</th>
+                    </tr>
+                    <tr>
+                        <td>❌ "Username tidak ditemukan"</td>
+                        <td>Tidak Aman</td>
+                        <td>Hacker tahu username mana yang ada di database</td>
+                    </tr>
+                    <tr>
+                        <td>❌ "Password salah"</td>
+                        <td>Tidak Aman</td>
+                        <td>Hacker tahu username valid, tinggal coba-coba password</td>
+                    </tr>
+                    <tr>
+                        <td>✅ "Username atau password salah"</td>
+                        <td>Aman</td>
+                        <td>Hacker tidak tahu mana yang salah, lebih sulit ditebak</td>
+                    </tr>
+                </table>
+
+                <h3>Konsep Penting di Login</h3>
+                <table>
+                    <tr>
+                        <th>Konsep</th>
+                        <th>Penjelasan</th>
+                    </tr>
+                    <tr>
+                        <td><code>session_start()</code> di awal</td>
+                        <td>Harus dipanggil sebelum <code>$_SESSION</code> digunakan. Jika lupa, error!</td>
+                    </tr>
+                    <tr>
+                        <td>Cek session sebelum tampil form</td>
+                        <td>Jika sudah login, langsung redirect. Mencegah user login 2x</td>
+                    </tr>
+                    <tr>
+                        <td><code>fetch()</code> bukan <code>fetchAll()</code></td>
+                        <td>Karena username UNIQUE, hanya ada 1 hasil (atau tidak ada)</td>
+                    </tr>
+                    <tr>
+                        <td>Cek <code>if ($user && password_verify(...))</code></td>
+                        <td>Pastikan user ditemukan DAN password cocok. Kedua syarat harus terpenuhi</td>
+                    </tr>
+                    <tr>
+                        <td>Simpan ke session</td>
+                        <td>Simpan data penting saja: <code>id</code> dan <code>username</code>. Jangan simpan password!</td>
+                    </tr>
+                    <tr>
+                        <td><code>header("Location: ...")</code></td>
+                        <td>Redirect ke halaman lain setelah login berhasil</td>
+                    </tr>
+                    <tr>
+                        <td><code>exit</code> setelah redirect</td>
+                        <td>Wajib! Menghentikan eksekusi PHP agar tidak lanjut ke form HTML</td>
+                    </tr>
+                </table>
+
                 <span class="file-label file-php">login.php</span>
                 <pre><code><span class="php-tag">&lt;?php</span>
 <span class="php-function">session_start</span>();
@@ -1392,6 +1831,145 @@
             <section id="auth-protect">
                 <h2>13. Proteksi Halaman <span class="badge">CPMK 6.7</span></h2>
 
+                <h3>Mengapa Perlu Proteksi Halaman?</h3>
+                <p>Tanpa proteksi, siapa saja bisa mengakses halaman aplikasi kita hanya dengan mengetik URL-nya di browser (misal: <code>index.php</code>, <code>edit.php</code>). Proteksi memastikan hanya user yang sudah login yang bisa mengakses halaman tertentu.</p>
+
+                <div class="info-box">
+                    <strong>Analogi Sederhana:</strong><br>
+                    Bayangkan gedung kantor dengan kartu akses. Tanpa kartu (session), security (PHP) akan menghentikan Anda di pintu masuk dan meminta Anda ke resepsionis (halaman login) terlebih dahulu.
+                </div>
+
+                <h3>Bagaimana Proteksi Bekerja?</h3>
+                <div class="db-diagram">
+                    <div class="db-box" style="background: #3498db;">User<br>akses index.php</div>
+                    <div class="db-arrow">→</div>
+                    <div class="db-box" style="background: #f39c12;">Cek<br>$_SESSION</div>
+                    <div class="db-arrow">ada?</div>
+                    <div class="db-box" style="background: #27ae60;">✅ Ada<br>tampil halaman</div>
+                </div>
+                <div class="db-diagram" style="margin-top: 10px;">
+                    <div class="db-box" style="background: #3498db;">User<br>akses index.php</div>
+                    <div class="db-arrow">→</div>
+                    <div class="db-box" style="background: #f39c12;">Cek<br>$_SESSION</div>
+                    <div class="db-arrow">tidak ada?</div>
+                    <div class="db-box" style="background: #e74c3c;">❌ Redirect<br>login.php</div>
+                </div>
+
+                <h3>Alur Detail Proteksi</h3>
+                <table>
+                    <tr>
+                        <th>Langkah</th>
+                        <th>Proses</th>
+                        <th>Penjelasan</th>
+                    </tr>
+                    <tr>
+                        <td>1</td>
+                        <td>User ketik URL <code>index.php</code> di browser</td>
+                        <td>Browser kirim request ke server</td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td>PHP panggil <code>session_start()</code></td>
+                        <td>Load data session dari file server (jika ada)</td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td>PHP cek <code>isset($_SESSION['user_id'])</code></td>
+                        <td>Apakah variabel <code>user_id</code> ada di session?</td>
+                    </tr>
+                    <tr>
+                        <td>4a</td>
+                        <td><strong>Jika ADA</strong> → lanjutkan eksekusi</td>
+                        <td>User sudah login → tampilkan halaman seperti biasa</td>
+                    </tr>
+                    <tr>
+                        <td>4b</td>
+                        <td><strong>Jika TIDAK ADA</strong> → redirect ke <code>login.php</code></td>
+                        <td>User belum login → paksa ke halaman login dulu</td>
+                    </tr>
+                    <tr>
+                        <td>5</td>
+                        <td>Jika lanjut, ambil data user dari session</td>
+                        <td><code>$username = $_SESSION['username'];</code></td>
+                    </tr>
+                    <tr>
+                        <td>6</td>
+                        <td>Tampilkan halaman dengan info user</td>
+                        <td>Misal: "Halo, <strong>John</strong>" di navbar</td>
+                    </tr>
+                </table>
+
+                <h3>Konsep Penting di Proteksi</h3>
+                <table>
+                    <tr>
+                        <th>Konsep</th>
+                        <th>Penjelasan</th>
+                    </tr>
+                    <tr>
+                        <td><code>session_start()</code> wajib</td>
+                        <td>Harus dipanggil SEBELUM cek <code>$_SESSION</code>. Tanpa ini, session tidak ter-load</td>
+                    </tr>
+                    <tr>
+                        <td><code>isset($_SESSION['user_id'])</code></td>
+                        <td>Cek apakah key <code>user_id</code> ada. Jika tidak ada = user belum login</td>
+                    </tr>
+                    <tr>
+                        <td><code>!</code> (tanda seru)</td>
+                        <td>NOT operator. <code>!isset()</code> artinya "jika TIDAK ada"</td>
+                    </tr>
+                    <tr>
+                        <td>Redirect dengan <code>header()</code></td>
+                        <td>Paksa browser pindah ke halaman login. User tidak bisa akses halaman ini sampai login</td>
+                    </tr>
+                    <tr>
+                        <td><code>exit</code> setelah redirect</td>
+                        <td>Hentikan eksekusi PHP. Jika tidak, kode di bawahnya tetap jalan (bahaya!)</td>
+                    </tr>
+                    <tr>
+                        <td>Letakkan di awal file</td>
+                        <td>Proteksi harus di baris paling atas, sebelum HTML atau logika lain</td>
+                    </tr>
+                </table>
+
+                <h3>Halaman Mana yang Perlu Proteksi?</h3>
+                <table>
+                    <tr>
+                        <th>Halaman</th>
+                        <th>Perlu Proteksi?</th>
+                        <th>Alasan</th>
+                    </tr>
+                    <tr>
+                        <td><code>login.php</code></td>
+                        <td>❌ Tidak</td>
+                        <td>Justru halaman untuk user yang belum login</td>
+                    </tr>
+                    <tr>
+                        <td><code>register.php</code></td>
+                        <td>❌ Tidak</td>
+                        <td>User baru perlu daftar tanpa harus login dulu</td>
+                    </tr>
+                    <tr>
+                        <td><code>index.php</code></td>
+                        <td>✅ Ya</td>
+                        <td>Data produk hanya untuk user yang sudah login</td>
+                    </tr>
+                    <tr>
+                        <td><code>create.php</code></td>
+                        <td>✅ Ya</td>
+                        <td>Hanya user login yang boleh tambah data</td>
+                    </tr>
+                    <tr>
+                        <td><code>edit.php</code></td>
+                        <td>✅ Ya</td>
+                        <td>Hanya user login yang boleh edit data</td>
+                    </tr>
+                    <tr>
+                        <td><code>delete.php</code></td>
+                        <td>✅ Ya</td>
+                        <td>Hanya user login yang boleh hapus data</td>
+                    </tr>
+                </table>
+
                 <p>Tambahkan kode berikut di <strong>baris paling awal</strong> setiap halaman yang membutuhkan login:</p>
 
                 <span class="file-label file-php">index.php (tambahan di awal file)</span>
@@ -1441,7 +2019,218 @@
             <section id="auth-logout">
                 <h2>14. Logout <span class="badge">CPMK 6.7</span></h2>
 
+                <h3>Apa itu Logout?</h3>
+                <p><strong>Logout</strong> adalah proses menghapus session user sehingga mereka tidak lagi dianggap "logged in". Setelah logout, user harus login ulang untuk mengakses halaman yang diproteksi.</p>
+
+                <div class="info-box">
+                    <strong>Analogi Sederhana:</strong><br>
+                    Logout seperti mengembalikan gelang akses saat keluar dari gym. Tanpa gelang, Anda tidak bisa masuk lagi sampai registrasi/login ulang.
+                </div>
+
+                <h3>Bagaimana Logout Bekerja?</h3>
+                <div class="db-diagram">
+                    <div class="db-box" style="background: #3498db;">User<br>klik Logout</div>
+                    <div class="db-arrow">→ akses</div>
+                    <div class="db-box" style="background: #f39c12;">logout.php</div>
+                    <div class="db-arrow">→ hapus</div>
+                    <div class="db-box" style="background: #e74c3c;">Session<br>dihancurkan</div>
+                    <div class="db-arrow">→ redirect</div>
+                    <div class="db-box" style="background: #27ae60;">login.php</div>
+                </div>
+
+                <h3>Alur Detail Proses Logout</h3>
+                <table>
+                    <tr>
+                        <th>Langkah</th>
+                        <th>Proses</th>
+                        <th>Penjelasan</th>
+                    </tr>
+                    <tr>
+                        <td>1</td>
+                        <td>User klik link/tombol "Logout"</td>
+                        <td>Link mengarah ke <code>logout.php</code></td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td>PHP panggil <code>session_start()</code></td>
+                        <td>Load session yang aktif agar bisa dihapus</td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td>Kosongkan array <code>$_SESSION</code></td>
+                        <td><code>$_SESSION = [];</code> → hapus semua data session</td>
+                    </tr>
+                    <tr>
+                        <td>4</td>
+                        <td>Hapus cookie session dari browser</td>
+                        <td><code>setcookie()</code> dengan waktu kadaluarsa di masa lalu</td>
+                    </tr>
+                    <tr>
+                        <td>5</td>
+                        <td>Hancurkan session di server</td>
+                        <td><code>session_destroy()</code> → hapus file session dari server</td>
+                    </tr>
+                    <tr>
+                        <td>6</td>
+                        <td>Redirect ke halaman login</td>
+                        <td>User sekarang "logged out" dan harus login ulang</td>
+                    </tr>
+                </table>
+
+                <h3>Konsep Penting di Logout</h3>
+                <table>
+                    <tr>
+                        <th>Konsep</th>
+                        <th>Penjelasan</th>
+                    </tr>
+                    <tr>
+                        <td><code>session_start()</code> tetap dipanggil</td>
+                        <td>Paradoks: untuk menghapus session, kita harus load dulu dengan <code>session_start()</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>$_SESSION = [];</code></td>
+                        <td>Mengosongkan array session. Alternatif: <code>unset($_SESSION['user_id'])</code> untuk hapus key tertentu</td>
+                    </tr>
+                    <tr>
+                        <td><code>ini_get("session.use_cookies")</code></td>
+                        <td>Cek apakah PHP menggunakan cookie untuk session. Jika ya, hapus cookie-nya juga</td>
+                    </tr>
+                    <tr>
+                        <td><code>session_get_cookie_params()</code></td>
+                        <td>Ambil parameter cookie session (path, domain, secure, httponly)</td>
+                    </tr>
+                    <tr>
+                        <td><code>setcookie(..., time() - 42000)</code></td>
+                        <td>Set waktu kadaluarsa cookie di masa lalu → browser otomatis hapus cookie</td>
+                    </tr>
+                    <tr>
+                        <td><code>session_destroy()</code></td>
+                        <td>Hapus file session dari server. Setelah ini, session benar-benar hilang</td>
+                    </tr>
+                    <tr>
+                        <td>Redirect ke <code>login.php</code></td>
+                        <td>Setelah logout, arahkan user ke halaman login agar bisa masuk lagi</td>
+                    </tr>
+                </table>
+
+                <h3>Mengapa Logout Harus Menghapus 3 Hal?</h3>
+                <p>Proses logout yang aman harus menghapus session di 3 tempat:</p>
+                <table>
+                    <tr>
+                        <th>Tempat</th>
+                        <th>Cara Hapus</th>
+                        <th>Alasan</th>
+                    </tr>
+                    <tr>
+                        <td><strong>1. Memori PHP</strong></td>
+                        <td><code>$_SESSION = [];</code></td>
+                        <td>Hapus data session dari variabel PHP yang sedang berjalan</td>
+                    </tr>
+                    <tr>
+                        <td><strong>2. Cookie Browser</strong></td>
+                        <td><code>setcookie(..., time() - 42000)</code></td>
+                        <td>Hapus Session ID dari browser agar tidak dikirim lagi ke server</td>
+                    </tr>
+                    <tr>
+                        <td><strong>3. File Server</strong></td>
+                        <td><code>session_destroy()</code></td>
+                        <td>Hapus file session dari server (biasanya di <code>/tmp</code>)</td>
+                    </tr>
+                </table>
+
+                <div class="warning-box">
+                    <strong>⚠️ Kesalahan Umum:</strong><br>
+                    Jangan hanya <code>unset($_SESSION['user_id'])</code> tanpa <code>session_destroy()</code>. Session masih ada di server dan bisa disalahgunakan. Selalu hancurkan session dengan lengkap saat logout!
+                </div>
+
+                <h3>Contoh Kasus: Logout di Komputer Umum</h3>
+                <p>Bayangkan Anda login di warnet. Jika logout tidak menghapus cookie dan session dengan benar, orang berikutnya bisa menggunakan komputer yang sama dan mengakses akun Anda! Proses logout yang lengkap mencegah hal ini.</p>
+
+                <h3>Rangkuman: Alur Lengkap Authentikasi dari Awal sampai Akhir</h3>
+                <table>
+                    <tr>
+                        <th>Tahap</th>
+                        <th>Halaman</th>
+                        <th>Yang Terjadi</th>
+                        <th>Key Function</th>
+                    </tr>
+                    <tr>
+                        <td><strong>1. Register</strong></td>
+                        <td><code>register.php</code></td>
+                        <td>User buat akun → password di-hash → simpan ke DB</td>
+                        <td><code>password_hash()</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>2. Login</strong></td>
+                        <td><code>login.php</code></td>
+                        <td>User input password → verify dengan hash di DB → buat session</td>
+                        <td><code>password_verify()</code><br><code>$_SESSION['user_id'] = ...</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>3. Akses Halaman</strong></td>
+                        <td><code>index.php</code></td>
+                        <td>Cek session → jika ada, tampilkan halaman → jika tidak, redirect login</td>
+                        <td><code>isset($_SESSION['user_id'])</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>4. Logout</strong></td>
+                        <td><code>logout.php</code></td>
+                        <td>Hapus session dari memori, cookie, dan server → redirect login</td>
+                        <td><code>session_destroy()</code></td>
+                    </tr>
+                </table>
+
+                <div class="success-box">
+                    <strong>🎉 Sistem Authentikasi Lengkap!</strong>
+                    <p>Anda sekarang memahami:</p>
+                    <ul>
+                        <li><strong>Session</strong> → Menyimpan status login di server, diakses via Session ID di cookie</li>
+                        <li><strong>Hashing</strong> → Mengubah password jadi string acak yang tidak bisa dikembalikan</li>
+                        <li><strong>Salt</strong> → String acak yang membuat hash password berbeda-beda meski password sama</li>
+                        <li><strong>Bcrypt</strong> → Algoritma hashing modern yang aman, lengkap dengan salt otomatis</li>
+                        <li><strong>Register</strong> → Hash password sebelum disimpan, cek duplikat username</li>
+                        <li><strong>Login</strong> → Verifikasi password dengan <code>password_verify()</code>, buat session jika cocok</li>
+                        <li><strong>Proteksi</strong> → Cek session di awal halaman, redirect jika belum login</li>
+                        <li><strong>Logout</strong> → Hapus session dari 3 tempat: memori, cookie, dan file server</li>
+                    </ul>
+                    <p><strong>Praktik Terbaik:</strong></p>
+                    <ul>
+                        <li>Selalu gunakan <code>password_hash()</code> dan <code>password_verify()</code> — jangan <code>md5()</code> atau <code>sha256()</code></li>
+                        <li>Kolom password harus <code>VARCHAR(255)</code> untuk menampung hash yang panjang</li>
+                        <li>Pesan error login tidak boleh spesifik (jangan beri tahu mana yang salah)</li>
+                        <li><code>session_start()</code> harus dipanggil di awal setiap halaman yang butuh session</li>
+                        <li>Logout harus menghapus session dengan lengkap, bukan hanya <code>unset()</code></li>
+                    </ul>
+                </div>
+
                 <span class="file-label file-php">logout.php</span>
+                <pre><code><span class="php-tag">&lt;?php</span>
+<span class="php-function">session_start</span>();
+
+<span class="php-comment">// Hapus semua data session</span>
+<span class="php-var">$_SESSION</span> = [];
+
+<span class="php-comment">// Hapus cookie session</span>
+<span class="php-keyword">if</span> (<span class="php-function">ini_get</span>(<span class="php-string">"session.use_cookies"</span>)) {
+    <span class="php-var">$params</span> = <span class="php-function">session_get_cookie_params</span>();
+    <span class="php-function">setcookie</span>(
+        <span class="php-function">session_name</span>(), <span class="php-string">''</span>,
+        <span class="php-function">time</span>() - <span class="php-number">42000</span>,
+        <span class="php-var">$params</span>[<span class="php-string">"path"</span>],
+        <span class="php-var">$params</span>[<span class="php-string">"domain"</span>],
+        <span class="php-var">$params</span>[<span class="php-string">"secure"</span>],
+        <span class="php-var">$params</span>[<span class="php-string">"httponly"</span>]
+    );
+}
+
+<span class="php-comment">// Hancurkan session</span>
+<span class="php-function">session_destroy</span>();
+
+<span class="php-comment">// Redirect ke halaman login</span>
+<span class="php-function">header</span>(<span class="php-string">"Location: login.php"</span>);
+<span class="php-keyword">exit</span>;
+<span class="php-tag">?&gt;</span></code></pre>
+            </section>
                 <pre><code><span class="php-tag">&lt;?php</span>
 <span class="php-function">session_start</span>();
 
@@ -1478,266 +2267,6 @@
                         <li><strong>Proteksi</strong> → halaman dicek session sebelum ditampilkan</li>
                         <li><strong>Logout</strong> → session dihancurkan dan redirect ke login</li>
                     </ul>
-                </div>
-            </section>
-
-            <!-- Section 15: Tugas -->
-            <section id="latihan">
-                <h2>15. Latihan & Tugas <span class="badge badge-important">Tugas 4</span></h2>
-
-                <h3>Tugas 4: Aplikasi CRUD PHP & MySQL</h3>
-
-                <div class="info-box">
-                    <strong>Instruksi:</strong>
-                    <p>Buat aplikasi web CRUD lengkap menggunakan PHP dan MySQL. Nama database dan tabel disesuaikan dengan <strong>digit terakhir NIM</strong> (ganjil/genap) seperti tabel di bawah.</p>
-                </div>
-
-                <div class="danger-box">
-                    <strong>DILARANG menggunakan bantuan AI</strong> (ChatGPT, Copilot, dll) dalam mengerjakan tugas ini. Kerjakan sendiri agar bisa belajar dasar lebih banyak. Jika terdapat indikasi penggunaan AI, akan berakibat pengurangan Point Tugas.
-                </div>
-
-                <!-- Ketentuan NIM Ganjil/Genap -->
-                <h3>Ketentuan Database Berdasarkan NIM</h3>
-                <div style="display: flex; gap: 15px; flex-wrap: wrap; margin: 15px 0;">
-
-                    <!-- NIM Ganjil -->
-                    <div style="flex: 1; min-width: 280px; border: 2px solid #27ae60; border-radius: 8px; overflow: hidden;">
-                        <div style="background: #27ae60; color: white; padding: 10px 15px; font-weight: bold; font-size: 1em;">
-                            NIM Akhir GANJIL (1, 3, 5, 7, 9)
-                        </div>
-                        <div style="padding: 15px;">
-                            <p style="margin: 0 0 8px;"><strong>Nama Database:</strong> <code>perpustakaan_db</code></p>
-                            <p style="margin: 0 0 8px;"><strong>Nama Tabel Utama:</strong> <code>buku</code></p>
-                            <p style="margin: 0 0 10px;"><strong>Kolom Tabel <code>buku</code>:</strong></p>
-                            <table style="width:100%; font-size:0.88em;">
-                                <tr><th>Kolom</th><th>Tipe</th><th>Keterangan</th></tr>
-                                <tr><td><code>id</code></td><td>INT</td><td>Primary Key, Auto Increment</td></tr>
-                                <tr><td><code>judul</code></td><td>VARCHAR(150)</td><td>Judul buku</td></tr>
-                                <tr><td><code>pengarang</code></td><td>VARCHAR(100)</td><td>Nama pengarang</td></tr>
-                                <tr><td><code>penerbit</code></td><td>VARCHAR(100)</td><td>Nama penerbit</td></tr>
-                                <tr><td><code>tahun_terbit</code></td><td>YEAR</td><td>Tahun terbit</td></tr>
-                                <tr><td><code>stok</code></td><td>INT</td><td>Jumlah stok buku</td></tr>
-                                <tr><td><code>created_at</code></td><td>TIMESTAMP</td><td>Waktu ditambahkan</td></tr>
-                            </table>
-                            <div style="margin-top: 12px; background: #f0faf4; border-radius: 5px; padding: 10px; font-size: 0.85em;">
-                                <strong>SQL:</strong>
-                                <pre style="margin: 6px 0 0; font-size: 0.9em;"><code><span class="sql-keyword">CREATE DATABASE</span> <span class="sql-table">perpustakaan_db</span>;
-<span class="sql-keyword">USE</span> <span class="sql-table">perpustakaan_db</span>;
-<span class="sql-keyword">CREATE TABLE</span> <span class="sql-table">buku</span> (
-  <span class="sql-column">id</span> <span class="sql-keyword">INT AUTO_INCREMENT PRIMARY KEY</span>,
-  <span class="sql-column">judul</span> <span class="sql-keyword">VARCHAR</span>(<span class="sql-number">150</span>) <span class="sql-keyword">NOT NULL</span>,
-  <span class="sql-column">pengarang</span> <span class="sql-keyword">VARCHAR</span>(<span class="sql-number">100</span>) <span class="sql-keyword">NOT NULL</span>,
-  <span class="sql-column">penerbit</span> <span class="sql-keyword">VARCHAR</span>(<span class="sql-number">100</span>) <span class="sql-keyword">NOT NULL</span>,
-  <span class="sql-column">tahun_terbit</span> <span class="sql-keyword">YEAR NOT NULL</span>,
-  <span class="sql-column">stok</span> <span class="sql-keyword">INT DEFAULT</span> <span class="sql-number">0</span>,
-  <span class="sql-column">created_at</span> <span class="sql-keyword">TIMESTAMP DEFAULT CURRENT_TIMESTAMP</span>
-);</code></pre>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- NIM Genap -->
-                    <div style="flex: 1; min-width: 280px; border: 2px solid #2980b9; border-radius: 8px; overflow: hidden;">
-                        <div style="background: #2980b9; color: white; padding: 10px 15px; font-weight: bold; font-size: 1em;">
-                            NIM Akhir GENAP (0, 2, 4, 6, 8)
-                        </div>
-                        <div style="padding: 15px;">
-                            <p style="margin: 0 0 8px;"><strong>Nama Database:</strong> <code>inventaris_db</code></p>
-                            <p style="margin: 0 0 8px;"><strong>Nama Tabel Utama:</strong> <code>barang</code></p>
-                            <p style="margin: 0 0 10px;"><strong>Kolom Tabel <code>barang</code>:</strong></p>
-                            <table style="width:100%; font-size:0.88em;">
-                                <tr><th>Kolom</th><th>Tipe</th><th>Keterangan</th></tr>
-                                <tr><td><code>id</code></td><td>INT</td><td>Primary Key, Auto Increment</td></tr>
-                                <tr><td><code>nama_barang</code></td><td>VARCHAR(150)</td><td>Nama barang</td></tr>
-                                <tr><td><code>kategori</code></td><td>VARCHAR(100)</td><td>Kategori barang</td></tr>
-                                <tr><td><code>jumlah</code></td><td>INT</td><td>Jumlah stok</td></tr>
-                                <tr><td><code>harga</code></td><td>DECIMAL(12,2)</td><td>Harga satuan</td></tr>
-                                <tr><td><code>lokasi</code></td><td>VARCHAR(100)</td><td>Lokasi penyimpanan</td></tr>
-                                <tr><td><code>created_at</code></td><td>TIMESTAMP</td><td>Waktu ditambahkan</td></tr>
-                            </table>
-                            <div style="margin-top: 12px; background: #eaf4fb; border-radius: 5px; padding: 10px; font-size: 0.85em;">
-                                <strong>SQL:</strong>
-                                <pre style="margin: 6px 0 0; font-size: 0.9em;"><code><span class="sql-keyword">CREATE DATABASE</span> <span class="sql-table">inventaris_db</span>;
-<span class="sql-keyword">USE</span> <span class="sql-table">inventaris_db</span>;
-<span class="sql-keyword">CREATE TABLE</span> <span class="sql-table">barang</span> (
-  <span class="sql-column">id</span> <span class="sql-keyword">INT AUTO_INCREMENT PRIMARY KEY</span>,
-  <span class="sql-column">nama_barang</span> <span class="sql-keyword">VARCHAR</span>(<span class="sql-number">150</span>) <span class="sql-keyword">NOT NULL</span>,
-  <span class="sql-column">kategori</span> <span class="sql-keyword">VARCHAR</span>(<span class="sql-number">100</span>) <span class="sql-keyword">NOT NULL</span>,
-  <span class="sql-column">jumlah</span> <span class="sql-keyword">INT DEFAULT</span> <span class="sql-number">0</span>,
-  <span class="sql-column">harga</span> <span class="sql-keyword">DECIMAL</span>(<span class="sql-number">12</span>,<span class="sql-number">2</span>) <span class="sql-keyword">NOT NULL</span>,
-  <span class="sql-column">lokasi</span> <span class="sql-keyword">VARCHAR</span>(<span class="sql-number">100</span>),
-  <span class="sql-column">created_at</span> <span class="sql-keyword">TIMESTAMP DEFAULT CURRENT_TIMESTAMP</span>
-);</code></pre>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="warning-box">
-                    <strong>Catatan:</strong> Tidak perlu membuat fitur login/register/autentikasi. Fokus pada CRUD dan koneksi database.
-                </div>
-
-                <h3>Kebutuhan Minimal:</h3>
-                <table>
-                    <tr>
-                        <th>No</th>
-                        <th>Fitur</th>
-                        <th>Keterangan</th>
-                    </tr>
-                    <tr>
-                        <td>1</td>
-                        <td>Database dan tabel</td>
-                        <td>Sesuai NIM (ganjil/genap)</td>
-                    </tr>
-                    <tr>
-                        <td>2</td>
-                        <td><span class="crud-label crud-c">CREATE</span></td>
-                        <td>Form tambah data + validasi input</td>
-                    </tr>
-                    <tr>
-                        <td>3</td>
-                        <td><span class="crud-label crud-r">READ</span></td>
-                        <td>Tampilkan data dalam tabel Bootstrap</td>
-                    </tr>
-                    <tr>
-                        <td>4</td>
-                        <td><span class="crud-label crud-u">UPDATE</span></td>
-                        <td>Form edit data dengan value yang sudah terisi</td>
-                    </tr>
-                    <tr>
-                        <td>5</td>
-                        <td><span class="crud-label crud-d">DELETE</span></td>
-                        <td>Hapus data dengan konfirmasi</td>
-                    </tr>
-                    <tr>
-                        <td>6</td>
-                        <td>Keamanan</td>
-                        <td>Prepared statement dan htmlspecialchars</td>
-                    </tr>
-                </table>
-
-                <h3>Struktur Folder Project</h3>
-                <div class="folder-tree">
-                    <span class="folder">T4-week10/</span><br>
-                    ├── <span class="folder">config/</span><br>
-                    │   └── <span class="file">database.php</span><br>
-                    ├── <span class="folder">screenshot/</span><br>
-                    │   ├── <span class="file">index.png</span><br>
-                    │   ├── <span class="file">create.png</span><br>
-                    │   ├── <span class="file">edit.png</span><br>
-                    │   └── <span class="file">database.png</span><br>
-                    ├── <span class="file">index.php</span><br>
-                    ├── <span class="file">create.php</span><br>
-                    ├── <span class="file">edit.php</span><br>
-                    ├── <span class="file">delete.php</span><br>
-                    ├── <span class="file">README.md</span><br>
-                    └── <span class="file">nama_db.sql</span> &nbsp;<span class="sql-comment">← export database dari phpMyAdmin</span>
-                </div>
-
-                <h3>Cara Pengumpulan</h3>
-                <div class="info-box">
-                    <ol style="margin: 0; padding-left: 20px; line-height: 2;">
-                        <li>Upload seluruh kode project ke <strong>GitHub</strong> (repository publik, nama repo: <code>T4-week10</code>)</li>
-                        <li>Sertakan file <code>.sql</code> hasil export database dari phpMyAdmin di dalam repository</li>
-                        <li>Ambil <strong>screenshot</strong> tampilan aplikasi dan simpan di folder <code>screenshot/</code> di dalam repository</li>
-                        <li>Buat file <strong>README.md</strong> yang menampilkan screenshot (lihat panduan di bawah)</li>
-                        <li>Submit <strong>link repository GitHub</strong> ke <a href="https://berajah-if.unram.ac.id/course/view.php?id=28" target="_blank"><strong>eLearning Berajah</strong></a></li>
-                    </ol>
-                </div>
-
-                <div class="info-box" style="border-left-color: #8e44ad;">
-                    <strong>Screenshot yang Wajib Dikumpulkan:</strong>
-                    <ul style="margin: 8px 0 0; padding-left: 20px; line-height: 1.9;">
-                        <li>Halaman <strong>Daftar Data</strong> (index) → simpan sebagai <code>screenshot/index.png</code></li>
-                        <li>Halaman <strong>Tambah Data</strong> (form create) → simpan sebagai <code>screenshot/create.png</code></li>
-                        <li>Halaman <strong>Edit Data</strong> (form edit) → simpan sebagai <code>screenshot/edit.png</code></li>
-                        <li>Tampilan <strong>database di phpMyAdmin</strong> (struktur tabel) → simpan sebagai <code>screenshot/database.png</code></li>
-                    </ul>
-                </div>
-
-                <h3>Panduan Membuat README.md</h3>
-                <p>Buat file <code>README.md</code> di root folder repository. README akan otomatis tampil di halaman GitHub repository.</p>
-
-                <span class="file-label file-output">README.md</span>
-                <pre><code># T4-week10 - Aplikasi CRUD PHP MySQL
-
-Nama  : Nama Lengkap
-NIM   : F1XXXXXXX
-Kelas : Pemrograman Web
-
-## Deskripsi
-Aplikasi CRUD (Create, Read, Update, Delete) menggunakan PHP, MySQL, dan Bootstrap.
-
-- Database  : perpustakaan_db / inventaris_db (sesuai NIM)
-- Tabel     : buku / barang (sesuai NIM)
-
-## Cara Menjalankan
-1. Import file .sql ke phpMyAdmin
-2. Letakkan folder project di htdocs/ (XAMPP)
-3. Buka browser ke http://localhost/T4-week10/
-
-## Screenshot
-
-### Daftar Data
-![Index](screenshot/index.png)
-
-### Tambah Data
-![Create](screenshot/create.png)
-
-### Edit Data
-![Edit](screenshot/edit.png)
-
-### Struktur Database (phpMyAdmin)
-![Database](screenshot/database.png)</code></pre>
-
-                <div class="info-box" style="border-left-color: #27ae60;">
-                    <strong>Catatan README:</strong>
-                    <ul style="margin: 8px 0 0; padding-left: 20px; line-height: 1.9;">
-                        <li>Nama file screenshot harus <strong>sama persis</strong> dengan yang ditulis di README (huruf kecil, ekstensi <code>.png</code>)</li>
-                        <li>Pastikan folder <code>screenshot/</code> sudah di-push ke GitHub sebelum submit</li>
-                        <li>Setelah push, buka halaman repository di GitHub — scroll ke bawah untuk melihat README tampil otomatis dengan gambar</li>
-                        <li>Jika gambar tidak muncul, cek kembali nama file dan path di README</li>
-                    </ul>
-                </div>
-
-                <h3>Kriteria Penilaian</h3>
-                <table>
-                    <tr>
-                        <th>No</th>
-                        <th>Kriteria</th>
-                        <th>Bobot</th>
-                    </tr>
-                    <tr>
-                        <td>1</td>
-                        <td>CRUD berfungsi dengan benar</td>
-                        <td>40%</td>
-                    </tr>
-                    <tr>
-                        <td>2</td>
-                        <td>Keamanan (prepared statement, htmlspecialchars)</td>
-                        <td>20%</td>
-                    </tr>
-                    <tr>
-                        <td>3</td>
-                        <td>Validasi input</td>
-                        <td>15%</td>
-                    </tr>
-                    <tr>
-                        <td>4</td>
-                        <td>Tampilan (Bootstrap)</td>
-                        <td>15%</td>
-                    </tr>
-                    <tr>
-                        <td>5</td>
-                        <td>README dan screenshot di GitHub</td>
-                        <td>10%</td>
-                    </tr>
-                </table>
-
-                <div class="success-box">
-                    <strong>Deadline:</strong> Lihat di <a href="https://berajah-if.unram.ac.id/course/view.php?id=28" target="_blank">eLearning Berajah</a><br>
-                    <strong>Submit:</strong> Link GitHub ke <a href="https://berajah-if.unram.ac.id/course/view.php?id=28" target="_blank">eLearning Berajah</a><br>
-                    <strong>Nama Repository:</strong> <code>T4-week10</code>
                 </div>
             </section>
 
@@ -1865,6 +2394,25 @@ Aplikasi CRUD (Create, Read, Update, Delete) menggunakan PHP, MySQL, dan Bootstr
                 setTimeout(function() { var w = document.getElementById('copy-warning-modal'); if (w) w.remove(); }, 3000);
             }
         })();
+    </script>
+
+    <script>
+        // Toggle mobile menu
+        function toggleMobileMenu() {
+            const sidebar = document.querySelector('.sidebar');
+            const overlay = document.querySelector('.sidebar-overlay');
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+        }
+
+        // Close sidebar when clicking menu item on mobile
+        document.querySelectorAll('.sidebar a').forEach(link => {
+            link.addEventListener('click', function() {
+                if (window.innerWidth <= 768) {
+                    toggleMobileMenu();
+                }
+            });
+        });
     </script>
 </body>
 </html>

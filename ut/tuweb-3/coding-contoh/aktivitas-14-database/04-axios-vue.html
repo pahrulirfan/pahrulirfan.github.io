@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Axios + Vue</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }
+        h1 { color: #2c3e50; }
+        .form-area {
+            background: white; padding: 16px; border-radius: 8px;
+            margin-bottom: 20px; border: 1px solid #ddd; max-width: 500px;
+        }
+        .form-area input {
+            width: 100%; padding: 8px; margin: 6px 0 12px;
+            border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box;
+        }
+        .btn { padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; color: white; }
+        .btn-simpan { background: #27ae60; }
+        .btn-hapus  { background: #e74c3c; font-size: 0.8em; padding: 4px 10px; }
+        table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; }
+        th { background: #2c3e50; color: white; padding: 10px; text-align: left; }
+        td { padding: 8px 10px; border-bottom: 1px solid #eee; }
+        .loading { color: #999; font-style: italic; }
+        .status { padding: 8px; border-radius: 6px; margin-bottom: 12px; }
+        .status.sukses { background: #d4edda; color: #155724; }
+        .status.error  { background: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <h1>Manajemen Post (Axios Demo)</h1>
+
+        <!-- Status notifikasi -->
+        <div v-if="pesan" :class="['status', berhasil ? 'sukses' : 'error']">
+            {{ pesan }}
+        </div>
+
+        <!-- Form tambah post -->
+        <div class="form-area">
+            <h3>Tambah Post Baru</h3>
+            <label>Judul:</label>
+            <input v-model="formJudul" placeholder="Masukkan judul">
+            <label>Isi:</label>
+            <input v-model="formIsi" placeholder="Masukkan isi">
+            <button class="btn btn-simpan" @click="tambahPost" :disabled="sedangProses">
+                {{ sedangProses ? 'Menyimpan...' : 'Simpan' }}
+            </button>
+        </div>
+
+        <!-- Tabel data -->
+        <p v-if="sedangMuat" class="loading">Memuat data dari API...</p>
+
+        <table v-else>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Judul</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-for="post in daftarPost" :key="post.id">
+                    <td>{{ post.id }}</td>
+                    <td>{{ post.title }}</td>
+                    <td>
+                        <button class="btn btn-hapus" @click="hapusPost(post.id)">Hapus</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script>
+        const { createApp } = Vue;
+        const API = 'https://jsonplaceholder.typicode.com/posts';
+
+        createApp({
+            data() {
+                return {
+                    daftarPost: [],
+                    formJudul: '',
+                    formIsi: '',
+                    sedangMuat: true,
+                    sedangProses: false,
+                    pesan: '',
+                    berhasil: true
+                };
+            },
+            async mounted() {
+                try {
+                    // GET: ambil 10 post pertama
+                    const res = await axios.get(API + '?_limit=10');
+                    this.daftarPost = res.data;
+                } catch (err) {
+                    this.tampilPesan('Gagal memuat data: ' + err.message, false);
+                } finally {
+                    this.sedangMuat = false;
+                }
+            },
+            methods: {
+                async tambahPost() {
+                    if (!this.formJudul) { alert('Judul wajib diisi!'); return; }
+                    this.sedangProses = true;
+                    try {
+                        // POST: kirim data baru ke API
+                        const res = await axios.post(API, {
+                            title: this.formJudul,
+                            body: this.formIsi,
+                            userId: 1
+                        });
+                        // JSONPlaceholder mengembalikan objek dengan id baru
+                        this.daftarPost.unshift(res.data);
+                        this.formJudul = '';
+                        this.formIsi = '';
+                        this.tampilPesan('Post berhasil ditambahkan (id: ' + res.data.id + ')');
+                    } catch (err) {
+                        this.tampilPesan('Gagal menyimpan: ' + err.message, false);
+                    } finally {
+                        this.sedangProses = false;
+                    }
+                },
+                async hapusPost(id) {
+                    if (!confirm('Hapus post #' + id + '?')) return;
+                    try {
+                        // DELETE: hapus data berdasarkan id
+                        await axios.delete(API + '/' + id);
+                        this.daftarPost = this.daftarPost.filter(p => p.id !== id);
+                        this.tampilPesan('Post #' + id + ' berhasil dihapus');
+                    } catch (err) {
+                        this.tampilPesan('Gagal menghapus: ' + err.message, false);
+                    }
+                },
+                tampilPesan(teks, sukses = true) {
+                    this.pesan = teks;
+                    this.berhasil = sukses;
+                    setTimeout(() => { this.pesan = ''; }, 3000);
+                }
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>

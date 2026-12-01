@@ -1,0 +1,175 @@
+<div>
+  <div v-if="pesan" class="alert alert-success alert-dismissible" role="alert">
+    {{ pesan }}
+    <button type="button" class="btn-close" aria-label="Tutup" @click="pesan = ''"></button>
+  </div>
+
+  <!-- Formulir tambah / edit: Enter = simpan, Esc = batal -->
+  <section class="card shadow-sm mb-3" aria-labelledby="judulFormStok">
+    <div class="card-header fw-semibold" id="judulFormStok">
+      <i class="fa-solid" :class="modeEdit ? 'fa-pen-to-square' : 'fa-plus'"></i>
+      {{ modeEdit ? 'Edit Bahan Ajar: ' + form.kode : 'Tambah Bahan Ajar Baru' }}
+    </div>
+    <div class="card-body" @keyup.esc="batal">
+      <div class="row g-3">
+        <div class="col-md-3">
+          <label class="form-label" for="sKode">Kode</label>
+          <input id="sKode" class="form-control" :class="{ 'is-invalid': errors.kode }" v-model="form.kode" :readonly="modeEdit" placeholder="EKMA4117" @keyup.enter="simpan">
+          <div class="invalid-feedback">{{ errors.kode }}</div>
+        </div>
+        <div class="col-md-5">
+          <label class="form-label" for="sJudul">Judul</label>
+          <input id="sJudul" class="form-control" :class="{ 'is-invalid': errors.judul }" v-model="form.judul" @keyup.enter="simpan">
+          <div class="invalid-feedback">{{ errors.judul }}</div>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label" for="sKategori">Kategori</label>
+          <select id="sKategori" class="form-select" :class="{ 'is-invalid': errors.kategori }" v-model="form.kategori">
+            <option value="">Pilih...</option>
+            <option v-for="(k, i) in kategoriList" :key="i" :value="k">{{ k }}</option>
+          </select>
+          <div class="invalid-feedback">{{ errors.kategori }}</div>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label" for="sUpbjj">UT-Daerah</label>
+          <select id="sUpbjj" class="form-select" :class="{ 'is-invalid': errors.upbjj }" v-model="form.upbjj">
+            <option value="">Pilih...</option>
+            <option v-for="(u, i) in upbjjList" :key="i" :value="u">{{ u }}</option>
+          </select>
+          <div class="invalid-feedback">{{ errors.upbjj }}</div>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label" for="sRak">Lokasi Rak</label>
+          <input id="sRak" class="form-control" :class="{ 'is-invalid': errors.lokasiRak }" v-model="form.lokasiRak" placeholder="R1-A1" @keyup.enter="simpan">
+          <div class="invalid-feedback">{{ errors.lokasiRak }}</div>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label" for="sHarga">Harga (Rp)</label>
+          <input id="sHarga" type="number" min="0" class="form-control" :class="{ 'is-invalid': errors.harga }" v-model="form.harga" @keyup.enter="simpan">
+          <div class="invalid-feedback">{{ errors.harga }}</div>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label" for="sQty">Stok (qty)</label>
+          <input id="sQty" type="number" min="0" class="form-control" :class="{ 'is-invalid': errors.qty }" v-model="form.qty" @keyup.enter="simpan">
+          <div class="invalid-feedback">{{ errors.qty }}</div>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label" for="sSafety">Safety Stock</label>
+          <input id="sSafety" type="number" min="0" class="form-control" :class="{ 'is-invalid': errors.safety }" v-model="form.safety" @keyup.enter="simpan">
+          <div class="invalid-feedback">{{ errors.safety }}</div>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label" for="sCatatan">Catatan (boleh berisi HTML)</label>
+          <input id="sCatatan" class="form-control" v-model="form.catatanHTML" placeholder="<em>Edisi 2024</em>" @keyup.enter="simpan">
+        </div>
+      </div>
+      <div class="mt-3 d-flex flex-wrap gap-2 align-items-center">
+        <button type="button" class="btn btn-primary" @click="simpan"><i class="fa-solid fa-floppy-disk me-1"></i>{{ modeEdit ? 'Simpan Perubahan' : 'Tambah' }}</button>
+        <button type="button" class="btn btn-outline-secondary" v-show="modeEdit" @click="batal">Batal</button>
+        <small class="text-muted">Tekan <kbd>Enter</kbd> untuk menyimpan, <kbd>Esc</kbd> untuk membatalkan.</small>
+      </div>
+    </div>
+  </section>
+
+  <!-- Filter dan sort -->
+  <section class="card shadow-sm mb-3" aria-label="Filter dan urutan">
+    <div class="card-body">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-3">
+          <label class="form-label" for="fUpbjj">UT-Daerah</label>
+          <select id="fUpbjj" class="form-select" v-model="filterUpbjj">
+            <option value="">Semua UT-Daerah</option>
+            <option v-for="(u, i) in upbjjList" :key="i" :value="u">{{ u }}</option>
+          </select>
+        </div>
+        <!-- dependent options -->
+        <div class="col-md-3" v-if="filterUpbjj">
+          <label class="form-label" for="fKategori">Kategori Mata Kuliah</label>
+          <select id="fKategori" class="form-select" v-model="filterKategori">
+            <option value="">Semua kategori</option>
+            <option v-for="(k, i) in kategoriTersedia" :key="i" :value="k">{{ k }}</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <div class="form-check">
+            <input id="fMenipis" class="form-check-input" type="checkbox" v-model="filterMenipis">
+            <label class="form-check-label" for="fMenipis">Menipis (qty &lt; safety)</label>
+          </div>
+          <div class="form-check">
+            <input id="fKosong" class="form-check-input" type="checkbox" v-model="filterKosong">
+            <label class="form-check-label" for="fKosong">Kosong (qty = 0)</label>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <button type="button" class="btn btn-outline-secondary btn-sm" @click="resetFilter"><i class="fa-solid fa-rotate-left me-1"></i>Reset filter</button>
+        </div>
+        <div class="col-12 text-muted">
+          Menampilkan {{ dataTampil.length }} dari {{ items.length }} data.
+          Perlu re-order: <strong>{{ jumlahReorder }}</strong>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tabel -->
+  <section class="card shadow-sm" aria-label="Tabel stok">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th scope="col">
+              <a href="#" class="urut" @click.prevent="urutkan('judul')">Kode / Mata Kuliah <i class="fa-solid" :class="panah('judul')"></i></a>
+            </th>
+            <th scope="col">Kategori</th>
+            <th scope="col">UT-Daerah</th>
+            <th scope="col">Rak</th>
+            <th scope="col" class="text-end">
+              <a href="#" class="urut" @click.prevent="urutkan('harga')">Harga <i class="fa-solid" :class="panah('harga')"></i></a>
+            </th>
+            <th scope="col" class="text-end">
+              <a href="#" class="urut" @click.prevent="urutkan('qty')">Stok <i class="fa-solid" :class="panah('qty')"></i></a>
+            </th>
+            <th scope="col" class="text-end">Safety</th>
+            <th scope="col">Status</th>
+            <th scope="col"><span class="visually-hidden">Aksi</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="(b, nomor) in dataTampil" :key="b.kode">
+            <td>
+              <div class="fw-semibold">{{ nomor + 1 }}. {{ b.judul }}</div>
+              <small class="text-muted">{{ b.kode }}</small>
+            </td>
+            <td>{{ b.kategori }}</td>
+            <td>{{ b.upbjj }}</td>
+            <td>{{ b.lokasiRak }}</td>
+            <td class="text-end">{{ $filters.rupiah(b.harga) }}</td>
+            <td class="text-end">{{ $filters.buah(b.qty) }}</td>
+            <td class="text-end">{{ $filters.buah(b.safety) }}</td>
+            <td class="status-sel" @mouseenter="tampilkanCatatan(b.kode)" @mouseleave="sembunyikanCatatan">
+              <status-badge :qty="b.qty" :safety="b.safety"></status-badge>
+              <div class="tooltip-catatan" v-if="hoverKode === b.kode && b.catatanHTML" v-html="b.catatanHTML"></div>
+            </td>
+            <td class="text-end text-nowrap">
+              <button type="button" class="btn btn-sm btn-outline-primary" @click="mulaiEdit(b)" aria-label="Edit"><i class="fa-solid fa-pen-to-square"></i></button>
+              <button type="button" class="btn btn-sm btn-outline-danger" @click="mintaHapus(b)" aria-label="Hapus"><i class="fa-solid fa-trash"></i></button>
+            </td>
+          </tr>
+          <tr v-if="dataTampil.length === 0">
+            <td colspan="9" class="text-center text-muted py-4">Tidak ada data yang sesuai filter.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Konfirmasi hapus (komponen lain, dipakai di dalam komponen ini) -->
+  <app-modal
+    :show="itemHapus !== null"
+    judul="Hapus bahan ajar?"
+    :pesan="itemHapus ? 'Data ' + itemHapus.kode + ' - ' + itemHapus.judul + ' akan dihapus.' : ''"
+    label-ok="Ya, hapus"
+    @konfirmasi="konfirmasiHapus"
+    @batal="batalHapus"
+  ></app-modal>
+</div>

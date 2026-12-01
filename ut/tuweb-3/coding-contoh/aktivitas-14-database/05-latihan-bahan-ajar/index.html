@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Daftar Bahan Ajar</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }
+        h1 { color: #2c3e50; }
+        .filter-area { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+        .filter-area input, .filter-area select {
+            padding: 8px 12px; border: 1px solid #ddd;
+            border-radius: 6px; font-size: 0.9em;
+        }
+        table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; }
+        th { background: #2c3e50; color: white; padding: 12px; text-align: left; }
+        td { padding: 10px 12px; border-bottom: 1px solid #eee; }
+        tr:hover td { background: #f8f9fa; }
+        .aman { background: #d4edda; color: #155724; padding: 3px 8px; border-radius: 10px; font-size: 0.85em; }
+        .menipis { background: #fff3cd; color: #856404; padding: 3px 8px; border-radius: 10px; font-size: 0.85em; }
+        .kosong { background: #f8d7da; color: #721c24; padding: 3px 8px; border-radius: 10px; font-size: 0.85em; }
+        .loading { text-align: center; padding: 40px; color: #666; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <h1>Stok Bahan Ajar</h1>
+
+        <!-- Loading state -->
+        <p v-if="sedangMemuat" class="loading">Memuat data...</p>
+
+        <div v-else>
+            <!-- Filter -->
+            <div class="filter-area">
+                <input v-model="cari" placeholder="Cari judul atau kode...">
+                <select v-model="filterKategori">
+                    <option value="">Semua Kategori</option>
+                    <option value="Wajib">Wajib</option>
+                    <option value="Pilihan">Pilihan</option>
+                </select>
+                <button @click="resetFilter">Reset Filter</button>
+            </div>
+
+            <p>Menampilkan {{ hasilFilter.length }} dari {{ bahanAjar.length }} buku</p>
+
+            <!-- Tabel -->
+            <table>
+                <thead>
+                    <tr>
+                        <th>Kode</th>
+                        <th>Judul</th>
+                        <th>Kategori</th>
+                        <th>Harga</th>
+                        <th>Stok</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="buku in hasilFilter" :key="buku.kode">
+                        <td>{{ buku.kode }}</td>
+                        <td>{{ buku.judul }}</td>
+                        <td>{{ buku.kategori }}</td>
+                        <td>{{ formatHarga(buku.harga) }}</td>
+                        <td>{{ buku.stok }} buah</td>
+                        <td>
+                            <span :class="kelasStatus(buku)">{{ statusStok(buku) }}</span>
+                        </td>
+                    </tr>
+                    <tr v-if="hasilFilter.length === 0">
+                        <td colspan="6" style="text-align:center; color:#999;">
+                            Tidak ada data yang sesuai filter.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script>
+        const { createApp } = Vue;
+
+        createApp({
+            data() {
+                return {
+                    bahanAjar: [],
+                    sedangMemuat: true,
+                    cari: '',
+                    filterKategori: ''
+                };
+            },
+            computed: {
+                hasilFilter() {
+                    return this.bahanAjar.filter(buku => {
+                        const cocokCari = buku.judul.toLowerCase().includes(this.cari.toLowerCase())
+                            || buku.kode.toLowerCase().includes(this.cari.toLowerCase());
+                        const cocokKategori = this.filterKategori === '' || buku.kategori === this.filterKategori;
+                        return cocokCari && cocokKategori;
+                    });
+                }
+            },
+            async mounted() {
+                try {
+                    const response = await fetch('data/bahan-ajar.json');
+                    this.bahanAjar = await response.json();
+                } catch (error) {
+                    alert('Gagal memuat data. Pastikan dijalankan melalui server lokal.');
+                    console.error(error);
+                } finally {
+                    this.sedangMemuat = false;
+                }
+            },
+            methods: {
+                formatHarga(angka) {
+                    return 'Rp ' + angka.toLocaleString('id-ID');
+                },
+                statusStok(buku) {
+                    if (buku.stok === 0) return 'Kosong';
+                    if (buku.stok < buku.safety) return 'Menipis';
+                    return 'Aman';
+                },
+                kelasStatus(buku) {
+                    if (buku.stok === 0) return 'kosong';
+                    if (buku.stok < buku.safety) return 'menipis';
+                    return 'aman';
+                },
+                resetFilter() {
+                    this.cari = '';
+                    this.filterKategori = '';
+                }
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>

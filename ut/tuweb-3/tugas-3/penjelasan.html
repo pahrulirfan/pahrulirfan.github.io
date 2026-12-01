@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Penjelasan Tugas Praktik 3 - SITTA (Vue Component)</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+  <style>
+    body { background-color: #f4f6fa; scroll-padding-top: 70px; }
+    pre { background: #1e2530; color: #e6edf3; border-radius: .5rem; padding: 1rem; font-size: .85rem; }
+    .langkah-nomor {
+      flex: 0 0 2.25rem; height: 2.25rem; border-radius: 50%;
+      background: #1f4e9c; color: #fff; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+    <div class="container">
+      <span class="navbar-brand fw-bold">Penjelasan Tugas 3</span>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuIsi" aria-label="Buka menu"><span class="navbar-toggler-icon"></span></button>
+      <div class="collapse navbar-collapse" id="menuIsi">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item"><a class="nav-link" href="#soal">Soal</a></li>
+          <li class="nav-item"><a class="nav-link" href="#beda">Beda dengan Tugas 2</a></li>
+          <li class="nav-item"><a class="nav-link" href="#struktur">Struktur</a></li>
+          <li class="nav-item"><a class="nav-link" href="#alur">Alur Kerja</a></li>
+          <li class="nav-item"><a class="nav-link" href="#kode">Inti Kode</a></li>
+          <li class="nav-item"><a class="nav-link" href="#rubrik">Rubrik</a></li>
+          <li class="nav-item"><a class="nav-link" href="#catatan">Catatan</a></li>
+          <li class="nav-item"><a class="nav-link" href="#video">Video</a></li>
+        </ul>
+        <a class="btn btn-warning btn-sm" href="jawaban/index.html">Buka Aplikasi <i class="fa-solid fa-arrow-up-right-from-square ms-1"></i></a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="bg-primary text-white py-4">
+    <div class="container">
+      <h1 class="h2 fw-bold mb-1">Tugas Praktik 3 - SITTA dengan Vue Component dan Template</h1>
+      <p class="mb-0">STSI4209 Pemrograman Web · Vue 3 via CDN, komponen global, template terpisah, data JSON via fetch()</p>
+    </div>
+  </header>
+
+  <main class="container py-4">
+
+    <section id="soal" class="mb-5">
+      <h2 class="h4 fw-bold"><i class="fa-solid fa-clipboard-list me-2"></i>1. Apa yang diminta soal?</h2>
+<p>Merefaktor aplikasi Tugas 2 menjadi komponen Vue (<em>Vue Component</em> dan <em>Template</em>), dengan data dari <code>dataBahanAjar.json</code>. Navigasi cukup berupa <em>tab state</em> di root.</p>
+      <div class="table-responsive">
+        <table class="table table-bordered bg-white align-middle">
+          <thead class="table-light"><tr><th>Tab</th><th>Komponen</th><th>Yang harus ada</th></tr></thead>
+          <tbody>
+            <tr><td>Stok</td><td><code>&lt;ba-stock-table&gt;</code> (+ <code>&lt;status-badge&gt;</code>, <code>&lt;app-modal&gt;</code>)</td><td>Tabel stok dengan format Rp / buah, tooltip catatan, edit, filter dan sort, dependent options, status Aman/Menipis/Kosong, tambah dan ubah dengan Enter, hapus dengan konfirmasi.</td></tr>
+            <tr><td>Tracking</td><td><code>&lt;do-tracking&gt;</code></td><td>Cari nomor DO atau NIM (Enter = cari, Esc = reset), tambah progress perjalanan (waktu dari Date).</td></tr>
+            <tr><td>Order</td><td><code>&lt;order-form&gt;</code></td><td>DO baru: nomor otomatis, NIM, nama, ekspedisi, paket + detail isi, tanggal (Date, format "25 Agustus 2025"), total berformat Rp, validasi.</td></tr>
+          </tbody>
+        </table>
+      </div>
+<p class="mb-1 fw-semibold">Delapan indikator capaian:</p><ol><li>Vue Component dan Template.</li><li>Menampilkan data (mustache, <code>v-text</code>, <code>v-html</code>).</li><li>Conditional.</li><li>Data binding, computed, methods.</li><li>Watcher.</li><li><code>v-for</code> (indeks nol dan indeks bernama).</li><li>Formatting teks (filter).</li><li>Custom element, component, dan property template.</li></ol>
+    </section>
+
+    <section id="beda" class="mb-5">
+      <h2 class="h4 fw-bold"><i class="fa-solid fa-code-compare me-2"></i>2. Perbedaan dengan Tugas Praktik 2</h2>
+<p>Fiturnya hampir sama; yang berubah adalah cara kode diorganisasi dan beberapa fitur interaksi.</p>
+      <div class="table-responsive">
+        <table class="table table-bordered bg-white align-middle">
+          <thead class="table-light"><tr><th>Aspek</th><th>Tugas 2</th><th>Tugas 3</th></tr></thead>
+          <tbody>
+            <tr><td>Arsitektur</td><td>Multi-halaman: <code>stok.html</code>, <code>tracking.html</code></td><td>Satu halaman <code>index.html</code>, pindah dengan tab state (<code>stok</code> / <code>tracking</code> / <code>order</code>)</td></tr>
+            <tr><td>Pembagian kode</td><td>Satu aplikasi per halaman, tanpa component</td><td>Root + 5 komponen, tiap komponen punya <code>.js</code> dan template <code>.html</code> sendiri</td></tr>
+            <tr><td>Komunikasi data</td><td>Satu instance memegang semua data</td><td><em>Props</em> turun, <em>emit</em> naik; root pemilik state</td></tr>
+            <tr><td>Sumber data</td><td><code>dataBahanAjar.js</code> (variabel global)</td><td><code>dataBahanAjar.json</code> dibaca dengan <code>fetch()</code> lewat <code>services/api.js</code></td></tr>
+            <tr><td>Format teks</td><td>Method biasa</td><td>"Filter" (<code>$filters.rupiah</code>, <code>buah</code>, <code>tanggal</code>)</td></tr>
+            <tr><td>Stok</td><td>Tambah dan edit</td><td>Tambah, ubah, <strong>hapus</strong> dengan modal konfirmasi; <kbd>Enter</kbd> menyimpan, <kbd>Esc</kbd> membatalkan</td></tr>
+            <tr><td>Tracking</td><td>Cari dan lihat; DO baru di halaman yang sama</td><td><kbd>Enter</kbd> cari, <kbd>Esc</kbd> reset, <strong>tambah progress</strong>; order di tab sendiri</td></tr>
+            <tr><td>Animasi</td><td>Tidak diminta</td><td>Spinner, fade-in, pulse badge, slide-in tab (CSS <code>@keyframes</code>)</td></tr>
+            <tr><td>Menjalankan</td><td>Klik dua kali bisa</td><td>Harus lewat server lokal (Live Server) karena <code>fetch()</code></td></tr>
+            <tr><td>Indikator / rubrik</td><td>5 indikator; arsitektur 5 poin</td><td>8 indikator; arsitektur dan komponen 20 poin</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="struktur" class="mb-5">
+      <h2 class="h4 fw-bold"><i class="fa-solid fa-folder-tree me-2"></i>3. Struktur folder</h2>
+<pre><code>jawaban/
+├── index.html               (root: mount #app, tab state)
+├── assets/css/style.css     (gaya global + 4 animasi)
+├── data/dataBahanAjar.json  (sumber data)
+├── js/
+│   ├── app.js               (root app, registrasi komponen)
+│   ├── filters.js           (formatting teks: $filters)
+│   ├── services/api.js      (fetch JSON + fetch template)
+│   └── components/
+│       ├── status-badge.js
+│       ├── app-modal.js
+│       ├── stock-table.js
+│       ├── do-tracking.js
+│       └── order-form.js
+└── templates/               (satu file HTML per komponen)
+    ├── status-badge.html  app-modal.html  stock-table.html
+    └── do-tracking.html   order-form.html</code></pre>
+<p class="mb-0">Penamaan file memakai <em>kebab-case</em>; komponen didaftarkan dengan <code>app.component('ba-stock-table', ...)</code> dan template dirujuk lewat id <code>#tpl-stock</code>, <code>#tpl-tracking</code>, dst.</p>
+    </section>
+
+    <section id="alur" class="mb-5">
+      <h2 class="h4 fw-bold"><i class="fa-solid fa-list-check me-2"></i>4. Alur kerja coding</h2>
+      <div class="card shadow-sm mb-3"><div class="card-body d-flex gap-3">
+        <div class="langkah-nomor">1</div>
+        <div><h3 class="h6 fw-bold">Pahami struktur dan pecah per komponen</h3><p class="mb-0">Gambar pohon komponen dulu: root &rarr; stock-table (status-badge, app-modal), do-tracking, order-form.</p></div>
+      </div></div>
+      <div class="card shadow-sm mb-3"><div class="card-body d-flex gap-3">
+        <div class="langkah-nomor">2</div>
+        <div><h3 class="h6 fw-bold">Data dan layanan</h3><p class="mb-0">Siapkan JSON, lalu <code>api.js</code> (<code>fetch</code>, cache, meratakan tracking). Uji dulu lewat Console.</p></div>
+      </div></div>
+      <div class="card shadow-sm mb-3"><div class="card-body d-flex gap-3">
+        <div class="langkah-nomor">3</div>
+        <div><h3 class="h6 fw-bold">Komponen terkecil lebih dulu</h3><p class="mb-0"><code>status-badge</code> dan <code>app-modal</code>: sederhana, dipakai ulang oleh komponen lain.</p></div>
+      </div></div>
+      <div class="card shadow-sm mb-3"><div class="card-body d-flex gap-3">
+        <div class="langkah-nomor">4</div>
+        <div><h3 class="h6 fw-bold"><code>ba-stock-table</code></h3><p class="mb-0">Tampilkan dulu, lalu format, filter dan sort, edit, tambah, hapus, tooltip. Satu fitur per langkah.</p></div>
+      </div></div>
+      <div class="card shadow-sm mb-3"><div class="card-body d-flex gap-3">
+        <div class="langkah-nomor">5</div>
+        <div><h3 class="h6 fw-bold"><code>do-tracking</code> dan <code>order-form</code></h3><p class="mb-0">Pencarian + keyboard, progress, lalu form order dengan nomor otomatis.</p></div>
+      </div></div>
+      <div class="card shadow-sm mb-3"><div class="card-body d-flex gap-3">
+        <div class="langkah-nomor">6</div>
+        <div><h3 class="h6 fw-bold">Root: state, tab, registrasi</h3><p class="mb-0">Root menampung state, menerima <code>emit</code>, dan mendaftarkan semua komponen sebelum <code>mount</code>.</p></div>
+      </div></div>
+      <div class="card shadow-sm mb-3"><div class="card-body d-flex gap-3">
+        <div class="langkah-nomor">7</div>
+        <div><h3 class="h6 fw-bold">Animasi, uji, video</h3><p class="mb-0">Tambahkan 4 animasi CSS, uji semua jalur (termasuk Enter/Esc), lalu rekam video.</p></div>
+      </div></div>
+    </section>
+
+    <section id="kode" class="mb-5">
+      <h2 class="h4 fw-bold"><i class="fa-solid fa-code me-2"></i>5. Inti kode</h2>
+<h3 class="h5 fw-bold">Aliran data: props turun, emit naik</h3>
+<pre><code>&lt;!-- index.html (root) --&gt;
+&lt;ba-stock-table :items=&quot;state.stok&quot;
+                :upbjj-list=&quot;state.upbjjList&quot;
+                :kategori-list=&quot;state.kategoriList&quot;
+                @tambah=&quot;tambahStok&quot; @ubah=&quot;ubahStok&quot; @hapus=&quot;hapusStok&quot;&gt;&lt;/ba-stock-table&gt;
+
+// stock-table.js
+emits: [&quot;tambah&quot;, &quot;ubah&quot;, &quot;hapus&quot;],
+simpan() { this.$emit(this.modeEdit ? &quot;ubah&quot; : &quot;tambah&quot;, item); }</code></pre>
+<h3 class="h5 fw-bold mt-4">Template terpisah dimuat dengan fetch</h3>
+<pre><code>// app.js: file templates/*.html -&gt; &lt;script type=&quot;text/x-template&quot; id=&quot;tpl-...&quot;&gt;
+await Promise.all(nama.map((n) =&gt; ApiService.getTemplate(n)));
+
+// komponen merujuk template lewat id
+window.StockTableComponent = { /* ... */ template: &quot;#tpl-stock&quot; };
+
+app.component(&quot;ba-stock-table&quot;, window.StockTableComponent);   // sebelum mount</code></pre>
+<h3 class="h5 fw-bold mt-4">"Filter" untuk formatting teks</h3>
+<p>Vue 3 tidak punya fitur filter (<code>| formatHarga</code>) seperti Vue 2. Padanannya: objek fungsi yang dipasang sebagai properti global.</p>
+<pre><code>app.config.globalProperties.$filters = Filters;
+
+&lt;td&gt;{{ $filters.rupiah(b.harga) }}&lt;/td&gt;   &lt;!-- Rp 65.000 --&gt;
+&lt;td&gt;{{ $filters.buah(b.qty) }}&lt;/td&gt;       &lt;!-- 28 buah   --&gt;</code></pre>
+<h3 class="h5 fw-bold mt-4">Keyboard: Enter dan Esc</h3>
+<pre><code>&lt;!-- do-tracking: satu handler untuk semua tombol --&gt;
+&lt;input v-model=&quot;kataCari&quot; @keydown=&quot;tekanTombol&quot;&gt;
+
+tekanTombol(e) {
+  if (e.key === &quot;Enter&quot;) this.cari();
+  if (e.key === &quot;Escape&quot;) this.resetCari();
+}</code></pre>
+    </section>
+
+    <section id="rubrik" class="mb-5">
+      <h2 class="h4 fw-bold"><i class="fa-solid fa-square-check me-2"></i>6. Pemetaan ke rubrik penilaian</h2>
+      <div class="table-responsive">
+        <table class="table table-bordered bg-white align-middle">
+          <thead class="table-light"><tr><th>Kriteria</th><th>Poin</th><th>Di mana dipenuhi</th></tr></thead>
+          <tbody>
+            <tr><td>Arsitektur, struktur, component dan template</td><td>20</td><td>Folder sesuai soal; 5 komponen, kebab-case, template terpisah, registrasi sebelum mount.</td></tr>
+            <tr><td>Data binding, directive, array, filter</td><td>10</td><td><code>{{ }}</code>, <code>v-html</code>, <code>v-bind</code>, <code>v-model</code>, <code>v-for</code> (indeks dan key), <code>$filters</code>.</td></tr>
+            <tr><td>Conditional</td><td>7</td><td><code>v-if</code> / <code>v-else-if</code> / <code>v-else</code> (loading, error, tab, dependent), <code>v-show</code>.</td></tr>
+            <tr><td>Property (computed / methods)</td><td>10</td><td><code>dataTampil</code>, <code>kategoriTersedia</code>, <code>nomorDOBaru</code>, <code>hasil</code>; methods untuk aksi.</td></tr>
+            <tr><td>Watcher (min. 2)</td><td>10</td><td><code>filterUpbjj</code>, <code>form.kode</code>, <code>form.paket</code>, <code>form.nim</code>, <code>kataCari</code>, <code>fokus</code>.</td></tr>
+            <tr><td>Form, validasi, event mouse dan keyboard</td><td>20</td><td>Form stok dan order dengan validasi; Enter / Esc; hover tooltip; klik.</td></tr>
+            <tr><td>Kreativitas UI</td><td>8</td><td>Badge status berikon, animasi CSS, modal, timeline, tab dengan penanda re-order.</td></tr>
+            <tr><td>Video penjelasan</td><td>15</td><td>Lihat kerangka di bagian 8.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="catatan" class="mb-5">
+      <h2 class="h4 fw-bold"><i class="fa-solid fa-triangle-exclamation me-2"></i>7. Catatan temuan pada soal dan data</h2>
+<ul class="list-group mb-3">
+<li class="list-group-item"><strong>Soal bergaya Vue 2, materi Vue 3.</strong> Soal memakai <code>Vue.component(...)</code> dan "filter". Jawaban ini mengikuti materi: <code>createApp</code>, <code>app.component</code>, dan padanan filter lewat <code>$filters</code>. Versi Vue 2 lama disimpan di <code>jawaban-vue2-lama/</code>.</li>
+<li class="list-group-item"><strong>Tracking di JSON kembar.</strong> Array <code>tracking</code> berisi dua objek dengan nomor DO sama (<code>DO2025-0001</code>). <code>api.js</code> meratakan dan membuang yang kembar.</li>
+<li class="list-group-item"><strong>Format nomor DO.</strong> Contoh soal 3 digit (<code>DO2025-001</code>), data memakai 4 digit. Nomor baru dibuat 3 digit.</li>
+<li class="list-group-item"><strong>Salah rujuk list.</strong> Ekspedisi diambil dari <code>pengirimanList</code> (soal menulis <code>upbjjList</code>).</li>
+<li class="list-group-item"><strong>Kalimat soal.</strong> Soal menyebut "Tugas Praktik Kedua" dan "Tugas Praktikum 2" pada Tugas 3; dibaca sebagai refaktor dari Tugas 2.</li>
+<li class="list-group-item"><strong>Server lokal.</strong> <code>fetch()</code> tidak jalan lewat <code>file://</code>. Pakai Live Server atau <code>php -S localhost:8000</code>.</li>
+</ul>
+    </section>
+
+    <section id="video" class="mb-5">
+      <h2 class="h4 fw-bold"><i class="fa-solid fa-video me-2"></i>8. Cara menjalankan dan kerangka video (maks. 15 menit)</h2>
+<p>Buka folder <code>jawaban/</code> di VS Code, klik kanan <code>index.html</code> lalu <em>Open with Live Server</em>.</p>
+      <div class="table-responsive">
+        <table class="table table-bordered bg-white align-middle">
+          <thead class="table-light"><tr><th>Menit</th><th>Isi</th></tr></thead>
+          <tbody>
+            <tr><td>0:00 - 1:30</td><td>Tujuan, tiga tab, dan bedanya dengan Tugas 2.</td></tr>
+            <tr><td>1:30 - 3:30</td><td>Struktur folder, pohon komponen, aliran props dan emit.</td></tr>
+            <tr><td>3:30 - 7:30</td><td>Demo stok: filter, sort, tooltip, tambah (Enter), edit, hapus (modal).</td></tr>
+            <tr><td>7:30 - 10:00</td><td>Demo tracking (Enter/Esc, progress) dan order (validasi, nomor otomatis).</td></tr>
+            <tr><td>10:00 - 14:00</td><td>Kode: komponen, computed, watcher, <code>$filters</code>, <code>fetch</code> template, registrasi.</td></tr>
+            <tr><td>14:00 - 15:00</td><td>Kesimpulan dan alasan memilih fitur Vue.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="text-center text-muted small py-3 border-top bg-white">
+    Penjelasan Tugas Praktik 3 · STSI4209 Pemrograman Web
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

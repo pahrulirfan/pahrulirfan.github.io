@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>fetch() dan JSON</title>
+</head>
+<body>
+    <div id="app">
+        <h1>Daftar Mahasiswa (dari JSON)</h1>
+        <p v-if="sedangMemuat">Memuat data...</p>
+        <ul v-else>
+            <li v-for="m in daftarMahasiswa" :key="m.id">{{ m.nim }} - {{ m.nama }} ({{ m.prodi }}, semester {{ m.semester }})</li>
+        </ul>
+    </div>
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script>
+        const { createApp } = Vue;
+
+        createApp({
+            data() {
+                return { daftarMahasiswa: [], sedangMemuat: true };
+            },
+            // Cara 2: async/await (lebih mudah dibaca dibanding .then())
+            async mounted() {
+                try {
+                    const response = await fetch('data/mahasiswa.json');
+                    const data = await response.json();
+                    this.daftarMahasiswa = data;
+                } catch (error) {
+                    console.error('Gagal memuat data:', error);
+                } finally {
+                    this.sedangMemuat = false;
+                }
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>

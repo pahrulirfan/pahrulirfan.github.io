@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Array di Vue</title>
+</head>
+<body>
+    <div id="app">
+        <h1>Daftar Mahasiswa</h1>
+
+        <button @click="tambahMahasiswa">Tambah Mahasiswa</button>
+        <button @click="hapusTerakhir">Hapus Terakhir</button>
+
+        <table border="1">
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>NIM</th>
+                    <th>Nama</th>
+                    <th>Nilai</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-for="(mhs, index) in mahasiswa" :key="mhs.nim">
+                    <td>{{ index + 1 }}</td>
+                    <td>{{ mhs.nim }}</td>
+                    <td>{{ mhs.nama }}</td>
+                    <td>{{ mhs.nilai }}</td>
+                    <td><button @click="hapusMahasiswa(index)">Hapus</button></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script>
+        const { createApp } = Vue;
+
+        createApp({
+            data() {
+                return {
+                    mahasiswa: [
+                        { nim: 'F1D001', nama: 'Andi', nilai: 82 },
+                        { nim: 'F1D002', nama: 'Siti', nilai: 90 },
+                        { nim: 'F1D003', nama: 'Raka', nilai: 76 }
+                    ]
+                };
+            },
+            methods: {
+                tambahMahasiswa() {
+                    this.mahasiswa.push({
+                        nim: 'F1D' + String(Date.now()).slice(-3),
+                        nama: 'Mahasiswa Baru',
+                        nilai: 80
+                    });
+                },
+                hapusTerakhir() {
+                    this.mahasiswa.pop();
+                },
+                hapusMahasiswa(index) {
+                    this.mahasiswa.splice(index, 1);
+                }
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Custom Directive</title>
+</head>
+<body>
+    <div id="app">
+        <h1>Custom Directive</h1>
+
+        <p>v-focus: kursor otomatis di input ini.</p>
+        <input v-focus placeholder="Kursor otomatis ada di sini">
+
+        <p>v-uppercase: teks menjadi huruf kapital.</p>
+        <input v-model="judul" v-uppercase>
+        <p v-uppercase>{{ judul }}</p>
+
+        <p>v-warna: warna dari nilai binding.</p>
+        <p v-warna="'red'">Teks berwarna merah</p>
+        <p v-warna="warnaAktif">Warna diambil dari data Vue: {{ warnaAktif }}</p>
+        <button @click="gantiWarna">Ganti warna</button>
+    </div>
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script>
+        const { createApp } = Vue;
+
+        const app = createApp({
+            data() {
+                return { judul: 'pemrograman web', warnaAktif: 'blue' };
+            },
+            methods: {
+                gantiWarna() {
+                    this.warnaAktif = this.warnaAktif === 'blue' ? 'green' : 'blue';
+                }
+            }
+        });
+
+        // Daftarkan directive sebelum app.mount()
+        app.directive('focus', {
+            mounted(el) {
+                el.focus();
+            }
+        });
+
+        app.directive('uppercase', {
+            mounted(el) {
+                el.style.textTransform = 'uppercase';
+            },
+            updated(el) {
+                el.style.textTransform = 'uppercase';
+            }
+        });
+
+        app.directive('warna', {
+            mounted(el, binding) {
+                el.style.color = binding.value;
+            },
+            updated(el, binding) {
+                el.style.color = binding.value;
+            }
+        });
+
+        app.mount('#app');
+    </script>
+</body>
+</html>

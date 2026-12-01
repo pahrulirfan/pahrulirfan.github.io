@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Animasi requestAnimationFrame</title>
+</head>
+<body>
+    <h1>Bola Bergerak</h1>
+    <canvas id="papan" width="400" height="200" style="border:1px solid #999"></canvas>
+
+    <script>
+        const canvas = document.getElementById('papan');
+        const ctx = canvas.getContext('2d');
+
+        let x = 50, y = 50;     // posisi
+        let dx = 2, dy = 1.5;   // kecepatan
+        const radius = 20;
+
+        function animasi() {
+            // 1. Hapus kanvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 2. Perbarui posisi (dan pantulkan di dinding)
+            x += dx;
+            y += dy;
+            if (x + radius > canvas.width || x - radius < 0) dx = -dx;
+            if (y + radius > canvas.height || y - radius < 0) dy = -dy;
+
+            // 3. Gambar ulang di posisi baru
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            ctx.fillStyle = '#3498db';
+            ctx.fill();
+
+            // 4. Panggil diri sendiri untuk frame berikutnya
+            requestAnimationFrame(animasi);
+        }
+
+        animasi(); // mulai animasi
+    </script>
+</body>
+</html>

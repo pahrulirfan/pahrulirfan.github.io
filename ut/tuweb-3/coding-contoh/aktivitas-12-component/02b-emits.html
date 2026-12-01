@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emits</title>
+    <style>
+        .penjelasan {
+            background: #f4f8ff;
+            border-left: 4px solid #4a7bd8;
+            padding: 8px 16px;
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app">
+        <h1>Emits</h1>
+
+        <div class="penjelasan">
+            <p><strong>Emits</strong> adalah kejadian (<em>event</em>) yang dikirim dari <strong>child ke parent</strong>,
+                misalnya tombol diklik. Child tidak mengubah data parent sendiri, ia hanya memberi tahu, lalu parent yang
+                bertindak.</p>
+            <ol>
+                <li>Child mengirim event: <code>$emit('diklik')</code></li>
+                <li>Child mendaftarkan event: <code>emits: ['diklik']</code></li>
+                <li>Parent mendengarkan dengan <code>@diklik</code> pada tag child.</li>
+            </ol>
+        </div>
+        <p>Jumlah klik: {{ jumlah }}</p>
+
+        <!-- Parent mendengarkan event dari child dengan @ -->
+        <tombol-tambah @diklik="jumlah++"></tombol-tambah>
+    </div>
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script>
+        const app = Vue.createApp({
+            data() {
+                return { jumlah: 0 };
+            }
+        });
+
+        // Child memberi tahu parent lewat $emit
+        app.component('tombol-tambah', {
+            emits: ['diklik'],
+            template: `<button @click="$emit('diklik')">Klik saya</button>`
+        });
+
+        app.mount('#app');
+    </script>
+</body>
+
+</html>

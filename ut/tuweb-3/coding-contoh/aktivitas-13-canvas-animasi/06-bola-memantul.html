@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Canvas dan Animasi Vue</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }
+        h1 { color: #2c3e50; }
+        .kontrol {
+            background: white; padding: 16px; border-radius: 8px;
+            margin-bottom: 16px; display: flex; gap: 20px;
+            align-items: center; flex-wrap: wrap; border: 1px solid #ddd;
+        }
+        label { font-size: 0.9em; color: #555; }
+        canvas {
+            display: block; border: 2px solid #bdc3c7;
+            border-radius: 8px; background: #ecf0f1;
+        }
+        .tombol {
+            padding: 10px 20px; border: none; border-radius: 6px;
+            cursor: pointer; font-size: 1em; color: white;
+        }
+        .mulai { background: #27ae60; }
+        .berhenti { background: #e74c3c; }
+        .info-box { margin-top: 12px; font-size: 0.9em; color: #666; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <h1>Animasi Bola Memantul</h1>
+
+        <div class="kontrol">
+            <div>
+                <label>Warna Bola:</label><br>
+                <input type="color" v-model="warna" @input="gambarDiam">
+            </div>
+            <div>
+                <label>Kecepatan: {{ kecepatan }}</label><br>
+                <input type="range" min="1" max="8" v-model.number="kecepatan">
+            </div>
+            <div>
+                <label>Radius: {{ radius }}</label><br>
+                <input type="range" min="10" max="60" v-model.number="radius" @input="gambarDiam">
+            </div>
+            <div>
+                <button class="tombol" :class="berjalan ? 'berhenti' : 'mulai'" @click="toggleAnimasi">
+                    {{ berjalan ? '■ Berhenti' : '▶ Mulai Animasi' }}
+                </button>
+            </div>
+        </div>
+
+        <canvas ref="kanvas" width="600" height="300"></canvas>
+
+        <p class="info-box">
+            Posisi X: {{ Math.round(bola.x) }} | Posisi Y: {{ Math.round(bola.y) }}
+        </p>
+    </div>
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script>
+        const { createApp } = Vue;
+
+        createApp({
+            data() {
+                return {
+                    warna: '#3498db',
+                    kecepatan: 3,
+                    radius: 25,
+                    berjalan: false,
+                    animasiId: null,
+                    bola: { x: 100, y: 100, dx: 1, dy: 1 }
+                };
+            },
+            mounted() {
+                // Canvas siap digunakan setelah mounted
+                this.gambarDiam();
+            },
+            beforeUnmount() {
+                // Selalu hentikan animasi saat component dihapus
+                cancelAnimationFrame(this.animasiId);
+            },
+            methods: {
+                getCtx() {
+                    return this.$refs.kanvas.getContext('2d');
+                },
+                gambarDiam() {
+                    if (this.berjalan) return;
+                    const canvas = this.$refs.kanvas;
+                    const ctx = this.getCtx();
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    this.gambarBola(ctx);
+                },
+                gambarBola(ctx) {
+                    ctx.beginPath();
+                    ctx.arc(this.bola.x, this.bola.y, this.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = this.warna;
+                    ctx.fill();
+                    ctx.strokeStyle = 'rgba(0,0,0,0.2)';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                },
+                toggleAnimasi() {
+                    if (this.berjalan) {
+                        this.berjalan = false;
+                        cancelAnimationFrame(this.animasiId);
+                    } else {
+                        this.berjalan = true;
+                        this.jalankanAnimasi();
+                    }
+                },
+                jalankanAnimasi() {
+                    const canvas = this.$refs.kanvas;
+                    const ctx = this.getCtx();
+                    const b = this.bola;
+                    const r = this.radius;
+
+                    // Hapus frame sebelumnya
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                    // Perbarui posisi
+                    b.x += b.dx * this.kecepatan;
+                    b.y += b.dy * this.kecepatan;
+
+                    // Pantulan di dinding
+                    if (b.x + r >= canvas.width || b.x - r <= 0) b.dx *= -1;
+                    if (b.y + r >= canvas.height || b.y - r <= 0) b.dy *= -1;
+
+                    // Gambar bola di posisi baru
+                    this.gambarBola(ctx);
+
+                    // Lanjut ke frame berikutnya
+                    if (this.berjalan) {
+                        this.animasiId = requestAnimationFrame(this.jalankanAnimasi.bind(this));
+                    }
+                }
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
