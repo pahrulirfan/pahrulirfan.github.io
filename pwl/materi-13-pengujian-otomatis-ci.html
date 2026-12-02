@@ -222,6 +222,210 @@
                     <tr><td><code>toBeGreaterThan(n)</code></td><td>Perbandingan angka</td></tr>
                 </table>
 
+                <h3>2.3 Praktik: Project Latihan <code>latihan-vitest</code></h3>
+                <p>Contoh di 2.1 dan 2.2 bisa kalian jalankan sendiri di project yang sudah disiapkan: <a href="https://github.com/pahrulirfan/latihan-vitest" target="_blank">github.com/pahrulirfan/latihan-vitest</a>. Project ini <strong>berdiri sendiri</strong>: tanpa database, tanpa server, tanpa browser. Cukup Node.js 22.12 atau lebih baru (materi memakai Node 24).</p>
+                <table>
+                    <tr><th>Cara</th><th>Langkah</th></tr>
+                    <tr><td><strong>A. <code>git clone</code></strong> (perlu Git)</td><td>Jalankan perintah di bawah.</td></tr>
+                    <tr><td><strong>B. ZIP</strong> (tanpa Git)</td><td>Buka <a href="https://github.com/pahrulirfan/latihan-vitest" target="_blank">halaman repository</a>, klik <strong>Code &rarr; Download ZIP</strong>, ekstrak, lalu buka terminal di folder hasil ekstrak (<code>latihan-vitest-main</code>).</td></tr>
+                </table>
+<div class="terminal"><span class="prompt">$</span> git clone https://github.com/pahrulirfan/latihan-vitest.git
+<span class="prompt">$</span> cd latihan-vitest
+<span class="prompt">$</span> npm install
+<span class="prompt">$</span> npm test
+<span class="out"> RUN  v5.1.2 /.../latihan-vitest
+
+ Test Files  2 passed | 1 skipped (3)
+      Tests  28 passed | 5 todo (33)</span></div>
+                <p>Kalau output kalian sama (28 passed), project sudah siap dipakai. Angka <code>5 todo</code> dan <code>1 skipped</code> berasal dari latihan mandiri (bagian Latihan di bawah). Isi project:</p>
+<div class="terminal">latihan-vitest/
+└── src/
+    ├── utils/
+    │   ├── AppError.js                 sama dengan AppError di api-mahasiswa
+    │   ├── hitung.js                   fungsi murni
+    │   ├── hitung.test.js              test fungsi murni
+    │   ├── ipk.js, ipk.test.js         latihan mandiri
+    ├── data/mahasiswa.data.js          lapis data (di sini: array di memori)
+    └── services/
+        ├── mahasiswa.service.js        aturan bisnis
+        └── mahasiswa.service.test.js   test service dengan vi.mock</div>
+                <p>Untuk memasang Vitest di project kalian sendiri (misalnya <code>api-mahasiswa</code>), langkahnya hanya dua: <code>npm install -D vitest</code>, lalu tambahkan <code>"test": "vitest run"</code> di bagian <code>scripts</code> pada <code>package.json</code>. Project ini sudah memakai <code>"type": "module"</code>, sehingga <code>import</code> langsung bekerja.</p>
+
+                <h4>Fungsi Murni di Project Ini</h4>
+                <p>Yang paling mudah diuji: fungsi yang <strong>tidak bergantung apa pun di luar dirinya</strong>. Argumen yang sama selalu menghasilkan nilai yang sama, tanpa database atau jaringan. Selain <code>hitungRataRata</code> dari 2.1, project ini punya <code>hurufMutu</code>. Ini isi <code>src/utils/hitung.js</code>:</p>
+
+<div class="kode-judul"><i class="fa-regular fa-file-code"></i>src/utils/hitung.js</div>
+<pre><code><span class="keyword">export</span> <span class="keyword">function</span> <span class="function">hitungRataRata</span>(<span class="variable">nilai</span>) {
+    <span class="keyword">if</span> (<span class="variable">nilai</span>.<span class="variable">length</span> === <span class="number">0</span>) <span class="keyword">return</span> <span class="number">0</span>;
+    <span class="keyword">return</span> <span class="variable">nilai</span>.<span class="function">reduce</span>((<span class="variable">a</span>, <span class="variable">b</span>) <span class="operator">=&gt;</span> <span class="variable">a</span> + <span class="variable">b</span>, <span class="number">0</span>) / <span class="variable">nilai</span>.<span class="variable">length</span>;
+}
+
+<span class="keyword">export</span> <span class="keyword">function</span> <span class="function">hurufMutu</span>(<span class="variable">angka</span>) {
+    <span class="keyword">if</span> (<span class="keyword">typeof</span> <span class="variable">angka</span> !== <span class="string">'number'</span> || <span class="variable">Number</span>.<span class="function">isNaN</span>(<span class="variable">angka</span>) || <span class="variable">angka</span> &lt; <span class="number">0</span> || <span class="variable">angka</span> &gt; <span class="number">100</span>) {
+        <span class="keyword">throw</span> <span class="keyword">new</span> <span class="function">RangeError</span>(<span class="string">'Nilai harus berupa angka 0 sampai 100'</span>);
+    }
+    <span class="keyword">if</span> (<span class="variable">angka</span> &gt;= <span class="number">85</span>) <span class="keyword">return</span> <span class="string">'A'</span>;
+    <span class="keyword">if</span> (<span class="variable">angka</span> &gt;= <span class="number">70</span>) <span class="keyword">return</span> <span class="string">'B'</span>;
+    <span class="keyword">if</span> (<span class="variable">angka</span> &gt;= <span class="number">55</span>) <span class="keyword">return</span> <span class="string">'C'</span>;
+    <span class="keyword">if</span> (<span class="variable">angka</span> &gt;= <span class="number">40</span>) <span class="keyword">return</span> <span class="string">'D'</span>;
+    <span class="keyword">return</span> <span class="string">'E'</span>;
+}</code></pre>
+                <p>Test-nya ada di file di sebelahnya, dengan akhiran <code>.test.js</code>. Vitest otomatis mencari file berakhiran itu. Satu test terdiri dari tiga bagian: <strong>menyiapkan input</strong>, <strong>memanggil fungsi</strong>, dan <strong>memeriksa hasilnya</strong> dengan <code>expect</code>.</p>
+
+<div class="kode-judul"><i class="fa-regular fa-file-code"></i>src/utils/hitung.test.js</div>
+<pre><code><span class="keyword">import</span> { <span class="variable">describe</span>, <span class="variable">it</span>, <span class="variable">expect</span> } <span class="keyword">from</span> <span class="string">'vitest'</span>;
+<span class="keyword">import</span> { <span class="variable">hitungRataRata</span>, <span class="variable">hurufMutu</span> } <span class="keyword">from</span> <span class="string">'./hitung.js'</span>;
+
+<span class="function">describe</span>(<span class="string">'hitungRataRata'</span>, () <span class="operator">=&gt;</span> {
+    <span class="function">it</span>(<span class="string">'menghitung rata-rata dengan benar'</span>, () <span class="operator">=&gt;</span> {
+        <span class="function">expect</span>(<span class="function">hitungRataRata</span>([<span class="number">80</span>, <span class="number">90</span>, <span class="number">70</span>])).<span class="function">toBe</span>(<span class="number">80</span>);
+    });
+
+    <span class="function">it</span>(<span class="string">'mengembalikan 0 untuk array kosong'</span>, () <span class="operator">=&gt;</span> {
+        <span class="function">expect</span>(<span class="function">hitungRataRata</span>([])).<span class="function">toBe</span>(<span class="number">0</span>);
+    });
+
+    <span class="function">it</span>(<span class="string">'menangani satu elemen'</span>, () <span class="operator">=&gt;</span> {
+        <span class="function">expect</span>(<span class="function">hitungRataRata</span>([<span class="number">100</span>])).<span class="function">toBe</span>(<span class="number">100</span>);
+    });
+});
+
+<span class="function">describe</span>(<span class="string">'hurufMutu'</span>, () <span class="operator">=&gt;</span> {
+    <span class="comment">// it.each: satu tabel kasus, satu test per baris</span>
+    <span class="function">it</span>.<span class="function">each</span>([
+        [<span class="number">85</span>, <span class="string">'A'</span>],
+        [<span class="number">84</span>, <span class="string">'B'</span>],
+        [<span class="number">70</span>, <span class="string">'B'</span>],
+        [<span class="number">69</span>, <span class="string">'C'</span>],
+        <span class="comment">// ... (di project ada 10 baris, termasuk batas 55/54, 40/39, 100 dan 0)</span>
+    ])(<span class="string">'nilai %i mendapat huruf %s'</span>, (<span class="variable">angka</span>, <span class="variable">huruf</span>) <span class="operator">=&gt;</span> {
+        <span class="function">expect</span>(<span class="function">hurufMutu</span>(<span class="variable">angka</span>)).<span class="function">toBe</span>(<span class="variable">huruf</span>);
+    });
+
+    <span class="function">it</span>(<span class="string">'melempar RangeError untuk nilai di luar 0-100'</span>, () <span class="operator">=&gt;</span> {
+        <span class="function">expect</span>(() <span class="operator">=&gt;</span> <span class="function">hurufMutu</span>(<span class="number">101</span>)).<span class="function">toThrow</span>(<span class="variable">RangeError</span>);
+    });
+});</code></pre>
+                <p>Perhatikan <code>expect(() =&gt; hurufMutu(101))</code>: fungsi yang diperkirakan melempar error harus <strong>dibungkus fungsi</strong>. Kalau ditulis <code>expect(hurufMutu(101))</code>, error terlempar sebelum <code>expect</code> sempat memeriksa, dan test gagal karena alasan yang salah.</p>
+
+                <p>Jalankan dengan tampilan rinci, satu baris per test:</p>
+<div class="terminal"><span class="prompt">$</span> npx vitest run --reporter=verbose src/utils/hitung.test.js
+<span class="out"> <span class="pass">✓</span> src/utils/hitung.test.js &gt; hitungRataRata &gt; menghitung rata-rata dengan benar
+ <span class="pass">✓</span> src/utils/hitung.test.js &gt; hitungRataRata &gt; mengembalikan 0 untuk array kosong
+ <span class="pass">✓</span> src/utils/hitung.test.js &gt; hitungRataRata &gt; menangani satu elemen
+ <span class="pass">✓</span> src/utils/hitung.test.js &gt; hurufMutu &gt; nilai 85 mendapat huruf A
+ ...
+ <span class="pass">✓</span> src/utils/hitung.test.js &gt; hurufMutu &gt; melempar RangeError untuk nilai di luar 0-100</span></div>
+
+                <h4>Test yang Baik Harus Bisa Merah</h4>
+                <p>Test yang tidak pernah gagal tidak menjaga apa pun. Cara membuktikannya: <strong>rusakkan kodenya dengan sengaja</strong>. Di <code>hitung.js</code>, ubah <code>angka &gt;= 85</code> menjadi <code>angka &gt; 85</code>, lalu jalankan test:</p>
+<div class="terminal"><span class="prompt">$</span> npm test
+<span class="out"> <span class="fail">FAIL</span>  src/utils/hitung.test.js &gt; hurufMutu &gt; nilai 85 mendapat huruf A
+AssertionError: expected 'B' to be 'A' // Object.is equality
+Expected: "A"
+Received: "B"
+
+
+ Test Files  1 failed | 1 passed | 1 skipped (3)
+      Tests  1 failed | 27 passed | 5 todo (33)</span></div>
+                <p>Vitest menunjuk persis test mana yang gagal, nilai yang diharapkan, dan nilai yang diterima. Test mana yang menangkapnya? Yang mengetes <strong>batas</strong> (85), bukan angka di tengah rentang. Karena itu <code>it.each</code> di atas memuat pasangan 85/84, 70/69, dan seterusnya: kesalahan paling sering ada di batas. Kembalikan perubahan, dan test hijau lagi.</p>
+
+                <h4>Service dengan <code>vi.mock</code></h4>
+                <p>Seperti di 2.2, service diuji tanpa server HTTP. Bedanya, project ini juga <strong>tanpa database</strong>: service memanggil lapis <code>data</code>, dan saat test lapis itu <strong>diganti tiruan</strong> dengan <code>vi.mock</code>, sehingga test unit tidak bergantung pada apa pun di luar service.</p>
+
+<p>Fungsi bantu <code>ambilId</code> (tidak ditampilkan) mengubah <code>id</code> menjadi angka, atau melempar <code>AppError</code> 400 bila bukan bilangan bulat.</p>
+<div class="kode-judul"><i class="fa-regular fa-file-code"></i>src/services/mahasiswa.service.js (bagian buat dan detail)</div>
+<pre><code><span class="keyword">import</span> * <span class="keyword">as</span> <span class="variable">data</span> <span class="keyword">from</span> <span class="string">'../data/mahasiswa.data.js'</span>;
+<span class="keyword">import</span> { <span class="variable">AppError</span> } <span class="keyword">from</span> <span class="string">'../utils/AppError.js'</span>;
+
+<span class="keyword">export</span> <span class="keyword">async</span> <span class="keyword">function</span> <span class="function">detailMahasiswa</span>(<span class="variable">id</span>) {
+    <span class="keyword">const</span> <span class="variable">m</span> = <span class="keyword">await</span> <span class="variable">data</span>.<span class="function">cariById</span>(<span class="function">ambilId</span>(<span class="variable">id</span>));
+    <span class="keyword">if</span> (!<span class="variable">m</span>) {
+        <span class="keyword">throw</span> <span class="keyword">new</span> <span class="function">AppError</span>(<span class="number">404</span>, <span class="string">'Mahasiswa tidak ditemukan'</span>, <span class="string">'NOT_FOUND'</span>);
+    }
+    <span class="keyword">return</span> <span class="variable">m</span>;
+}
+
+<span class="keyword">export</span> <span class="keyword">async</span> <span class="keyword">function</span> <span class="function">buatMahasiswa</span>(<span class="variable">input</span>) {
+    <span class="keyword">if</span> (<span class="keyword">await</span> <span class="variable">data</span>.<span class="function">cariByNim</span>(<span class="variable">input</span>.<span class="variable">nim</span>)) {
+        <span class="keyword">throw</span> <span class="keyword">new</span> <span class="function">AppError</span>(<span class="number">409</span>, <span class="string">`NIM ${input.nim} sudah terdaftar`</span>, <span class="string">'NIM_DUPLIKAT'</span>);
+    }
+    <span class="keyword">return</span> <span class="variable">data</span>.<span class="function">simpan</span>(<span class="variable">input</span>);
+}</code></pre>
+
+<div class="kode-judul"><i class="fa-regular fa-file-code"></i>src/services/mahasiswa.service.test.js (bagian awal dan buatMahasiswa)</div>
+<pre><code><span class="keyword">import</span> { <span class="variable">describe</span>, <span class="variable">it</span>, <span class="variable">expect</span>, <span class="variable">vi</span>, <span class="variable">beforeEach</span> } <span class="keyword">from</span> <span class="string">'vitest'</span>;
+<span class="keyword">import</span> * <span class="keyword">as</span> <span class="variable">data</span> <span class="keyword">from</span> <span class="string">'../data/mahasiswa.data.js'</span>;
+<span class="keyword">import</span> { <span class="variable">buatMahasiswa</span> } <span class="keyword">from</span> <span class="string">'./mahasiswa.service.js'</span>;
+
+<span class="comment">// Ganti SELURUH modul data dengan tiruan. Setiap fungsinya menjadi vi.fn().</span>
+<span class="variable">vi</span>.<span class="function">mock</span>(<span class="string">'../data/mahasiswa.data.js'</span>);
+
+<span class="function">beforeEach</span>(() <span class="operator">=&gt;</span> {
+    <span class="variable">vi</span>.<span class="function">resetAllMocks</span>();   <span class="comment">// bersihkan panggilan dan nilai kembalian test sebelumnya</span>
+});
+
+<span class="function">describe</span>(<span class="string">'buatMahasiswa'</span>, () <span class="operator">=&gt;</span> {
+    <span class="keyword">const</span> <span class="variable">input</span> = { <span class="variable">nim</span>: <span class="string">'F1D021099'</span>, <span class="variable">nama</span>: <span class="string">'Dewi'</span>, <span class="variable">ipk</span>: <span class="number">3.5</span>, <span class="variable">semester</span>: <span class="number">2</span> };
+
+    <span class="function">it</span>(<span class="string">'menyimpan mahasiswa baru bila NIM belum dipakai'</span>, <span class="keyword">async</span> () <span class="operator">=&gt;</span> {
+        <span class="variable">data</span>.<span class="variable">cariByNim</span>.<span class="function">mockResolvedValue</span>(<span class="keyword">null</span>);
+        <span class="variable">data</span>.<span class="variable">simpan</span>.<span class="function">mockResolvedValue</span>({ <span class="variable">id</span>: <span class="number">10</span>, ...<span class="variable">input</span> });
+
+        <span class="keyword">const</span> <span class="variable">hasil</span> = <span class="keyword">await</span> <span class="function">buatMahasiswa</span>(<span class="variable">input</span>);
+
+        <span class="function">expect</span>(<span class="variable">hasil</span>.<span class="variable">id</span>).<span class="function">toBe</span>(<span class="number">10</span>);
+        <span class="function">expect</span>(<span class="variable">data</span>.<span class="variable">simpan</span>).<span class="function">toHaveBeenCalledWith</span>(<span class="variable">input</span>);
+    });
+
+    <span class="function">it</span>(<span class="string">'menolak NIM yang sudah terdaftar dengan 409'</span>, <span class="keyword">async</span> () <span class="operator">=&gt;</span> {
+        <span class="variable">data</span>.<span class="variable">cariByNim</span>.<span class="function">mockResolvedValue</span>({ <span class="variable">id</span>: <span class="number">3</span>, <span class="variable">nim</span>: <span class="variable">input</span>.<span class="variable">nim</span> });
+
+        <span class="keyword">await</span> <span class="function">expect</span>(<span class="function">buatMahasiswa</span>(<span class="variable">input</span>)).<span class="variable">rejects</span>.<span class="function">toMatchObject</span>({
+            <span class="variable">status</span>: <span class="number">409</span>,
+            <span class="variable">kode</span>: <span class="string">'NIM_DUPLIKAT'</span>,
+        });
+        <span class="function">expect</span>(<span class="variable">data</span>.<span class="variable">simpan</span>).<span class="variable">not</span>.<span class="function">toHaveBeenCalled</span>();     <span class="comment">// data tidak boleh tersimpan</span>
+    });
+});</code></pre>
+                <p>Cara kerjanya: <code>vi.mock(...)</code> mengganti modul data, sehingga <code>data.cariByNim</code> dan kawan-kawannya menjadi fungsi tiruan yang <strong>belum melakukan apa-apa</strong>. Di tiap test, kita mengaturnya dengan <code>mockResolvedValue</code> (seolah database menjawab begini), menjalankan service, lalu memeriksa dua hal: <strong>hasilnya</strong>, dan <strong>apa yang dipanggil</strong> (<code>toHaveBeenCalledWith</code>, <code>not.toHaveBeenCalled</code>). Baris terakhir test kedua penting: menolak NIM dobel <em>dan</em> memastikan tidak ada yang tersimpan.</p>
+
+                <div class="terminal"><span class="prompt">$</span> npx vitest run src/services
+<span class="out"> <span class="pass">✓</span> src/services/mahasiswa.service.test.js (12)
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)</span></div>
+                <p>Kalau cek NIM dobel di <code>buatMahasiswa</code> dihapus, test kedua langsung merah dengan pesan <em>promise resolved "undefined" instead of rejecting</em>. Itu bukti test-nya menjaga aturan tersebut.</p>
+
+                <div class="info-box">
+                    <strong>Mengapa contoh ini tidak langsung memakai <code>api-mahasiswa</code>?</strong> Service di sana memanggil Prisma ke MySQL. Dengan <code>vi.mock</code> pada lapis data, cara menulis test-nya sama persis, hanya lapis data aslinya berbeda (Prisma, bukan array di memori). Setelah paham di project latihan, terapkan pola yang sama di <code>api-mahasiswa</code> pada praktik Section 7.
+                </div>
+
+                <h4>Matcher Tambahan di Project Ini</h4>
+                <table>
+                    <tr><th>Matcher / fitur</th><th>Dipakai untuk</th></tr>
+                    <tr><td><code>toMatchObject({...})</code></td><td>Object harus memuat <em>sebagian</em> field ini (cocok untuk memeriksa <code>status</code> dan <code>kode</code> pada error)</td></tr>
+                    <tr><td><code>toBeCloseTo(n)</code></td><td>Angka pecahan (menghindari masalah pembulatan seperti <code>0.1 + 0.2</code>)</td></tr>
+                    <tr><td><code>rejects.toMatchObject()</code></td><td>Promise yang reject dengan error yang field-nya sesuai</td></tr>
+                    <tr><td><code>toHaveBeenCalledWith(...)</code>, <code>not.toHaveBeenCalled()</code></td><td>Fungsi tiruan dipanggil (atau tidak) dengan argumen tertentu</td></tr>
+                    <tr><td><code>it.each([...])</code></td><td>Satu test dijalankan untuk banyak kasus dari sebuah tabel</td></tr>
+                    <tr><td><code>it.todo('...')</code></td><td>Menandai test yang belum ditulis; muncul sebagai <code>todo</code> di ringkasan</td></tr>
+                </table>
+
+                
+
+                <h4>Mode Watch</h4>
+                <p>Selama menulis test, jalankan mode <em>watch</em>: Vitest tetap menyala dan mengulang test yang terkait setiap kali file disimpan, sehingga umpan baliknya langsung.</p>
+<div class="terminal"><span class="prompt">$</span> npm run test:watch</div>
+                <p>Tekan <code>q</code> untuk keluar. <code>npm test</code> (yang menjalankan <code>vitest run</code>) dipakai untuk satu kali jalan lalu selesai, dan itu yang nanti dijalankan CI (Section 5).</p>
+
+                <h4>Latihan</h4>
+                <ol>
+                    <li><strong>Rusakkan, lalu pulihkan.</strong> Ulangi percobaan di atas pada <code>mahasiswa.service.js</code>: hapus cek NIM dobel, lihat test mana yang merah, lalu kembalikan.</li>
+                    <li><strong>Tambahkan satu test sendiri</strong>, misalnya <code>detailMahasiswa(0)</code> di file test service, atau nilai desimal pada <code>hitungRataRata</code>.</li>
+                    <li><strong>Latihan mandiri <code>hitungIpk</code> (TDD).</strong> Buka <code>src/utils/ipk.test.js</code>: ada lima <code>it.todo</code>. Tulis dulu test-nya sampai merah, baru isi <code>hitungIpk</code> di <code>ipk.js</code> sampai hijau. Aturannya ada di README project.</li>
+                </ol>
+
                 <div class="interactive-demo">
                     <h5>Coba Langsung: Tulis Skenario Uji</h5>
                     <button onclick="demoUnit('normal')">Kasus normal</button>
