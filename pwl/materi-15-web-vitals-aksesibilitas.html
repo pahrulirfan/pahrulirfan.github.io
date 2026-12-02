@@ -162,18 +162,23 @@
                 </table>
 
                 <h3>1.3 Mengukur dengan Lighthouse</h3>
-                <div class="terminal"><span class="prompt">$</span> npx lighthouse https://antarmuka-mahasiswa.contoh-hosting.app --view
+                <p>Lighthouse dijalankan dari terminal (perlu Google Chrome terpasang) atau dari DevTools. Ganti <code>&lt;domain-frontend&gt;</code> dengan alamat aplikasi yang sudah online di Pertemuan 14. Ringkasan di bawah dirapikan dari laporan Lighthouse, dan angka di aplikasi kalian akan berbeda:</p>
+                <div class="terminal"><span class="prompt">$</span> npx lighthouse https://&lt;domain-frontend&gt; --view
 <span class="out">Performance   : 87
 Accessibility : 92
 Best Practices: 95
 SEO           : 90
 
 Largest Contentful Paint : 2.1 s
-Interaction to Next Paint: 145 ms
+Total Blocking Time      : 120 ms
 Cumulative Layout Shift  : 0.03</span></div>
 
+                <div class="warning-box">
+                    <strong>Perhatikan: laporan Lighthouse standar tidak memuat INP.</strong> INP butuh interaksi pengguna sungguhan (klik atau ketik), sedangkan Lighthouse biasa hanya memuat halaman lalu berhenti. Sebagai gantinya ia melaporkan <strong>Total Blocking Time (TBT)</strong>, yaitu pendekatan di laboratorium: semakin kecil TBT, semakin besar kemungkinan INP-nya baik. Untuk INP sungguhan ada dua cara: mode <em>Timespan</em> di tab Lighthouse (mulai rekam, klik-klik aplikasi seperti pengguna, lalu hentikan), atau data lapangan di PageSpeed Insights bila situsnya punya cukup pengunjung.
+                </div>
+
                 <div class="info-box">
-                    <strong>Chrome DevTools</strong> (tab <em>Lighthouse</em>) melakukan hal yang sama tanpa instalasi apa pun &mdash; buka aplikasi kalian yang sudah live, tekan F12, buka tab Lighthouse, klik <em>"Analyze page load"</em>.
+                    <strong>Chrome DevTools</strong> (tab <em>Lighthouse</em>) melakukan hal yang sama tanpa instalasi apa pun &mdash; buka aplikasi kalian yang sudah live, tekan F12, buka tab Lighthouse, pilih mode <em>Navigation</em>, lalu klik <em>"Analyze page load"</em>.
                 </div>
 
                 <div class="interactive-demo">
@@ -195,13 +200,13 @@ Cumulative Layout Shift  : 0.03</span></div>
                     <tr><th>Prinsip</th><th>Artinya</th><th>Contoh pada aplikasi kalian</th></tr>
                     <tr><td><strong>P</strong>erceivable</td><td>Bisa dipersepsikan</td><td>Gambar punya teks alternatif (<code>alt</code>), kontras warna cukup</td></tr>
                     <tr><td><strong>O</strong>perable</td><td>Bisa dioperasikan</td><td>Semua fungsi bisa dicapai lewat keyboard, bukan hanya mouse</td></tr>
-                    <tr><td><strong>U</strong>nderstandable</td><td>Bisa dipahami</td><td>Pesan galat form jelas (ingat Pertemuan 11), label input jelas</td></tr>
+                    <tr><td><strong>U</strong>nderstandable</td><td>Bisa dipahami</td><td>Pesan error form jelas (ingat Pertemuan 11), label input jelas</td></tr>
                     <tr><td><strong>R</strong>obust</td><td>Kokoh</td><td>HTML semantik yang benar, kompatibel dengan pembaca layar</td></tr>
                 </table>
 
-                <h3>2.2 Temuan Umum pada Proyek React Mahasiswa</h3>
+                <h3>2.2 Temuan Umum pada Proyek Vue Mahasiswa</h3>
                 <div class="a11y-issue critical">
-                    <div class="a11y-icon">🖼️</div>
+                    <div class="a11y-icon"><i class="fa-regular fa-image"></i></div>
                     <div>
                         <strong>Gambar tanpa <code>alt</code></strong><br>
                         <code>&lt;img src="foto.jpg" /&gt;</code> &rarr; pembaca layar tidak tahu ini gambar apa.<br>
@@ -209,32 +214,44 @@ Cumulative Layout Shift  : 0.03</span></div>
                     </div>
                 </div>
                 <div class="a11y-issue critical">
-                    <div class="a11y-icon">⌨️</div>
+                    <div class="a11y-icon"><i class="fa-regular fa-keyboard"></i></div>
                     <div>
                         <strong>Elemen interaktif dari <code>&lt;div&gt;</code>, bukan <code>&lt;button&gt;</code></strong><br>
-                        <code>&lt;div onClick={hapus}&gt;Hapus&lt;/div&gt;</code> &rarr; tidak bisa dijangkau lewat tombol Tab di keyboard.<br>
-                        <strong>Perbaikan:</strong> <code>&lt;button onClick={hapus}&gt;Hapus&lt;/button&gt;</code>
+                        <code>&lt;div @click="hapus"&gt;Hapus&lt;/div&gt;</code> &rarr; tidak bisa dijangkau lewat tombol Tab di keyboard.<br>
+                        <strong>Perbaikan:</strong> <code>&lt;button @click="hapus"&gt;Hapus&lt;/button&gt;</code>
                     </div>
                 </div>
                 <div class="a11y-issue">
-                    <div class="a11y-icon">🏷️</div>
+                    <div class="a11y-icon"><i class="fa-solid fa-tag"></i></div>
                     <div>
                         <strong>Input tanpa <code>&lt;label&gt;</code></strong><br>
-                        <code>&lt;input placeholder="Nama" /&gt;</code> saja &rarr; placeholder hilang saat mulai mengetik, dan tidak terbaca pembaca layar.<br>
-                        <strong>Perbaikan:</strong> <code>&lt;label htmlFor="nama"&gt;Nama&lt;/label&gt;&lt;input id="nama" /&gt;</code>
+                        <code>&lt;input v-model="nama" placeholder="Nama" /&gt;</code> saja &rarr; placeholder hilang saat mulai mengetik, dan tidak terbaca pembaca layar.<br>
+                        <strong>Perbaikan:</strong> <code>&lt;label&gt;Nama &lt;input v-model="nama" /&gt;&lt;/label&gt;</code>
                     </div>
                 </div>
                 <div class="a11y-issue">
-                    <div class="a11y-icon">🎨</div>
+                    <div class="a11y-icon"><i class="fa-solid fa-palette"></i></div>
                     <div>
                         <strong>Kontras warna kurang</strong><br>
                         Teks abu-abu terang di atas latar putih &mdash; sulit dibaca pengguna low-vision.<br>
                         <strong>Perbaikan:</strong> rasio kontras minimal 4.5:1 untuk teks biasa (WCAG AA)
                     </div>
                 </div>
+                <div class="info-box">
+                    Contoh di atas memakai sintaks Vue. Di React prinsipnya sama, hanya penulisannya berbeda: <code>onClick={hapus}</code> menggantikan <code>@click</code>, dan <code>htmlFor</code> menggantikan <code>for</code> pada <code>&lt;label&gt;</code>.
+                </div>
+
+                <h4>Temuan Nyata pada <code>vue-mahasiswa-api</code></h4>
+                <p>Project dari Pertemuan 12 (<a href="https://github.com/pahrulirfan/vue-mahasiswa-api" target="_blank">github.com/pahrulirfan/vue-mahasiswa-api</a>) sudah memakai <code>&lt;button&gt;</code> dan <code>&lt;label&gt;</code> dengan benar, tetapi masih punya temuan berikut. Ketiganya dibaca dari kode dan dihitung, belum lewat Lighthouse, jadi cocokkan dengan laporan kalian sendiri:</p>
+                <table>
+                    <tr><th>Temuan</th><th>Letak</th><th>Perbaikan</th></tr>
+                    <tr><td><code>&lt;html lang="en"&gt;</code> padahal isi aplikasi berbahasa Indonesia, sehingga pembaca layar memakai pelafalan yang salah (WCAG 3.1.1)</td><td><code>index.html</code></td><td>Ganti menjadi <code>lang="id"</code></td></tr>
+                    <tr><td>Kontras kurang: teks putih di atas <code>#0891b2</code> (tombol filter yang aktif) dan teks <code>#0891b2</code> di atas putih (menu yang aktif) hanya <strong>3.68:1</strong>, di bawah 4.5:1 (WCAG 1.4.3)</td><td><code>DaftarView.vue</code> (<code>.filter .aktif</code>) dan <code>App.vue</code> (<code>.router-link-exact-active</code>)</td><td>Gelapkan ke <code>#0e7490</code> (rasio 5.36:1)</td></tr>
+                    <tr><td>Tidak ada landmark <code>&lt;main&gt;</code>, sehingga pembaca layar tidak bisa langsung melompat ke konten utama (praktik terbaik, bukan syarat WCAG)</td><td><code>App.vue</code></td><td>Bungkus <code>&lt;RouterView /&gt;</code> dengan <code>&lt;main&gt;</code></td></tr>
+                </table>
 
                 <h3>2.3 Mengaudit dengan Lighthouse / axe DevTools</h3>
-                <div class="terminal"><span class="prompt">$</span> npx lighthouse https://antarmuka-mahasiswa.contoh-hosting.app --only-categories=accessibility --view
+                <div class="terminal"><span class="prompt">$</span> npx lighthouse https://&lt;domain-frontend&gt; --only-categories=accessibility --view
 <span class="out">Accessibility: 78
 
 Failing audits:
@@ -243,14 +260,14 @@ Failing audits:
 ✗ Background and foreground colors do not have sufficient contrast ratio</span></div>
 
                 <div class="warning-box">
-                    <strong>Lighthouse/axe hanya mendeteksi sekitar 30-40% masalah aksesibilitas</strong> yang bisa dideteksi otomatis (mirip batas pengujian otomatis pada Pertemuan 13). Uji manual sederhana: coba navigasi seluruh aplikasi <strong>hanya dengan keyboard</strong> (Tab, Enter, Escape) tanpa menyentuh mouse sama sekali.
+                    <strong>Lighthouse/axe hanya mendeteksi sebagian masalah aksesibilitas.</strong> Perkiraan yang sering dikutip berkisar 30% sampai 57%, tergantung cara menghitungnya: sekitar 57% menurut jumlah isu pada studi Deque, jauh lebih kecil kalau yang dihitung adalah kriteria WCAG yang bisa diuji mesin (mirip batas pengujian otomatis pada Pertemuan 13). Uji manual sederhana: coba navigasi seluruh aplikasi <strong>hanya dengan keyboard</strong> (Tab, Enter, Escape) tanpa menyentuh mouse sama sekali.
                 </div>
             </section>
 
             <section id="jalur-cadangan">
                 <h2>3. Uji Jalur Cadangan <span class="badge badge-important">Indikator 8.7</span></h2>
 
-                <p>Ingat Section 5 dan 7 dari Pertemuan 14? Sekarang saatnya <strong>benar-benar membuktikan</strong> jalur cadangan bekerja, bukan hanya berasumsi.</p>
+                <p>Ingat Section 7 (file petunjuk penyerahan) dan Section 8 (praktik kelompok) dari Pertemuan 14? Sekarang saatnya <strong>benar-benar membuktikan</strong> jalur cadangan bekerja, bukan hanya berasumsi.</p>
 
                 <h3>Protokol Pembuktian</h3>
                 <pre><code><span class="prompt">$</span> <span class="comment"># Di komputer LAIN (atau folder benar-benar baru), bukan folder kerja biasa</span>
@@ -261,8 +278,8 @@ cd proyek-pwl
                 <table>
                     <tr><th>Yang dicek</th><th>Kriteria lulus</th></tr>
                     <tr><td>Kelengkapan README</td><td>Tidak ada langkah yang "diasumsikan sudah tahu"</td></tr>
-                    <tr><td><code>.env.example</code></td><td>Semua variabel yang dibutuhkan tercantum namanya</td></tr>
-                    <tr><td>Migrasi &amp; seed</td><td><code>npx prisma migrate deploy</code> dan <code>db seed</code> berjalan tanpa galat</td></tr>
+                    <tr><td><code>.env.example</code></td><td>Semua variable yang dibutuhkan tercantum namanya</td></tr>
+                    <tr><td>Migrasi &amp; seed</td><td><code>npx prisma migrate deploy</code> dan <code>db seed</code> berjalan tanpa error</td></tr>
                     <tr><td>Aplikasi berjalan penuh</td><td>Backend dan frontend bisa dijalankan lokal, terhubung satu sama lain</td></tr>
                 </table>
 
@@ -285,7 +302,7 @@ cd proyek-pwl
                 </ol>
 
                 <div class="warning-box">
-                    <strong>Siapkan jalur cadangan untuk demonstrasi itu sendiri.</strong> Kalau layanan hosting bermasalah tepat saat presentasi, siapkan aplikasi berjalan lokal (Section 3) sebagai cadangan &mdash; jangan sampai seluruh demonstrasi bergantung pada satu titik kegagalan.
+                    <strong>Siapkan jalur cadangan untuk demonstrasi itu sendiri.</strong> Kalau hosting bermasalah tepat saat presentasi, siapkan aplikasi berjalan lokal (Section 3) sebagai cadangan &mdash; jangan sampai seluruh demonstrasi bergantung pada satu titik kegagalan.
                 </div>
             </section>
 
@@ -296,7 +313,7 @@ cd proyek-pwl
 
                 <h3>Langkah 1 &mdash; Audit Performa</h3>
                 <div class="terminal"><span class="prompt">$</span> npx lighthouse https://alamat-aplikasi-kelompok.app --view</div>
-                <p>Catat skor LCP, INP, CLS. Untuk setiap metrik yang "cukup" atau "buruk" (Section 1.1), identifikasi <strong>satu</strong> penyebab konkret dan perbaiki (kompres gambar, tambahkan <code>width</code>/<code>height</code> eksplisit pada <code>&lt;img&gt;</code>, dst).</p>
+                <p>Catat LCP, TBT (pendekatan untuk INP), dan CLS dari laporan, lalu ukur INP sungguhan dengan mode <em>Timespan</em> (Section 1.3). Untuk setiap metrik yang "cukup" atau "buruk" (Section 1.1), identifikasi <strong>satu</strong> penyebab konkret dan perbaiki (kompres gambar, tambahkan <code>width</code>/<code>height</code> eksplisit pada <code>&lt;img&gt;</code>, dst).</p>
 
                 <h3>Langkah 2 &mdash; Audit Aksesibilitas</h3>
                 <div class="terminal"><span class="prompt">$</span> npx lighthouse https://alamat-aplikasi-kelompok.app --only-categories=accessibility --view</div>
@@ -347,11 +364,14 @@ cd proyek-pwl
                     </ul>
                 </div>
 
-                <h3>&#128218; Referensi</h3>
+                <h3><i class="fa-solid fa-book"></i> Referensi</h3>
                 <ul>
                     <li><a href="https://web.dev/articles/vitals" target="_blank">web.dev &mdash; Web Vitals</a> [10]</li>
                     <li><a href="https://www.w3.org/TR/WCAG22/" target="_blank">W3C &mdash; WCAG 2.2</a> [12]</li>
                     <li><a href="https://developer.chrome.com/docs/lighthouse/overview" target="_blank">Chrome Developers &mdash; Lighthouse</a> [10]</li>
+                    <li><a href="https://developer.chrome.com/blog/inp-tools-2022" target="_blank">Chrome Developers &mdash; INP tool support</a> (INP di mode Timespan)</li>
+                    <li><a href="https://web.dev/articles/tbt" target="_blank">web.dev &mdash; Total Blocking Time</a></li>
+                    <li><a href="https://www.deque.com/blog/automated-testing-study-identifies-57-percent-of-digital-accessibility-issues/" target="_blank">Deque &mdash; Automated Testing Identifies 57% of Digital Accessibility Issues</a></li>
                 </ul>
             </section>
 
@@ -371,7 +391,7 @@ cd proyek-pwl
             if (mode === 'lcp') {
                 out = 'LCP = 5.8s (buruk, target ≤2.5s)\n\nPenyebab umum:\n1. Gambar hero berukuran 4000×3000px tanpa dikompres\n2. Bundle JavaScript besar memblokir render awal\n3. Font kustom dimuat sebelum teks bisa tampil\n\nPerbaikan:\n- Kompres & resize gambar (WebP, ukuran sesuai tampilan)\n- Vite build (Pertemuan 14) sudah membantu split bundle,\n  tapi periksa apakah ada dependency besar yang tak perlu';
             } else if (mode === 'inp') {
-                out = 'INP = 620ms (buruk, target ≤200ms)\n\nPenyebab umum:\n1. Perhitungan berat (sort/filter data besar) di thread utama\n   saat pengguna mengetik di kolom pencarian\n2. Terlalu banyak re-render React yang tidak perlu\n\nMirip event loop blocking dari Pertemuan 3 —\nperhitungan berat di browser JUGA memblokir\nrespons terhadap interaksi pengguna.';
+                out = 'INP = 620ms (buruk, target ≤200ms)\n\nPenyebab umum:\n1. Perhitungan berat (sort/filter data besar) di thread utama\n   saat pengguna mengetik di kolom pencarian\n2. Terlalu banyak re-render komponen yang tidak perlu\n\nMirip event loop blocking dari Pertemuan 3 —\nperhitungan berat di browser JUGA memblokir\nrespons terhadap interaksi pengguna.';
             } else {
                 out = 'CLS = 0.34 (buruk, target ≤0.1)\n\nPenyebab umum:\n1. <img> tanpa width/height — ruang kosong "melompat"\n   begitu gambar selesai dimuat\n2. Banner iklan/notifikasi disisipkan di atas konten\n   yang sudah tampil\n3. Data async (Pertemuan 12) tiba-tiba mengubah tinggi\n   halaman setelah loading selesai\n\nPerbaikan: selalu set width & height pada <img>,\nsediakan ruang tetap untuk konten yang dimuat async.';
             }
