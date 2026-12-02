@@ -3,18 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pertemuan 13: Pengujian Otomatis & Integrasi Berkelanjutan - Pemrograman Web Lanjut</title>
+    <title>Pertemuan 13: Pengujian Otomatis & Continuous Integration - Pemrograman Web Lanjut</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <style>
-        header { background: #b45309 !important; }
-        .sidebar h3 { color: #fcd34d !important; }
-        .sidebar ul li a:hover { border-left: 3px solid #fcd34d !important; }
-        .sidebar ul li a.active { background-color: #b45309 !important; }
-        section h2 { border-bottom: 3px solid #b45309 !important; }
-        th { background: linear-gradient(135deg, #d97706 0%, #b45309 100%) !important; }
-        .badge { background: #b45309 !important; }
-        .sidebar::-webkit-scrollbar-thumb { background: #fcd34d !important; }
+        header { background: #0891b2 !important; }
+        .sidebar h3 { color: #67e8f9 !important; }
+        .sidebar ul li a:hover { border-left: 3px solid #67e8f9 !important; }
+        .sidebar ul li a.active { background-color: #0891b2 !important; }
+        section h2 { border-bottom: 3px solid #0891b2 !important; }
+        th { background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%) !important; }
+        .badge { background: #0891b2 !important; }
+        .sidebar::-webkit-scrollbar-thumb { background: #67e8f9 !important; }
 
         .console-output {
             background: #1e1e1e; color: #00ff00; padding: 15px; border-radius: 5px;
@@ -26,15 +26,15 @@
             margin-bottom: 10px; font-size: 0.85em;
         }
         .interactive-demo {
-            background: #f8f9fa; border: 2px solid #b45309; border-radius: 8px;
+            background: #f8f9fa; border: 2px solid #0891b2; border-radius: 8px;
             padding: 20px; margin: 15px 0;
         }
-        .interactive-demo h5 { color: #78350f; margin-bottom: 15px; }
+        .interactive-demo h5 { color: #0e7490; margin-bottom: 15px; }
         .interactive-demo button {
-            padding: 8px 20px; background: #b45309; color: white; border: none;
+            padding: 8px 20px; background: #0891b2; color: white; border: none;
             border-radius: 5px; cursor: pointer; margin: 5px;
         }
-        .interactive-demo button:hover { background: #78350f; }
+        .interactive-demo button:hover { background: #0e7490; }
         .result-box {
             background: #fff; border: 1px solid #ddd; padding: 15px; border-radius: 5px;
             margin-top: 10px; min-height: 40px;
@@ -49,7 +49,7 @@
             font-family: 'Consolas', 'Monaco', monospace; font-size: 0.88em; line-height: 1.6;
             overflow-x: auto; margin: 15px 0; white-space: pre;
         }
-        .terminal .prompt { color: #fcd34d; }
+        .terminal .prompt { color: #67e8f9; }
         .terminal .out { color: #8a8f98; }
         .terminal .pass { color: #4ade80; }
         .terminal .fail { color: #f87171; }
@@ -60,9 +60,9 @@
             color: white; text-align: center; padding: 12px 0; font-family: 'Consolas', monospace;
             font-size: 0.85em; font-weight: 700; border-radius: 4px;
         }
-        .pyr-e2e { width: 220px; background: #b45309; }
-        .pyr-integration { width: 340px; background: #d97706; }
-        .pyr-unit { width: 460px; background: #f59e0b; }
+        .pyr-e2e { width: 220px; background: #0e7490; }
+        .pyr-integration { width: 340px; background: #0891b2; }
+        .pyr-unit { width: 460px; background: #06b6d4; }
         .pyr-desc { font-size: 0.72em; font-weight: 400; display: block; margin-top: 2px; opacity: 0.9; }
 
         /* Pipeline stages — CSS */
@@ -72,14 +72,25 @@
             padding: 18px; margin: 15px 0; overflow-x: auto;
         }
         .pipe-box {
-            background: #fff; border: 2px solid #b45309; border-radius: 8px;
+            background: #fff; border: 2px solid #0891b2; border-radius: 8px;
             padding: 10px 16px; text-align: center; font-family: 'Consolas', monospace;
             font-size: 0.82em; min-width: 100px; flex-shrink: 0;
         }
-        .pipe-box-title { font-weight: 700; color: #78350f; }
+        .pipe-box-title { font-weight: 700; color: #0e7490; }
         .pipe-box-desc { color: #666; font-size: 0.85em; margin-top: 3px; }
-        .pipe-arrow { color: #b45309; font-size: 1.3em; flex-shrink: 0; }
+        .pipe-arrow { color: #0891b2; font-size: 1.3em; flex-shrink: 0; }
         .pipe-box.pipe-fail { border-color: #dc2626; background: #fef2f2; }
+
+        /* Judul file di atas blok kode */
+        .kode-judul {
+            background: #1f2b38; color: #9fb3c8; font-family: 'Consolas', 'Monaco', monospace;
+            font-size: .8em; padding: 6px 14px; border-radius: 8px 8px 0 0; margin-top: 15px;
+            border-bottom: 1px solid #34495e;
+        }
+        .kode-judul i { margin-right: 6px; }
+        .kode-judul + pre { margin-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+        /* Baris kode yang baru ditambahkan pada langkah itu */
+        .tambah { display: inline-block; box-sizing: border-box; width: calc(100% + 12px); margin-left: -12px; padding-left: 9px; border-left: 3px solid rgba(74,222,128,.75); background: rgba(74,222,128,.09); }
     </style>
 </head>
 <body>
@@ -101,7 +112,7 @@
                 <li><a href="#unit">2. Pengujian Unit (Vitest)</a></li>
                 <li><a href="#e2e">3. Pengujian End-to-End</a></li>
                 <li><a href="#regresi-keamanan">4. Uji Regresi Keamanan</a></li>
-                <li><a href="#ci">5. Integrasi Berkelanjutan</a></li>
+                <li><a href="#ci">5. Continuous Integration (CI)</a></li>
                 <li><a href="#batas-pengujian">6. Batas Pengujian Otomatis</a></li>
                 <li><a href="#praktik">7. Praktik</a></li>
                 <li><a href="#cpmk">8. Capaian Pembelajaran</a></li>
@@ -125,19 +136,19 @@
             <section id="piramida">
                 <h2>1. Jenis dan Tingkatan Pengujian <span class="badge">Pengantar</span></h2>
 
-                <p>Sejauh ini kalian menguji secara manual: <code>curl</code>, REST client (Pertemuan 5), klik-klik di antarmuka React (Pertemuan 11&ndash;12). Cara ini <strong>tidak bisa diulang secara konsisten</strong> setiap kali kode berubah. Pengujian otomatis menjalankan pemeriksaan yang sama, berkali-kali, tanpa campur tangan manusia.</p>
+                <p>Sejauh ini kalian menguji secara manual: <code>curl</code>, REST client (Pertemuan 5), klik-klik di tampilan React (Pertemuan 11&ndash;12). Cara ini <strong>tidak bisa diulang secara konsisten</strong> setiap kali kode berubah. Pengujian otomatis menjalankan pemeriksaan yang sama, berkali-kali, tanpa campur tangan manusia.</p>
 
                 <h3>1.1 Piramida Pengujian</h3>
                 <div class="pyramid">
                     <div class="pyr-layer pyr-e2e">E2E<span class="pyr-desc">sedikit, lambat, mahal — Playwright</span></div>
-                    <div class="pyr-layer pyr-integration">Integrasi<span class="pyr-desc">sedang — API + basis data</span></div>
+                    <div class="pyr-layer pyr-integration">Integrasi<span class="pyr-desc">sedang — API + database</span></div>
                     <div class="pyr-layer pyr-unit">Unit<span class="pyr-desc">banyak, cepat, murah — Vitest</span></div>
                 </div>
 
                 <table>
-                    <tr><th>Tingkatan</th><th>Menguji</th><th>Kecepatan</th><th>Perkakas kita</th></tr>
+                    <tr><th>Tingkatan</th><th>Menguji</th><th>Kecepatan</th><th>Tool yang dipakai</th></tr>
                     <tr><td><strong>Unit</strong></td><td>Satu fungsi berdiri sendiri, terisolasi</td><td>Sangat cepat (ms)</td><td>Vitest</td></tr>
-                    <tr><td><strong>Integrasi</strong></td><td>Beberapa bagian bekerja sama (service + basis data)</td><td>Sedang</td><td>Vitest + database uji</td></tr>
+                    <tr><td><strong>Integrasi</strong></td><td>Beberapa bagian bekerja sama (service + database)</td><td>Sedang</td><td>Vitest + database uji</td></tr>
                     <tr><td><strong>End-to-End (E2E)</strong></td><td>Alur pengguna utuh, lewat browser sungguhan</td><td>Lambat (detik)</td><td>Playwright</td></tr>
                 </table>
 
@@ -169,7 +180,7 @@
         <span class="function">expect</span>(<span class="function">hitungRataRata</span>([<span class="number">80</span>, <span class="number">90</span>, <span class="number">70</span>])).<span class="function">toBe</span>(<span class="number">80</span>);
     });
 
-    <span class="function">it</span>(<span class="string">'mengembalikan 0 untuk larik kosong'</span>, () <span class="operator">=&gt;</span> {
+    <span class="function">it</span>(<span class="string">'mengembalikan 0 untuk array kosong'</span>, () <span class="operator">=&gt;</span> {
         <span class="function">expect</span>(<span class="function">hitungRataRata</span>([])).<span class="function">toBe</span>(<span class="number">0</span>);
     });
 
@@ -181,7 +192,7 @@
                 <div class="terminal"><span class="prompt">$</span> npx vitest run
 <span class="out"> <span class="pass">✓</span> src/utils/hitung.test.js (3)
    <span class="pass">✓</span> hitungRataRata > menghitung rata-rata dengan benar
-   <span class="pass">✓</span> hitungRataRata > mengembalikan 0 untuk larik kosong
+   <span class="pass">✓</span> hitungRataRata > mengembalikan 0 untuk array kosong
    <span class="pass">✓</span> hitungRataRata > menangani satu elemen
 
  Test Files  1 passed (1)
@@ -206,16 +217,16 @@
                     <tr><th>Matcher Vitest</th><th>Dipakai untuk</th></tr>
                     <tr><td><code>toBe(nilai)</code></td><td>Kesamaan persis (primitif)</td></tr>
                     <tr><td><code>toEqual(objek)</code></td><td>Kesamaan struktur object/array</td></tr>
-                    <tr><td><code>toThrow()</code></td><td>Fungsi melempar galat</td></tr>
-                    <tr><td><code>rejects.toThrow()</code></td><td>Promise yang reject dengan galat</td></tr>
+                    <tr><td><code>toThrow()</code></td><td>Fungsi melempar error</td></tr>
+                    <tr><td><code>rejects.toThrow()</code></td><td>Promise yang reject dengan error</td></tr>
                     <tr><td><code>toBeGreaterThan(n)</code></td><td>Perbandingan angka</td></tr>
                 </table>
 
                 <div class="interactive-demo">
                     <h5>Coba Langsung: Tulis Skenario Uji</h5>
                     <button onclick="demoUnit('normal')">Kasus normal</button>
-                    <button onclick="demoUnit('edge')">Kasus tepi (edge case)</button>
-                    <button onclick="demoUnit('galat')">Kasus galat</button>
+                    <button onclick="demoUnit('edge')">Edge case</button>
+                    <button onclick="demoUnit('error')">Kasus error</button>
                     <div class="console-output" id="demo1-out">Klik salah satu tombol...</div>
                 </div>
             </section>
@@ -223,7 +234,59 @@
             <section id="e2e">
                 <h2>3. Pengujian End-to-End dengan Playwright <span class="badge badge-important">Indikator 7.2</span></h2>
 
+                <h3>3.1 Menguji Alur Pengguna dengan Playwright</h3>
                 <p>Pengujian E2E menjalankan <strong>browser sungguhan</strong> dan mensimulasikan alur pengguna nyata &mdash; login, mengisi form, melihat hasilnya &mdash; menguji frontend dan backend <strong>sekaligus</strong>, persis seperti yang kalian bangun di Pertemuan 11&ndash;12.</p>
+
+                <h4>Bagaimana Playwright Mengecek?</h4>
+                <p>Playwright adalah library yang <strong>mengendalikan browser sungguhan</strong> (Chromium, Firefox, atau WebKit) lewat kode. Ia berperan sebagai penguji yang membuka halaman, mengetik, dan mengklik seperti pengguna, lalu memeriksa apa yang muncul di layar. Setiap test melewati tiga tahap:</p>
+
+                <div class="pipeline">
+                    <div class="pipe-box">
+                        <div class="pipe-box-title">1. Buka browser</div>
+                        <div class="pipe-box-desc">baru dan bersih untuk tiap test</div>
+                    </div>
+                    <div class="pipe-arrow">&rarr;</div>
+                    <div class="pipe-box">
+                        <div class="pipe-box-title">2. Lakukan aksi</div>
+                        <div class="pipe-box-desc">goto, fill, click</div>
+                    </div>
+                    <div class="pipe-arrow">&rarr;</div>
+                    <div class="pipe-box">
+                        <div class="pipe-box-title">3. Periksa hasil</div>
+                        <div class="pipe-box-desc">expect, menunggu otomatis</div>
+                    </div>
+                </div>
+
+                <table>
+                    <tr><th>Tahap</th><th>Yang terjadi</th><th>Contoh kode</th></tr>
+                    <tr><td><strong>1. Browser bersih</strong></td><td>Setiap test mendapat browser tanpa cookie dan tanpa login, jadi test tidak saling mempengaruhi. Bawaannya berjalan tanpa jendela (<em>headless</em>).</td><td>(otomatis)</td></tr>
+                    <tr><td><strong>2. Aksi</strong></td><td>Membuka halaman, mengisi kolom, mengklik tombol</td><td><code>page.goto(...)</code>, <code>page.fill(...)</code>, <code>page.click(...)</code></td></tr>
+                    <tr><td><strong>3. Pemeriksaan</strong></td><td>Memastikan hasil yang terlihat di layar sesuai harapan</td><td><code>expect(...).toHaveURL(...)</code>, <code>expect(...).toBeVisible()</code></td></tr>
+                </table>
+
+                <p><strong>Menunggu otomatis.</strong> Di aplikasi nyata, data baru muncul setelah request ke backend selesai. Playwright tidak langsung menyimpulkan gagal: aksi dan <code>expect</code> mengulang pemeriksaan sampai kondisinya terpenuhi atau waktunya habis (bawaan <code>expect</code> sekitar 5 detik). Karena itu kita tidak perlu menulis jeda manual seperti <code>sleep(2000)</code>. Test lulus kalau semua langkah selesai tanpa error, dan gagal kalau ada elemen yang tidak ditemukan atau <code>expect</code> tidak terpenuhi sampai waktu habis. Pesan gagalnya menyebut baris mana yang bermasalah.</p>
+
+                <p><strong>Memilih elemen.</strong> Elemen dicari dengan <em>locator</em>:</p>
+                <table>
+                    <tr><th>Cara</th><th>Mencari berdasarkan</th><th>Catatan</th></tr>
+                    <tr><td><code>getByRole('button', { name: 'Masuk' })</code></td><td>Peran elemen dan nama yang terlihat</td><td>Paling dianjurkan, tahan terhadap perubahan tampilan</td></tr>
+                    <tr><td><code>getByText('Andi')</code></td><td>Teks yang tampil di layar</td><td>Cocok untuk memeriksa hasil</td></tr>
+                    <tr><td><code>'input[name="email"]'</code></td><td>Selector CSS</td><td>Dipakai kalau dua cara di atas tidak cukup</td></tr>
+                </table>
+
+                <div class="info-box">
+                    <strong>Perbedaan dengan Vitest.</strong> Vitest memanggil fungsi langsung dari kode, jadi hanya fungsi itu yang berjalan dan hasilnya keluar dalam milidetik. Playwright menguji lewat tampilan, sehingga browser, frontend, backend, dan database ikut berjalan. Hasilnya lebih lambat, dan <strong>semua server harus sudah menyala</strong> sebelum test dimulai; Playwright hanya "mengetuk dari luar".
+                </div>
+
+                <p><strong>Melihatnya langsung.</strong> Setelah Playwright ter-install (langkah di bawah), tiga perintah ini membantu memahami prosesnya:</p>
+                <table>
+                    <tr><th>Perintah</th><th>Fungsi</th></tr>
+                    <tr><td><code>npx playwright test --headed</code></td><td>Menampilkan jendela browser yang bergerak sendiri saat test berjalan</td></tr>
+                    <tr><td><code>npx playwright test --ui</code></td><td>Membuka panel untuk menelusuri test langkah demi langkah</td></tr>
+                    <tr><td><code>npx playwright codegen http://localhost:5173</code></td><td>Merekam klik dan ketikan kita menjadi kode test</td></tr>
+                </table>
+
+                <p>Contoh di bawah mengikuti tiga tahap itu: <code>goto</code>, <code>fill</code>, dan <code>click</code> adalah aksi, sedangkan dua baris <code>expect</code> di akhir adalah pemeriksaan.</p>
 
                 <div class="terminal"><span class="prompt">$</span> npm install -D @playwright/test
 <span class="prompt">$</span> npx playwright install</div>
@@ -243,7 +306,7 @@
     <span class="keyword">await</span> <span class="function">expect</span>(<span class="variable">page</span>.<span class="function">getByText</span>(<span class="string">'Andi'</span>)).<span class="function">toBeVisible</span>();
 });
 
-<span class="function">test</span>(<span class="string">'login gagal menampilkan pesan galat'</span>, <span class="keyword">async</span> ({ <span class="variable">page</span> }) <span class="operator">=&gt;</span> {
+<span class="function">test</span>(<span class="string">'login gagal menampilkan pesan error'</span>, <span class="keyword">async</span> ({ <span class="variable">page</span> }) <span class="operator">=&gt;</span> {
     <span class="keyword">await</span> <span class="variable">page</span>.<span class="function">goto</span>(<span class="string">'http://localhost:5173/login'</span>);
     <span class="keyword">await</span> <span class="variable">page</span>.<span class="function">fill</span>(<span class="string">'input[name="email"]'</span>, <span class="string">'salah@unram.ac.id'</span>);
     <span class="keyword">await</span> <span class="variable">page</span>.<span class="function">fill</span>(<span class="string">'input[name="password"]'</span>, <span class="string">'salahjuga'</span>);
@@ -256,18 +319,20 @@
 <span class="out">Running 2 tests using 1 worker
 
   <span class="pass">✓</span>  1 [chromium] › login.spec.js:4 › mahasiswa bisa login dan melihat daftar (1.2s)
-  <span class="pass">✓</span>  2 [chromium] › login.spec.js:16 › login gagal menampilkan pesan galat (0.8s)
+  <span class="pass">✓</span>  2 [chromium] › login.spec.js:16 › login gagal menampilkan pesan error (0.8s)
 
   2 passed (2.4s)</span></div>
 
                 <div class="warning-box">
-                    <strong>E2E butuh backend DAN frontend berjalan bersamaan</strong> (seperti di Pertemuan 12), sehingga jauh lebih lambat dan lebih rapuh daripada unit test &mdash; kalau server belum siap saat test mulai, test bisa gagal walau kodenya benar. Karena itu jumlah test E2E dijaga sedikit, 
-                <h3>3.3 Menguji API dengan Postman Collection dan Newman</h3>
-                <p>Vitest dan Supertest menguji API dari <em>dalam</em> kode. Ada satu lapis lagi yang berguna: menguji API dari <em>luar</em>, sebagai klien HTTP sungguhan, tanpa menyentuh kode sumbernya sama sekali. Ini berguna untuk memverifikasi API yang sudah dirilis di server, dan menjadi jembatan alami dari berkas <code>requests.http</code> yang kalian pakai sejak Pertemuan 5.</p>
-                <p>Alurnya tiga langkah: susun permintaan sebagai <strong>Collection</strong> di Postman &rarr; tambahkan pemeriksaan pada tab <strong>Tests</strong> &rarr; jalankan seluruh Collection dari terminal dengan <strong>Newman</strong>.</p>
+                    <strong>E2E butuh backend DAN frontend berjalan bersamaan</strong> (seperti di Pertemuan 12), sehingga jauh lebih lambat dan lebih rapuh daripada unit test &mdash; kalau server belum siap saat test mulai, test bisa gagal walau kodenya benar. Karena itu jumlah test E2E dijaga sedikit, hanya untuk alur paling penting (piramida Section 1.1).
+                </div>
+
+                <h3>3.2 Menguji API dengan Postman Collection dan Newman</h3>
+                <p>Vitest dan Supertest menguji API dari <em>dalam</em> kode. Ada satu lapis lagi yang berguna: menguji API dari <em>luar</em>, sebagai client HTTP sungguhan, tanpa menyentuh kode sumbernya sama sekali. Ini berguna untuk memverifikasi API yang sudah dirilis di server, dan menjadi jembatan alami dari file <code>requests.http</code> yang kalian pakai sejak Pertemuan 5.</p>
+                <p>Alurnya tiga langkah: susun request sebagai <strong>Collection</strong> di Postman &rarr; tambahkan pemeriksaan pada tab <strong>Tests</strong> &rarr; jalankan seluruh Collection dari terminal dengan <strong>Newman</strong>.</p>
 
                 <h4>Menulis pemeriksaan di tab Tests</h4>
-                <p>Setiap permintaan di Postman punya tab <em>Tests</em>, berisi JavaScript yang dijalankan setelah tanggapan diterima.</p>
+                <p>Setiap request di Postman punya tab <em>Tests</em>, berisi JavaScript yang dijalankan setelah response diterima.</p>
 
 <pre><code><span class="comment">// Tests untuk POST /mahasiswa</span>
 <span class="variable">pm</span>.<span class="function">test</span>(<span class="string">'status code 201'</span>, () <span class="operator">=&gt;</span> {
@@ -278,18 +343,18 @@
     <span class="variable">pm</span>.<span class="function">expect</span>(<span class="variable">pm</span>.<span class="variable">response</span>.<span class="variable">headers</span>.<span class="function">get</span>(<span class="string">'Content-Type'</span>)).<span class="variable">to</span>.<span class="function">include</span>(<span class="string">'application/json'</span>);
 });
 
-<span class="variable">pm</span>.<span class="function">test</span>(<span class="string">'tanggapan memuat id mahasiswa baru'</span>, () <span class="operator">=&gt;</span> {
+<span class="variable">pm</span>.<span class="function">test</span>(<span class="string">'response memuat id mahasiswa baru'</span>, () <span class="operator">=&gt;</span> {
     <span class="keyword">const</span> { <span class="variable">data</span> } = <span class="variable">pm</span>.<span class="variable">response</span>.<span class="function">json</span>();
     <span class="variable">pm</span>.<span class="function">expect</span>(<span class="variable">data</span>).<span class="variable">to</span>.<span class="variable">be</span>.<span class="function">an</span>(<span class="string">'object'</span>);
     <span class="variable">pm</span>.<span class="function">expect</span>(<span class="variable">data</span>.<span class="variable">id</span>).<span class="variable">to</span>.<span class="variable">not</span>.<span class="variable">be</span>.<span class="variable">empty</span>;
 
-    <span class="comment">// Simpan untuk dipakai permintaan berikutnya dalam Collection yang sama</span>
+    <span class="comment">// Simpan untuk dipakai request berikutnya dalam Collection yang sama</span>
     <span class="variable">pm</span>.<span class="variable">environment</span>.<span class="function">set</span>(<span class="string">'mahasiswaId'</span>, <span class="variable">data</span>.<span class="variable">id</span>);
 });</code></pre>
-                <p>Baris terakhir itu kuncinya. <code>pm.environment.set()</code> menyimpan nilai dari satu tanggapan ke dalam <em>environment variable</em>, sehingga permintaan berikutnya bisa memakainya sebagai <code>{{mahasiswaId}}</code> di URL. Dengan begitu satu Collection bisa menguji alur utuh &mdash; buat, baca, ubah, hapus &mdash; secara berurutan, tanpa id yang ditulis manual.</p>
+                <p>Baris terakhir itu kuncinya. <code>pm.environment.set()</code> menyimpan nilai dari satu response ke dalam <em>environment variable</em>, sehingga request berikutnya bisa memakainya sebagai <code>{{mahasiswaId}}</code> di URL. Dengan begitu satu Collection bisa menguji alur utuh &mdash; buat, baca, ubah, hapus &mdash; secara berurutan, tanpa id yang ditulis manual.</p>
 
                 <h4>Menjalankan tanpa membuka Postman</h4>
-                <p>Ekspor Collection (format v2.1) dan Environment menjadi dua berkas JSON, simpan di dalam repositori proyek, lalu jalankan dengan Newman.</p>
+                <p>Ekspor Collection (format v2.1) dan Environment menjadi dua file JSON, simpan di dalam repository proyek, lalu jalankan dengan Newman.</p>
 
                 <div class="terminal"><span class="prompt">$</span> npm install --save-dev newman
 <span class="prompt">$</span> npx newman run mahasiswa-api.postman_collection.json \
@@ -297,8 +362,8 @@
 
                 <p>Newman mengembalikan <em>exit code</em> bukan-nol bila ada pemeriksaan yang gagal &mdash; syarat agar sebuah perintah bisa dipakai di pipeline CI. Karena itu ia bisa ditambahkan sebagai satu langkah lagi pada alur kerja GitHub Actions di Section 5.</p>
 
-<pre><code># .<span class="variable">github</span>/<span class="variable">workflows</span>/<span class="variable">ci</span>.<span class="variable">yml</span> — <span class="variable">potongan</span> <span class="variable">tambahan</span>
-      - <span class="variable">name</span>: <span class="variable">Jalankan</span> <span class="variable">server</span> <span class="variable">di</span> <span class="variable">latar</span> <span class="variable">belakang</span>
+<pre><code># .<span class="variable">github</span>/<span class="variable">workflows</span>/<span class="variable">ci</span>.<span class="variable">yml</span> — <span class="variable">snippet</span> <span class="variable">tambahan</span>
+      - <span class="variable">name</span>: <span class="variable">Jalankan</span> <span class="variable">server</span> <span class="variable">di</span> <span class="variable">background</span>
         <span class="variable">run</span>: <span class="variable">npm</span> <span class="variable">start</span> &amp;
 
       - <span class="variable">name</span>: <span class="variable">Tunggu</span> <span class="variable">server</span> <span class="variable">siap</span>
@@ -316,15 +381,13 @@
                 </table>
 
                 <div class="info-box">
-                    <strong>Keduanya bukan pilihan salah satu.</strong> Vitest tetap menjadi tulang punggung pengujian kalian karena cepat dan bisa menguji bagian dalam. Newman melengkapinya sebagai <em>pemeriksaan kesehatan</em> yang bisa dijalankan terhadap alamat mana pun &mdash; termasuk aplikasi yang sudah dirilis pada Pertemuan 14.
+                    <strong>Keduanya bukan pilihan salah satu.</strong> Vitest tetap menjadi tulang punggung pengujian kalian karena cepat dan bisa menguji bagian dalam. Newman melengkapinya sebagai <em>health check</em> yang bisa dijalankan terhadap URL mana pun &mdash; termasuk aplikasi yang sudah dirilis pada Pertemuan 14.
                 </div>
 
                 <div class="warning-box">
-                    <strong>Jangan pernah menyimpan Environment berisi token asli ke repositori.</strong> Berkas <code>*.postman_environment.json</code> hasil ekspor ikut membawa nilai variabelnya. Ekspor environment untuk CI dengan nilai kosong, lalu isikan lewat <em>secrets</em> GitHub Actions &mdash; pola yang sama seperti <code>JWT_SECRET</code> di Pertemuan 9.
+                    <strong>Jangan pernah menyimpan Environment berisi token asli ke repository.</strong> File <code>*.postman_environment.json</code> hasil ekspor ikut membawa nilai variabelnya. Ekspor environment untuk CI dengan nilai kosong, lalu isikan lewat <em>secrets</em> GitHub Actions &mdash; pola yang sama seperti <code>JWT_SECRET</code> di Pertemuan 9.
                 </div>
 
-hanya untuk alur paling penting (piramida Section 1.1).
-                </div>
             </section>
 
             <section id="regresi-keamanan">
@@ -338,7 +401,7 @@ hanya untuk alur paling penting (piramida Section 1.1).
 <span class="keyword">import</span> <span class="variable">app</span> <span class="keyword">from</span> <span class="string">'../app.js'</span>;
 
 <span class="function">describe</span>(<span class="string">'Regresi keamanan — Broken Access Control (temuan Pertemuan 10)'</span>, () <span class="operator">=&gt;</span> {
-    <span class="function">it</span>(<span class="string">'DELETE /mahasiswa/:id HARUS ditolak untuk peran mahasiswa'</span>, <span class="keyword">async</span> () <span class="operator">=&gt;</span> {
+    <span class="function">it</span>(<span class="string">'DELETE /mahasiswa/:id HARUS ditolak untuk role mahasiswa'</span>, <span class="keyword">async</span> () <span class="operator">=&gt;</span> {
         <span class="keyword">const</span> <span class="variable">tokenMahasiswa</span> = <span class="keyword">await</span> <span class="function">loginSebagai</span>(<span class="string">'mahasiswa'</span>);
 
         <span class="keyword">const</span> <span class="variable">respons</span> = <span class="keyword">await</span> <span class="function">request</span>(<span class="variable">app</span>)
@@ -365,11 +428,13 @@ hanya untuk alur paling penting (piramida Section 1.1).
             </section>
 
             <section id="ci">
-                <h2>5. Integrasi Berkelanjutan (CI) <span class="badge badge-important">Indikator 7.4</span></h2>
+                <h2>5. Continuous Integration (CI) <span class="badge badge-important">Indikator 7.4</span></h2>
 
-                <p><strong>Continuous Integration</strong> menjalankan seluruh pengujian secara <strong>otomatis</strong> setiap kali ada perubahan kode di-push ke repositori &mdash; tidak lagi bergantung pada seseorang mengingat untuk menjalankan test secara manual.</p>
+                <p>Pernah mengalami "di laptop saya jalan, di laptop teman error"? Atau test lupa dijalankan sebelum push, dan baru ketahuan rusak setelah beberapa commit? <strong>Continuous Integration (CI)</strong> mengatasinya: setiap kali kode di-push ke repository, sebuah mesin menjalankan pengecekan yang sama di lingkungan yang bersih, tanpa menunggu ada yang ingat menjalankannya.</p>
 
-                <h3>5.1 Alur Pipeline</h3>
+                <h3>5.1 Apa Itu Pipeline?</h3>
+                <p><strong>Pipeline</strong> adalah rangkaian langkah pengecekan yang dijalankan berurutan. Kalau satu langkah gagal, langkah sesudahnya tidak dijalankan dan seluruh pipeline ditandai merah. Urutannya sengaja dari yang murah ke yang mahal, supaya kegagalan terdeteksi secepat mungkin.</p>
+
                 <div class="pipeline">
                     <div class="pipe-box">
                         <div class="pipe-box-title">git push</div>
@@ -378,7 +443,7 @@ hanya untuk alur paling penting (piramida Section 1.1).
                     <div class="pipe-arrow">&rarr;</div>
                     <div class="pipe-box">
                         <div class="pipe-box-title">npm ci</div>
-                        <div class="pipe-box-desc">pasang dependensi</div>
+                        <div class="pipe-box-desc">install dependency</div>
                     </div>
                     <div class="pipe-arrow">&rarr;</div>
                     <div class="pipe-box">
@@ -393,50 +458,289 @@ hanya untuk alur paling penting (piramida Section 1.1).
                     <div class="pipe-arrow">&rarr;</div>
                     <div class="pipe-box">
                         <div class="pipe-box-title">playwright test</div>
-                        <div class="pipe-box-desc">E2E</div>
+                        <div class="pipe-box-desc">E2E (lanjutan, 5.6)</div>
                     </div>
                 </div>
 
-                <h3>5.2 GitHub Actions</h3>
-                <pre><code><span class="comment"># .github/workflows/ci.yml</span>
-name: CI
-
-on: [push, pull_request]
-
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:17
-        env:
-          POSTGRES_PASSWORD: postgres
-        ports: [<span class="string">'5432:5432'</span>]
-
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: <span class="string">'24'</span>
-
-      - run: npm ci
-      - run: npm audit --audit-level=high
-      - run: npx prisma migrate deploy
-      - run: npx vitest run
-      - run: npx playwright install --with-deps
-      - run: npx playwright test</code></pre>
-
-                <table>
-                    <tr><th>Bagian</th><th>Fungsi</th></tr>
-                    <tr><td><code>on: [push, pull_request]</code></td><td>Pipeline jalan setiap push DAN setiap pull request</td></tr>
-                    <tr><td><code>services: postgres</code></td><td>Menyediakan basis data uji sungguhan untuk pipeline (bukan mock)</td></tr>
-                    <tr><td><code>npm ci</code></td><td>Pasang dependensi PERSIS sesuai <code>package-lock.json</code> (Materi 1)</td></tr>
-                    <tr><td><code>npm audit --audit-level=high</code></td><td>Pipeline GAGAL kalau ada kerentanan tingkat tinggi (Pertemuan 10)</td></tr>
-                </table>
+                <h3>5.2 Apa Itu GitHub Actions?</h3>
+                <p><strong>GitHub Actions</strong> adalah fitur bawaan GitHub untuk menjalankan pipeline. Pipeline ditulis sebagai file YAML di dalam repository, dan GitHub yang menjalankannya setiap ada kejadian yang kalian tentukan, misalnya push.</p>
 
                 <div class="info-box">
-                    <strong>Ini penyambungan langsung dengan Pertemuan 10:</strong> <code>npm audit</code> yang dulu dijalankan manual sekali, sekarang berjalan <strong>otomatis pada setiap perubahan</strong> sampai akhir semester &mdash; sesuai RPS Catatan D.10.
+                    <strong>Apakah perlu server sendiri? Tidak.</strong> GitHub menyediakan mesin virtual sementara yang disebut <strong>runner</strong>. Untuk setiap pipeline, GitHub membuat runner baru (kita pilih <code>ubuntu-latest</code>), menjalankan semua langkah, lalu menghapusnya. Penggunaan gratis untuk repository publik, sedangkan repository privat mendapat kuota menit per bulan sesuai paket akun GitHub (cek di Settings &rarr; Billing).
                 </div>
+
+                <div class="pipeline">
+                    <div class="pipe-box">
+                        <div class="pipe-box-title">Event</div>
+                        <div class="pipe-box-desc">push / pull request</div>
+                    </div>
+                    <div class="pipe-arrow">&rarr;</div>
+                    <div class="pipe-box">
+                        <div class="pipe-box-title">Runner baru</div>
+                        <div class="pipe-box-desc">mesin kosong dari GitHub</div>
+                    </div>
+                    <div class="pipe-arrow">&rarr;</div>
+                    <div class="pipe-box">
+                        <div class="pipe-box-title">Steps</div>
+                        <div class="pipe-box-desc">dijalankan berurutan</div>
+                    </div>
+                    <div class="pipe-arrow">&rarr;</div>
+                    <div class="pipe-box">
+                        <div class="pipe-box-title">Hasil</div>
+                        <div class="pipe-box-desc">hijau atau merah</div>
+                    </div>
+                    <div class="pipe-arrow">&rarr;</div>
+                    <div class="pipe-box">
+                        <div class="pipe-box-title">Runner dihapus</div>
+                        <div class="pipe-box-desc">tidak ada yang tersisa</div>
+                    </div>
+                </div>
+
+                <p>Karena runner selalu mulai dari kosong, semua yang biasanya sudah ada di laptop kalian harus disediakan oleh pipeline:</p>
+                <table>
+                    <tr><th>Di laptop sudah ada</th><th>Di runner harus disediakan lewat</th></tr>
+                    <tr><td>Kode proyek</td><td><code>actions/checkout</code> (mengambil kode dari repository)</td></tr>
+                    <tr><td>Node.js</td><td><code>actions/setup-node</code></td></tr>
+                    <tr><td><code>node_modules</code></td><td><code>npm ci</code></td></tr>
+                    <tr><td><code>.env</code> (tidak ikut ke Git)</td><td>Blok <code>env:</code> di workflow, atau GitHub Secrets untuk nilai yang benar-benar rahasia</td></tr>
+                    <tr><td>MySQL dari Laragon</td><td><code>services:</code> (container MySQL yang hidup selama pipeline)</td></tr>
+                </table>
+
+                <h4>Istilah yang Dipakai di File Workflow</h4>
+                <table>
+                    <tr><th>Istilah</th><th>Artinya</th></tr>
+                    <tr><td><strong>Workflow</strong></td><td>Satu file YAML di <code>.github/workflows/</code>. Satu file = satu pipeline.</td></tr>
+                    <tr><td><strong>Event</strong> (<code>on:</code>)</td><td>Pemicu workflow, misalnya <code>push</code> atau <code>pull_request</code>.</td></tr>
+                    <tr><td><strong>Job</strong></td><td>Sekelompok langkah yang berjalan di satu runner.</td></tr>
+                    <tr><td><strong>Step</strong></td><td>Satu langkah: perintah shell (<code>run:</code>) atau action siap pakai (<code>uses:</code>).</td></tr>
+                    <tr><td><strong>Action</strong></td><td>Paket langkah buatan orang lain yang tinggal dipakai, seperti <code>actions/checkout</code>.</td></tr>
+                </table>
+
+                <h3>5.3 Praktik: Pipeline Pertama dari Proyek Kecil</h3>
+                <p>Untuk pertama kali, pakai <strong>proyek kecil yang baru</strong> supaya yang dipelajari hanya CI-nya, bukan masalah database atau Prisma. Setelah pipeline ini hijau, pola yang sama diterapkan ke repository backend yang sudah kalian push (Section 5.4). Yang dibutuhkan: Node.js 24, Git, dan akun GitHub.</p>
+
+                <h4>Langkah 1: Buat Proyek dan Install Vitest</h4>
+<div class="terminal"><span class="prompt">$</span> mkdir latihan-ci
+<span class="prompt">$</span> cd latihan-ci
+<span class="prompt">$</span> npm init -y
+<span class="prompt">$</span> npm pkg set type=module
+<span class="prompt">$</span> npm pkg set scripts.test="vitest run"
+<span class="prompt">$</span> npm install -D vitest</div>
+                <h4>Langkah 2: Tulis Fungsi dan Test-nya</h4>
+                <p>Fungsi dan test yang sama dengan Section 2. Buat folder <code>src</code>, lalu dua file ini:</p>
+<div class="kode-judul"><i class="fa-regular fa-file-code"></i>src/hitung.js</div>
+<pre><code><span class="keyword">export</span> <span class="keyword">function</span> <span class="function">hitungRataRata</span>(<span class="variable">nilai</span>) {
+    <span class="keyword">if</span> (<span class="variable">nilai</span>.<span class="variable">length</span> <span class="operator">===</span> <span class="number">0</span>) <span class="keyword">return</span> <span class="number">0</span>;
+    <span class="keyword">return</span> <span class="variable">nilai</span>.<span class="function">reduce</span>((<span class="variable">a</span>, <span class="variable">b</span>) <span class="operator">=&gt;</span> <span class="variable">a</span> + <span class="variable">b</span>, <span class="number">0</span>) / <span class="variable">nilai</span>.<span class="variable">length</span>;
+}</code></pre>
+<div class="kode-judul"><i class="fa-regular fa-file-code"></i>src/hitung.test.js</div>
+<pre><code><span class="keyword">import</span> { <span class="variable">describe</span>, <span class="variable">it</span>, <span class="variable">expect</span> } <span class="keyword">from</span> <span class="string">'vitest'</span>;
+<span class="keyword">import</span> { <span class="variable">hitungRataRata</span> } <span class="keyword">from</span> <span class="string">'./hitung.js'</span>;
+
+<span class="function">describe</span>(<span class="string">'hitungRataRata'</span>, () <span class="operator">=&gt;</span> {
+    <span class="function">it</span>(<span class="string">'menghitung rata-rata dengan benar'</span>, () <span class="operator">=&gt;</span> {
+        <span class="function">expect</span>(<span class="function">hitungRataRata</span>([<span class="number">80</span>, <span class="number">90</span>, <span class="number">70</span>])).<span class="function">toBe</span>(<span class="number">80</span>);
+    });
+
+    <span class="function">it</span>(<span class="string">'mengembalikan 0 untuk array kosong'</span>, () <span class="operator">=&gt;</span> {
+        <span class="function">expect</span>(<span class="function">hitungRataRata</span>([])).<span class="function">toBe</span>(<span class="number">0</span>);
+    });
+
+    <span class="function">it</span>(<span class="string">'menangani satu elemen'</span>, () <span class="operator">=&gt;</span> {
+        <span class="function">expect</span>(<span class="function">hitungRataRata</span>([<span class="number">100</span>])).<span class="function">toBe</span>(<span class="number">100</span>);
+    });
+});</code></pre>
+                <p>Jalankan dulu di laptop. Pipeline hanya akan menjalankan perintah yang sama, jadi kalau di laptop belum hijau, di GitHub pasti merah.</p>
+<div class="terminal"><span class="prompt">$</span> npm test
+<span class="out"> RUN  v5.1.2 /.../latihan-ci
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)</span></div>
+                <h4>Langkah 3: Push ke Repository GitHub</h4>
+                <p>Buat repository kosong bernama <code>latihan-ci</code> di GitHub (tanpa README), lalu push proyek ini. Ganti <code>&lt;username&gt;</code> dengan username GitHub kalian. File <code>package-lock.json</code> ikut ter-commit karena <code>npm ci</code> di runner membutuhkannya.</p>
+<div class="terminal"><span class="prompt">$</span> echo "node_modules" &gt; .gitignore
+<span class="prompt">$</span> git init
+<span class="prompt">$</span> git add .
+<span class="prompt">$</span> git commit -m "Proyek latihan CI"
+<span class="prompt">$</span> git branch -M main
+<span class="prompt">$</span> git remote add origin https://github.com/&lt;username&gt;/latihan-ci.git
+<span class="prompt">$</span> git push -u origin main</div>
+                <h4>Langkah 4: Tulis Workflow</h4>
+                <p>Buat folder <code>.github/workflows</code> di akar proyek (namanya harus persis begitu), lalu file <code>ci.yml</code> di dalamnya:</p>
+<div class="kode-judul"><i class="fa-regular fa-file-code"></i>.github/workflows/ci.yml</div>
+<pre><code><span class="variable">name</span>: CI
+
+<span class="variable">on</span>: [push, pull_request]
+
+<span class="variable">jobs</span>:
+  <span class="variable">test</span>:
+    <span class="variable">runs-on</span>: ubuntu-latest
+    <span class="variable">steps</span>:
+      - <span class="variable">uses</span>: actions/checkout@v7
+      - <span class="variable">uses</span>: actions/setup-node@v7
+        <span class="variable">with</span>:
+          <span class="variable">node-version</span>: 24
+          <span class="variable">cache</span>: npm
+      - <span class="variable">run</span>: npm ci
+      - <span class="variable">run</span>: npm test</code></pre>
+                <p>Penjelasan tiap bagian:</p>
+                <table>
+                    <tr><th>Baris</th><th>Fungsi</th></tr>
+                    <tr><td><code>name: CI</code></td><td>Nama yang tampil di tab Actions</td></tr>
+                    <tr><td><code>on: [push, pull_request]</code></td><td>Workflow jalan setiap push DAN setiap pull request</td></tr>
+                    <tr><td><code>runs-on: ubuntu-latest</code></td><td>Runner yang dipakai: mesin virtual Linux dari GitHub</td></tr>
+                    <tr><td><code>actions/checkout@v7</code></td><td>Mengambil kode repository ke runner. Tanpa ini runner kosong.</td></tr>
+                    <tr><td><code>actions/setup-node@v7</code></td><td>Meng-install Node.js 24; <code>cache: npm</code> menyimpan unduhan npm agar run berikutnya lebih cepat</td></tr>
+                    <tr><td><code>run: npm ci</code></td><td>Install dependency persis sesuai <code>package-lock.json</code> (Materi 1)</td></tr>
+                    <tr><td><code>run: npm test</code></td><td>Menjalankan <code>vitest run</code>. Kalau ada test gagal, langkah ini gagal dan pipeline merah.</td></tr>
+                </table>
+                <p>YAML sensitif terhadap spasi di awal baris (indentasi). Pakai spasi, bukan tab, dan jaga kelipatan dua spasi seperti contoh. Lalu push:</p>
+<div class="terminal"><span class="prompt">$</span> git add .
+<span class="prompt">$</span> git commit -m "Tambah pipeline CI"
+<span class="prompt">$</span> git push</div>
+                <h4>Langkah 5: Lihat Hasilnya di GitHub</h4>
+                <ol>
+                    <li>Buka repository di GitHub, lalu klik tab <strong>Actions</strong>.</li>
+                    <li>Workflow bernama <strong>CI</strong> muncul dengan commit "Tambah pipeline CI". Tanda kuning berarti sedang berjalan, centang hijau berarti lulus, silang merah berarti gagal.</li>
+                    <li>Klik workflow itu, lalu klik job <code>test</code>. Setiap step bisa dibuka untuk melihat log-nya, termasuk output <code>npm test</code> yang sama seperti di laptop.</li>
+                </ol>
+
+                <h4>Langkah 6: Sengaja Buat Gagal, Lalu Perbaiki</h4>
+                <p>Pipeline baru terasa gunanya saat ia menangkap kesalahan. Ubah harapan di test pertama menjadi <code>toBe(81)</code> (rata-rata 80, 90, 70 yang sebenarnya 80), commit, dan push. Pipeline akan merah di step <code>Run npm test</code>, dengan log seperti ini:</p>
+<div class="terminal"><span class="prompt">$</span> npm test
+<span class="out"> FAIL  src/hitung.test.js &gt; hitungRataRata &gt; menghitung rata-rata dengan benar
+AssertionError: expected 80 to be 81 // Object.is equality
+
+- Expected
++ Received
+
+- 81
++ 80
+
+ ❯ src/hitung.test.js:6:46
+      6|         expect(hitungRataRata([80, 90, 70])).toBe(81);
+       |                                              ^
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)</span></div>
+                <p>Baca dari atas: test mana yang gagal, apa yang diharapkan (<code>Expected</code>), apa yang didapat (<code>Received</code>), dan di baris berapa. Kembalikan ke <code>toBe(80)</code>, push lagi, dan pipeline kembali hijau. Inilah yang dimaksud indikator 7.5: membaca dan menindaklanjuti kegagalan pipeline.</p>
+
+                <h3>5.4 Menerapkan ke Repository Backend</h3>
+                <p><strong>Pakai repository backend yang sudah di-push</strong> (<code>api-mahasiswa</code>, yang juga dirilis di Pertemuan 14). Alasannya sederhana: di sanalah test unit dan test regresi keamanan (Section 4) berada. Repository frontend belum perlu CI sampai ada test untuknya.</p>
+                <p>Bedanya dengan latihan kecil tadi, backend butuh database dan Prisma. Baris yang bertanda hijau di bawah adalah tambahan dari workflow 5.3:</p>
+<div class="kode-judul"><i class="fa-regular fa-file-code"></i>.github/workflows/ci.yml (di repository backend)</div>
+<pre><code><span class="variable">name</span>: CI
+
+<span class="variable">on</span>: [push, pull_request]
+
+<span class="variable">jobs</span>:
+  <span class="variable">test</span>:
+    <span class="variable">runs-on</span>: ubuntu-latest
+<span class="tambah">    <span class="variable">env</span>:</span>
+<span class="tambah">      <span class="variable">DATABASE_URL</span>: mysql://root:root@127.0.0.1:3306/api_mahasiswa</span>
+<span class="tambah">      <span class="variable">JWT_SECRET</span>: rahasia-khusus-ci</span>
+<span class="tambah">    <span class="variable">services</span>:</span>
+<span class="tambah">      <span class="variable">mysql</span>:</span>
+<span class="tambah">        <span class="variable">image</span>: mysql:8.4</span>
+<span class="tambah">        <span class="variable">env</span>:</span>
+<span class="tambah">          <span class="variable">MYSQL_ROOT_PASSWORD</span>: root</span>
+<span class="tambah">          <span class="variable">MYSQL_DATABASE</span>: api_mahasiswa</span>
+<span class="tambah">        <span class="variable">ports</span>:</span>
+<span class="tambah">          - 3306:3306</span>
+<span class="tambah">        <span class="variable">options</span>: &gt;-</span>
+<span class="tambah">          --health-cmd="mysqladmin ping -proot"</span>
+<span class="tambah">          --health-interval=10s</span>
+<span class="tambah">          --health-timeout=5s</span>
+<span class="tambah">          --health-retries=10</span>
+    <span class="variable">steps</span>:
+      - <span class="variable">uses</span>: actions/checkout@v7
+      - <span class="variable">uses</span>: actions/setup-node@v7
+        <span class="variable">with</span>:
+          <span class="variable">node-version</span>: 24
+          <span class="variable">cache</span>: npm
+      - <span class="variable">run</span>: npm ci
+<span class="tambah">      - <span class="variable">run</span>: npm audit --audit-level=high</span>
+<span class="tambah">      - <span class="variable">run</span>: npx prisma generate</span>
+<span class="tambah">      - <span class="variable">run</span>: npx prisma migrate deploy</span>
+<span class="tambah">      - <span class="variable">run</span>: npx vitest run</span></code></pre>
+                <table>
+                    <tr><th>Tambahan</th><th>Fungsi</th></tr>
+                    <tr><td><code>env:</code> di tingkat job</td><td>Pengganti <code>.env</code> yang tidak ikut ke Git. Nilai ini hanya untuk test di runner, bukan secret sungguhan.</td></tr>
+                    <tr><td><code>services: mysql</code></td><td>Menyalakan container MySQL selama pipeline, sebagai database uji sungguhan (bukan mock). Alamatnya <code>127.0.0.1:3306</code>.</td></tr>
+                    <tr><td><code>options: --health-cmd ...</code></td><td>Membuat GitHub menunggu sampai MySQL benar-benar siap sebelum step pertama jalan</td></tr>
+                    <tr><td><code>npm audit --audit-level=high</code></td><td>Pipeline GAGAL kalau ada kerentanan tingkat tinggi (Pertemuan 10)</td></tr>
+                    <tr><td><code>npx prisma generate</code></td><td>Membuat Prisma Client; folder <code>generated/</code> tidak ada di Git (Pertemuan 14)</td></tr>
+                    <tr><td><code>npx prisma migrate deploy</code></td><td>Membuat tabel di database uji yang masih kosong, dari migrasi yang sudah ada</td></tr>
+                    <tr><td><code>npx vitest run</code></td><td>Menjalankan seluruh test, termasuk regresi keamanan</td></tr>
+                </table>
+
+                <div class="warning-box">
+                    <strong>Jangan menulis secret asli di file workflow.</strong> File itu ikut ke Git dan terbaca siapa pun yang bisa melihat repository. <code>JWT_SECRET</code> di atas sengaja nilai khusus test. Kalau suatu pipeline memang butuh nilai rahasia, simpan di <strong>Settings &rarr; Secrets and variables &rarr; Actions</strong> lalu baca dengan <code>${{ secrets.NAMA_SECRET }}</code>.
+                </div>
+
+                <p>Kalau repository kelompok kalian berisi folder <code>backend/</code> dan <code>frontend/</code> sekaligus (seperti contoh di Pertemuan 14), perintah npm harus dijalankan dari folder <code>backend</code>:</p>
+<div class="kode-judul"><i class="fa-regular fa-file-code"></i>Tambahan bila repository berisi folder backend/ dan frontend/</div>
+<pre><code><span class="variable">jobs</span>:
+  <span class="variable">test</span>:
+    <span class="variable">runs-on</span>: ubuntu-latest
+<span class="tambah">    <span class="variable">defaults</span>:</span>
+<span class="tambah">      <span class="variable">run</span>:</span>
+<span class="tambah">        <span class="variable">working-directory</span>: backend</span>
+    <span class="variable">steps</span>:
+      - <span class="variable">uses</span>: actions/checkout@v7
+      - <span class="variable">uses</span>: actions/setup-node@v7
+        <span class="variable">with</span>:
+          <span class="variable">node-version</span>: 24
+          <span class="variable">cache</span>: npm
+<span class="tambah">          <span class="variable">cache-dependency-path</span>: backend/package-lock.json</span></code></pre>
+                <div class="info-box">
+                    <strong>Ini terhubung langsung dengan Pertemuan 10:</strong> <code>npm audit</code> yang dulu dijalankan manual sekali, sekarang berjalan <strong>otomatis pada setiap perubahan</strong> sampai akhir semester &mdash; sesuai RPS Catatan D.10.
+                </div>
+
+                <h3>5.5 Badge Status di README</h3>
+                <p>GitHub menyediakan gambar status workflow yang bisa ditaruh di <code>README.md</code>, sehingga siapa pun langsung melihat apakah branch utama sedang hijau atau merah:</p>
+<pre><code>![CI](https://github.com/&lt;username&gt;/&lt;repository&gt;/actions/workflows/ci.yml/badge.svg)</code></pre>
+                <h3>5.6 Lanjutan: E2E di Pipeline</h3>
+                <p>Test E2E butuh backend dan frontend berjalan bersamaan (Section 3), jadi di runner keduanya harus dinyalakan dulu. Playwright bisa melakukannya sendiri lewat <code>webServer</code> di file konfigurasi, sehingga workflow cukup menambah beberapa langkah. Bagian ini memerlukan repository yang berisi <code>backend/</code> dan <code>frontend/</code> sekaligus, dan test login membutuhkan akun yang dibuat oleh <code>prisma db seed</code>.</p>
+<div class="kode-judul"><i class="fa-regular fa-file-code"></i>playwright.config.js</div>
+<pre><code><span class="keyword">import</span> { <span class="variable">defineConfig</span> } <span class="keyword">from</span> <span class="string">'@playwright/test'</span>;
+
+<span class="keyword">export</span> <span class="keyword">default</span> <span class="function">defineConfig</span>({
+    <span class="variable">testDir</span>: <span class="string">'e2e'</span>,
+    <span class="variable">webServer</span>: [
+        {
+            <span class="variable">command</span>: <span class="string">'npm start --prefix backend'</span>,
+            <span class="variable">url</span>: <span class="string">'http://localhost:3000/mahasiswa'</span>,
+            <span class="variable">reuseExistingServer</span>: <span class="operator">!</span><span class="variable">process</span>.<span class="variable">env</span>.<span class="variable">CI</span>,
+        },
+        {
+            <span class="variable">command</span>: <span class="string">'npm run dev --prefix frontend'</span>,
+            <span class="variable">url</span>: <span class="string">'http://localhost:5173'</span>,
+            <span class="variable">reuseExistingServer</span>: <span class="operator">!</span><span class="variable">process</span>.<span class="variable">env</span>.<span class="variable">CI</span>,
+        },
+    ],
+});</code></pre>
+<div class="kode-judul"><i class="fa-regular fa-file-code"></i>Langkah tambahan di ci.yml, sesudah vitest</div>
+<pre><code>      - <span class="variable">run</span>: npx vitest run
+<span class="tambah">      - <span class="variable">run</span>: npx prisma db seed</span>
+<span class="tambah">      - <span class="variable">run</span>: npx playwright install --with-deps chromium</span>
+<span class="tambah">      - <span class="variable">run</span>: npx playwright test</span></code></pre>
+                <div class="warning-box">
+                    <strong>Mulai dari 5.3 dan 5.4 dulu.</strong> E2E di CI paling sering gagal karena urusan di luar test: server belum siap, akun seed belum ada, atau port bentrok. Pastikan pipeline unit dan regresi keamanan sudah hijau sebelum menambahkannya, dan sesuaikan <code>url</code> serta perintah dengan struktur proyek kalian.
+                </div>
+
+                <h3>5.7 Kalau Pipeline Gagal</h3>
+                <table>
+                    <tr><th>Gejala</th><th>Penyebab yang umum</th><th>Perbaikan</th></tr>
+                    <tr><td>Tab Actions kosong, tidak ada workflow yang jalan</td><td>File tidak berada di <code>.github/workflows/</code>, atau ekstensinya bukan <code>.yml</code>/<code>.yaml</code></td><td>Periksa nama folder dan lokasi file, lalu push lagi</td></tr>
+                    <tr><td>Workflow langsung gagal, GitHub menandai ada error YAML</td><td>Indentasi salah atau memakai tab</td><td>Samakan spasi dengan contoh; satu tingkat = dua spasi</td></tr>
+                    <tr><td>Step <code>setup-node</code> mengeluh lock file tidak ditemukan</td><td><code>package-lock.json</code> belum ter-commit, padahal <code>cache: npm</code> dan <code>npm ci</code> memerlukannya</td><td><code>git add package-lock.json</code>, commit, push</td></tr>
+                    <tr><td><code>npm ci</code> gagal: <code>package.json</code> dan <code>package-lock.json</code> tidak sinkron</td><td>Dependency diubah tanpa meng-commit lock file yang baru</td><td>Jalankan <code>npm install</code> di laptop, commit <code>package-lock.json</code></td></tr>
+                    <tr><td>Error <code>Cannot find native binding</code> saat menjalankan vitest</td><td>Bug npm pada dependency opsional</td><td>Hapus <code>node_modules</code> dan <code>package-lock.json</code>, jalankan <code>npm install</code> lagi, commit lock file yang baru</td></tr>
+                    <tr><td>Lulus di laptop, gagal di runner</td><td>Variable yang biasanya di <code>.env</code> tidak ada di runner, atau tabel belum dibuat di database uji</td><td>Lengkapi blok <code>env:</code> dan pastikan <code>prisma migrate deploy</code> ada sebelum test</td></tr>
+                    <tr><td>Tidak bisa terhubung ke MySQL</td><td>Test jalan sebelum MySQL siap, atau <code>DATABASE_URL</code> memakai <code>localhost</code></td><td>Pastikan ada <code>--health-cmd</code> pada service, dan pakai <code>127.0.0.1</code></td></tr>
+                    <tr><td>Pipeline berhenti di <code>npm audit</code></td><td>Ada dependency dengan kerentanan tingkat tinggi</td><td>Baca ringkasannya, perbarui dependency yang bermasalah (<code>npm audit fix</code> untuk kasus sederhana)</td></tr>
+                </table>
             </section>
 
             <section id="batas-pengujian">
@@ -453,7 +757,7 @@ jobs:
                 </table>
 
                 <div class="warning-box">
-                    <strong>"Semua test hijau" &ne; "aplikasi bebas bug".</strong> Test hanya menjamin apa yang <strong>ditulis</strong> untuk diuji. Aspek seperti kejelasan pesan galat bagi pengguna awam, kenyamanan alur, atau kerentanan yang belum pernah terpikirkan tetap butuh <strong>penilaian manusia</strong> &mdash; termasuk tinjauan kode antar kelompok (Pertemuan 12) dan audit manual (Pertemuan 10).
+                    <strong>"Semua test hijau" &ne; "aplikasi bebas bug".</strong> Test hanya menjamin apa yang <strong>ditulis</strong> untuk diuji. Aspek seperti kejelasan pesan error bagi pengguna awam, kenyamanan alur, atau kerentanan yang belum pernah terpikirkan tetap butuh <strong>penilaian manusia</strong> &mdash; termasuk code review antar kelompok (Pertemuan 12) dan audit manual (Pertemuan 10).
                 </div>
             </section>
 
@@ -462,7 +766,7 @@ jobs:
 
                 <p>Lengkapi proyek kelompok dengan pengujian otomatis dan pipeline CI, menyatukan seluruh materi hari ini.</p>
 
-                <h3>Langkah 1 &mdash; Pasang Vitest &amp; Supertest</h3>
+                <h3>Langkah 1 &mdash; Install Vitest &amp; Supertest</h3>
                 <div class="terminal"><span class="prompt">$</span> npm install -D vitest supertest</div>
 
                 <h3>Langkah 2 &mdash; Uji Unit untuk Service</h3>
@@ -477,22 +781,22 @@ jobs:
                 <p>Tulis satu test E2E untuk alur paling penting di aplikasi kalian (login &rarr; lihat data &rarr; tambah data, mengikuti pola Section 3).</p>
 
                 <h3>Langkah 5 &mdash; Buat Pipeline CI</h3>
-                <p>Buat <code>.github/workflows/ci.yml</code> mengikuti Section 5.2, sesuaikan dengan struktur proyek kalian.</p>
+                <p>Buat <code>.github/workflows/ci.yml</code> di repository backend kelompok mengikuti Section 5.4 (latihan kecil di Section 5.3 sebaiknya sudah pernah hijau lebih dulu). Sesuaikan nama database dan struktur folder dengan proyek kalian. Test E2E di pipeline bersifat lanjutan (Section 5.6).</p>
 
                 <h3>Langkah 6 &mdash; Push dan Verifikasi</h3>
                 <div class="terminal"><span class="prompt">$</span> git add .
 <span class="prompt">$</span> git commit -m <span class="string">"Tambah pengujian otomatis dan pipeline CI"</span>
 <span class="prompt">$</span> git push</div>
-                <p>Buka tab <strong>Actions</strong> di repositori GitHub, pastikan pipeline berjalan dan seluruh langkah berhasil (centang hijau).</p>
+                <p>Buka tab <strong>Actions</strong> di repository GitHub, pastikan pipeline berjalan dan seluruh langkah berhasil (centang hijau).</p>
 
                 <div class="success-box">
-                    <strong>Selesai kalau:</strong> pipeline CI di GitHub Actions berjalan otomatis setelah push, menjalankan <code>npm audit</code>, test unit, uji regresi keamanan, dan minimal satu test E2E &mdash; semuanya lulus (atau, kalau sengaja dibuat gagal untuk latihan, kalian bisa menjelaskan mengapa).
+                    <strong>Selesai kalau:</strong> pipeline CI di GitHub Actions berjalan otomatis setelah push, menjalankan <code>npm audit</code>, test unit, dan uji regresi keamanan (E2E kalau Section 5.6 dikerjakan) &mdash; semuanya lulus (atau, kalau sengaja dibuat gagal untuk latihan, kalian bisa menjelaskan mengapa).
                 </div>
 
                 <h3>Latihan Mandiri</h3>
                 <ol>
                     <li>Sengaja rusak salah satu middleware otorisasi (hapus <code>butuhPeran</code> dari satu rute), push, dan amati pipeline CI gagal pada test regresi keamanan. Kembalikan lagi, buktikan pipeline hijau kembali.</li>
-                    <li>Tambahkan badge status CI (<em>"build passing"</em>) di README repositori.</li>
+                    <li>Tambahkan badge status CI (<em>"build passing"</em>) di README repository.</li>
                     <li>Diskusikan dalam kelompok: sebutkan satu skenario nyata yang <strong>tidak</strong> tercakup test kalian saat ini, dan mengapa itu penting (Section 6).</li>
                 </ol>
 
@@ -504,19 +808,19 @@ jobs:
             <section id="cpmk">
                 <h2>Capaian Pembelajaran (Pertemuan 13)</h2>
 
-                <p><strong>Sub-CPMK 7:</strong> Mahasiswa mampu menyusun pengujian otomatis unit, end-to-end, dan regresi keamanan, serta menjalankannya melalui pipeline integrasi berkelanjutan. <strong>[C3, C4]</strong></p>
+                <p><strong>Sub-CPMK 7:</strong> Mahasiswa mampu menyusun pengujian otomatis unit, end-to-end, dan regresi keamanan, serta menjalankannya melalui pipeline CI. <strong>[C3, C4]</strong></p>
 
                 <table>
                     <tr><th>Indikator</th><th>Deskripsi</th><th>Materi Terkait</th></tr>
                     <tr><td>7.1</td><td>Menulis pengujian unit untuk logika yang berdiri sendiri</td><td>Section 2</td></tr>
                     <tr><td>7.2</td><td>Menulis pengujian end-to-end untuk satu alur pengguna utuh</td><td>Section 3</td></tr>
                     <tr><td>7.3</td><td>Mengubah temuan keamanan Pertemuan 10 menjadi pengujian otomatis</td><td>Section 4</td></tr>
-                    <tr><td>7.4</td><td>Menyusun berkas pipeline sehingga seluruh pengujian berjalan otomatis pada setiap perubahan</td><td>Section 5</td></tr>
+                    <tr><td>7.4</td><td>Menyusun file pipeline sehingga seluruh pengujian berjalan otomatis pada setiap perubahan</td><td>Section 5</td></tr>
                     <tr><td>7.5</td><td>Membaca dan menindaklanjuti kegagalan pengujian pada pipeline</td><td>Section 7 (latihan mandiri)</td></tr>
                     <tr><td>7.6</td><td>Menjelaskan batas kemampuan pengujian otomatis</td><td>Section 6</td></tr>
                 </table>
 
-                <h3>Daftar Periksa Akhir Pertemuan</h3>
+                <h3>Checklist Akhir Pertemuan</h3>
                 <div class="info-box">
                     <ul>
                         <li>Bisa menjelaskan piramida pengujian dan alasan di baliknya</li>
@@ -540,7 +844,7 @@ jobs:
     </div>
 
     <footer>
-        <p>Pertemuan 13 &mdash; Pemrograman Web Lanjut &mdash; Pengujian Otomatis & Integrasi Berkelanjutan</p>
+        <p>Pertemuan 13 &mdash; Pemrograman Web Lanjut &mdash; Pengujian Otomatis & Continuous Integration</p>
         <p>Teknik Informatika - Universitas Mataram &copy; 2026</p>
     </footer>
 
@@ -552,7 +856,7 @@ jobs:
             if (mode === 'normal') {
                 out = 'function hitungRataRata(nilai) {\n  return nilai.reduce((a,b)=>a+b,0) / nilai.length;\n}\n\nit("kasus normal", () => {\n  expect(hitungRataRata([80, 90, 70])).toBe(80);\n});\n\n✓ PASS — (80+90+70)/3 = 80';
             } else if (mode === 'edge') {
-                out = 'it("larik kosong — kasus TEPI yang sering terlupakan", () => {\n  expect(hitungRataRata([])).toBe(0);\n});\n\n⚠️ Tanpa penanganan khusus, [].reduce(...,0) / 0 = NaN\n   bukan 0 — inilah gunanya kasus tepi diuji secara eksplisit,\n   bukan hanya kasus yang "biasanya" terjadi.';
+                out = 'it("array kosong — edge case yang sering terlupakan", () => {\n  expect(hitungRataRata([])).toBe(0);\n});\n\n⚠️ Tanpa penanganan khusus, [].reduce(...,0) / 0 = NaN\n   bukan 0 — inilah gunanya edge case diuji secara eksplisit,\n   bukan hanya kasus yang "biasanya" terjadi.';
             } else {
                 out = 'it("menolak input tanpa nama", async () => {\n  await expect(buatMahasiswa({ nim: "F1D021099" }))\n    .rejects.toThrow(AppError);\n});\n\n✓ PASS — service benar-benar throw AppError(422, ...)\n  ketika field "nama" tidak ada, sesuai Pertemuan 6.';
             }
@@ -613,9 +917,9 @@ jobs:
                     <div style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);display:flex;justify-content:center;align-items:center;z-index:99999;">
                         <div style="background:white;padding:30px;border-radius:10px;text-align:center;max-width:400px;box-shadow:0 10px 30px rgba(0,0,0,0.3);">
                             <div style="font-size:50px;margin-bottom:15px;">🚫</div>
-                            <h3 style="color:#b45309;margin-bottom:10px;">Copy Tidak Diizinkan!</h3>
+                            <h3 style="color:#0891b2;margin-bottom:10px;">Copy Tidak Diizinkan!</h3>
                             <p style="color:#555;margin-bottom:20px;">Silakan <strong>ketik manual</strong> kode tersebut untuk latihan dan pemahaman yang lebih baik.</p>
-                            <button onclick="this.closest('#copy-warning-modal').remove()" style="background:#b45309;color:white;border:none;padding:10px 30px;border-radius:5px;cursor:pointer;font-size:16px;">Mengerti</button>
+                            <button onclick="this.closest('#copy-warning-modal').remove()" style="background:#0891b2;color:white;border:none;padding:10px 30px;border-radius:5px;cursor:pointer;font-size:16px;">Mengerti</button>
                         </div>
                     </div>`;
                 document.body.appendChild(modal);
