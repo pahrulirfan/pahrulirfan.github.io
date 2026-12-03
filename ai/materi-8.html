@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Materi 8 — Particle Swarm Optimization (PSO): Optimasi dengan Kawanan Partikel</title>
+    <title>Materi 8 — Algoritma Genetika: Optimasi dengan Populasi Kromosom</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="style.css?v=20260927a">
     <style>
@@ -223,7 +223,7 @@
         .info-box ul { margin: 6px 0 0 18px; }
         .info-box details.kunci { margin-top: 8px; }
     
-        /* ---- Tambahan khusus halaman optimasi (materi-7 dan materi-8) ---- */
+        /* ---- Tambahan khusus halaman optimasi (materi-8 dan materi-9) ---- */
         .bitrow { display: inline-flex; gap: 3px; vertical-align: middle; }
         .bitrow i {
             display: inline-flex; align-items: center; justify-content: center; width: 1.7em; height: 1.7em;
@@ -254,8 +254,8 @@
     <div class="sidebar-overlay" onclick="toggleMobileMenu()"></div>
 
     <header>
-        <h1>Kecerdasan Buatan — Pertemuan 15</h1>
-        <p>Sub-CPMK8 · Particle Swarm Optimization (PSO): Persamaan Pembaruan, Parameter, dan Pelaporan Hasil</p>
+        <h1>Kecerdasan Buatan — Pertemuan 14</h1>
+        <p>Sub-CPMK8 · Algoritma Genetika (GA): Optimasi, Representasi, Operator, dan Pelaporan Hasil</p>
     </header>
 
     <div class="container">
@@ -263,12 +263,12 @@
             <h3>Daftar Materi</h3>
             <ul>
                 <li><a href="#cpmk" class="active">0. Capaian &amp; Peta</a></li>
-                <li><a href="#dari-ga">1. Dari GA ke PSO</a></li>
-                <li><a href="#persamaan">2. Persamaan Pembaruan</a></li>
-                <li><a href="#contoh">3. Contoh Hitung Tangan</a></li>
-                <li><a href="#algoritma">4. Algoritma, Parameter &amp; Kawanan</a></li>
-                <li><a href="#eksperimen">5. Eksperimen &amp; Pelaporan</a></li>
-                <li><a href="#batas">6. Batas Keberlakuan &amp; ML</a></li>
+                <li><a href="#opt">1. Persoalan Optimasi</a></li>
+                <li><a href="#dasar">2. Dasar Algoritma Genetika</a></li>
+                <li><a href="#repr">3. Representasi &amp; Kebugaran</a></li>
+                <li><a href="#operator">4. Operator Genetika</a></li>
+                <li><a href="#hitung">5. Contoh Hitung Satu Generasi</a></li>
+                <li><a href="#eksperimen">6. Parameter, Eksperimen &amp; Pelaporan</a></li>
                 <li><a href="#latihan">7. Latihan &amp; Rangkuman</a></li>
             </ul>
         </nav>
@@ -283,571 +283,689 @@
                 <h2>Capaian Pembelajaran <span class="badge">Sub-CPMK8</span></h2>
                 <div class="success-box">
                     <strong>Kemampuan Akhir yang Diharapkan:</strong>
-                    <p style="margin-top:8px;">Mahasiswa mampu <strong>menjelaskan dan menghitung gerak partikel pada PSO</strong>, menulis sendiri PSO untuk persoalan kontinu dengan Python, mengatur parameternya, lalu <strong>melaporkan hasilnya sebagai sebaran</strong> dibandingkan pencarian acak, beserta batas keberlakuannya.</p>
+                    <p style="margin-top:8px;">Mahasiswa mampu <strong>merumuskan persoalan optimasi</strong>, menjelaskan mengapa pencarian lengkap dan pencarian lokal tidak cukup, lalu <strong>menulis sendiri algoritma genetika (GA)</strong> dengan Python, menjalankannya berulang kali, dan <strong>melaporkan hasilnya sebagai sebaran</strong> beserta batas keberlakuannya.</p>
                 </div>
+
                 <div class="card-grid">
                     <div class="card card-blue">
-                        <div class="card-icon"><i class="fa-solid fa-feather-pointed"></i></div>
-                        <h4>8.5 Prinsip PSO</h4>
-                        <p>Menjelaskan partikel, posisi, kecepatan, <em>pbest</em>, dan <em>gbest</em>.</p>
+                        <div class="card-icon"><i class="fa-solid fa-bullseye"></i></div>
+                        <h4>8.1 Merumuskan Optimasi</h4>
+                        <p>Menyatakan fungsi tujuan, variabel keputusan, dan kendala.</p>
+                    </div>
+                    <div class="card card-red">
+                        <div class="card-icon"><i class="fa-solid fa-mountain"></i></div>
+                        <h4>8.2 Batas Pencarian Biasa</h4>
+                        <p>Menjelaskan mengapa pencarian lengkap tidak layak dan pencarian lokal terjebak.</p>
                     </div>
                     <div class="card card-green">
-                        <div class="card-icon"><i class="fa-solid fa-calculator"></i></div>
-                        <h4>Menghitung Pembaruan</h4>
-                        <p>Menghitung kecepatan dan posisi baru dengan tangan, satu dan dua dimensi.</p>
+                        <div class="card-icon"><i class="fa-solid fa-dna"></i></div>
+                        <h4>8.3 Kromosom &amp; Kebugaran</h4>
+                        <p>Memilih representasi solusi dan menyusun fungsi kebugaran.</p>
                     </div>
                     <div class="card card-purple">
-                        <div class="card-icon"><i class="fa-solid fa-sliders"></i></div>
-                        <h4>8.7 Parameter</h4>
-                        <p>Menganalisis pengaruh w, c1, c2, jumlah partikel, dan Vmax.</p>
+                        <div class="card-icon"><i class="fa-solid fa-shuffle"></i></div>
+                        <h4>8.4 Operator Genetika</h4>
+                        <p>Menerapkan seleksi, pindah silang, dan mutasi pada satu generasi.</p>
                     </div>
                     <div class="card card-orange">
                         <div class="card-icon"><i class="fa-solid fa-chart-simple"></i></div>
-                        <h4>8.6 Sebaran Hasil</h4>
-                        <p>Melaporkan banyak kali jalan dan pembanding pencarian acak.</p>
+                        <h4>8.6–8.7 Sebaran &amp; Parameter</h4>
+                        <p>Melaporkan hasil banyak jalan dan menganalisis pengaruh parameter.</p>
                     </div>
-                    <div class="card card-red">
+                    <div class="card card-blue">
                         <div class="card-icon"><i class="fa-solid fa-scale-balanced"></i></div>
                         <h4>8.8 Batas Keberlakuan</h4>
-                        <p>Menyatakan asumsi data dan batas kesimpulan.</p>
+                        <p>Menyatakan asumsi data dan batas kesimpulan dari solusi GA.</p>
                     </div>
                 </div>
 
                 <h3>Peta: Kita di Mana?</h3>
+                <p>Sampai pertemuan 13 kita menalar: mencari jalan, menarik kesimpulan dari aturan, dan menangani ketidakpastian. Pertemuan 14–15 membahas <strong>optimasi</strong>: mencari nilai variabel keputusan yang terbaik. Halaman ini membahas GA; halaman berikutnya membahas PSO (<em>Particle Swarm Optimization</em>).</p>
                 <div class="peta">
+                    <div><b>Minggu 1–7</b>Agen, pencarian, minimax</div>
+                    <div><b>Minggu 9–10</b>Sistem pakar berbasis aturan</div>
                     <div><b>Minggu 11</b>Ketidakpastian: CF dan Bayes</div>
                     <div><b>Minggu 12–13</b>Logika fuzzy</div>
-                    <div><b>Minggu 14</b>Algoritma genetika: kromosom, seleksi, silang, mutasi</div>
-                    <div class="now"><b>Minggu 15 — di sini</b>PSO: partikel, kecepatan, kerja sama kawanan</div>
-                    <div class="gap"><b>Proyek akhir</b>Satu komponen penalaran + satu komponen optimasi</div>
+                    <div class="now"><b>Minggu 14 — di sini</b>Optimasi: algoritma genetika (PSO di Minggu 15)</div>
                 </div>
 
-                <div class="teal-box">
+                <div class="info-box">
                     <strong><i class="fa-solid fa-circle-info"></i> Cara memakai halaman ini:</strong>
-                    <p style="margin-top:6px;">Urutan mengikuti slide <em>09. PSO v1.0</em>: dari GA ke PSO, persamaan pembaruan, contoh hitung satu dan dua dimensi, algoritma dan parameter, eksperimen dan pelaporan, batas keberlakuan, lalu latihan. Simulasi interaktif dan program Python lengkap diberi tanda <span class="tag-tambahan">Tambahan</span>. Hitung dulu dengan tangan, baru cocokkan dengan simulasi. Pertemuan ini memakai <strong>persoalan kontinu</strong>, berbeda dengan GA yang memakai pilihan 0/1.</p>
+                    <p style="margin-top:6px;">Urutan bagian mengikuti slide <em>08. Algoritma Genetika v1.0</em>: (1) persoalan optimasi, (2) dasar GA, (3) representasi dan fungsi kebugaran, (4) operator genetika, (5) contoh hitung satu generasi, (6) parameter, eksperimen, dan pelaporan hasil. Halaman ini juga memuat simulasi interaktif dan program Python lengkap; bagian tersebut diberi tanda <span class="tag-tambahan">Tambahan</span>. Hitung contoh dengan tangan dulu, baru cocokkan dengan simulasi.</p>
                 </div>
                 <div class="warning-box">
                     <strong><i class="fa-solid fa-triangle-exclamation"></i> Tentang angka percobaan:</strong>
-                    <p style="margin-top:6px;">Tabel hasil pada Bagian 5 berasal dari program Python di halaman ini (seed tetap), sama dengan tabel pada slide. Simulasi di browser memakai pembangkit bilangan acak yang berbeda, sehingga angkanya mirip tetapi tidak identik; polanya sama.</p>
+                    <p style="margin-top:6px;">Tabel hasil pada Bagian 6 berasal dari program Python di halaman ini (seed 1000 sampai 1029), sama dengan tabel pada slide. Simulasi di browser memakai pembangkit bilangan acak yang berbeda, jadi angkanya mirip tetapi tidak identik. Yang sama adalah <em>polanya</em>: mutasi sedang terbaik, tanpa mutasi atau populasi kecil bisa kalah dari tebakan acak.</p>
                 </div>
             </section>
 
 
-            <section id="dari-ga">
-                <h2>1. Dari GA ke PSO <span class="badge badge-algo">Inti</span></h2>
+            <section id="opt">
+                <h2>1. Persoalan Optimasi <span class="badge badge-algo">Inti</span></h2>
                 <nav class="mini-toc" aria-label="Isi bagian ini">
                     <span>Di bagian ini:</span>
-                    <button type="button" data-goto="g-ide">1.1 Gagasan kawanan</button>
-                    <button type="button" data-goto="g-istilah">1.2 Istilah</button>
-                    <button type="button" data-goto="g-banding">1.3 GA dan PSO</button>
-                    <button type="button" data-goto="g-siklus">1.4 Siklus PSO</button>
+                    <button type="button" data-goto="o-tiga">1.1 Tiga unsur</button>
+                    <button type="button" data-goto="o-contoh">1.2 Contoh proyek jalan</button>
+                    <button type="button" data-goto="o-lengkap">1.3 Pencarian lengkap</button>
+                    <button type="button" data-goto="o-lokal">1.4 Pencarian lokal</button>
+                    <button type="button" data-goto="o-tiga-cara">1.5 Tiga pendekatan</button>
                 </nav>
 
-                <h3 id="g-ide">1.1 Gagasan: Kawanan yang Saling Memberi Tahu</h3>
-                <p>Kennedy dan Eberhart (1995) [15] terinspirasi pergerakan kawanan burung dan ikan. Ini analogi saja: tidak ada burung sungguhan dalam algoritma, hanya titik-titik di ruang pencarian. Bayangkan sekawanan burung mencari makanan di lapangan luas:</p>
+                <h3 id="o-tiga">1.1 Optimasi: Memilih yang Terbaik</h3>
+                <p>Optimasi berarti memilih yang terbaik di antara banyak kemungkinan. Setiap persoalan optimasi dapat dinyatakan dengan tiga hal. Tugas pertama bukan memilih algoritma, melainkan menyatakan ketiganya dengan jelas.</p>
                 <div class="card-grid">
                     <div class="card card-blue">
-                        <div class="card-icon"><i class="fa-solid fa-person-walking"></i></div>
-                        <h4>Terus bergerak</h4>
-                        <p>Tiap burung punya arah dan kecepatan sendiri, dan tidak langsung berbelok total.</p>
+                        <div class="card-icon"><i class="fa-solid fa-bullseye"></i></div>
+                        <h4>Fungsi tujuan</h4>
+                        <p>Ukuran mutu yang ingin dimaksimalkan atau diminimalkan. Contoh: total manfaat, total biaya, panjang rute, galat model.</p>
                     </div>
                     <div class="card card-green">
-                        <div class="card-icon"><i class="fa-solid fa-brain"></i></div>
-                        <h4>Ingat pengalaman sendiri</h4>
-                        <p>Ia ingat tempat terbaik yang pernah ia temukan (<em>pbest</em>).</p>
+                        <div class="card-icon"><i class="fa-solid fa-sliders"></i></div>
+                        <h4>Variabel keputusan</h4>
+                        <p>Hal yang boleh kita atur untuk mengubah nilai tujuan. Contoh: proyek yang dikerjakan, urutan kunjungan, nilai parameter.</p>
                     </div>
-                    <div class="card card-orange">
-                        <div class="card-icon"><i class="fa-solid fa-users"></i></div>
-                        <h4>Lihat kawanan</h4>
-                        <p>Ia tahu tempat terbaik yang ditemukan seluruh kawanan (<em>gbest</em>).</p>
-                    </div>
-                </div>
-                <p><strong>Inti PSO:</strong> tiap partikel menyeimbangkan arah geraknya saat ini, ingatan pribadinya, dan informasi kawanan.</p>
-
-                <h3 id="g-istilah">1.2 Istilah Penting</h3>
-                <div class="tbl-wrap">
-                    <table class="small-table">
-                        <thead><tr><th>Istilah</th><th>Arti</th><th>Padanan di GA</th></tr></thead>
-                        <tbody>
-                            <tr><td>Partikel</td><td>Satu kandidat solusi yang bergerak</td><td>Kromosom</td></tr>
-                            <tr><td>Posisi <i>x</i></td><td>Nilai variabel keputusan saat ini</td><td>Isi kromosom</td></tr>
-                            <tr><td>Kecepatan <i>v</i></td><td>Perubahan posisi tiap iterasi (punya arah)</td><td>(tidak ada)</td></tr>
-                            <tr><td><i>pbest</i></td><td>Posisi terbaik yang pernah dicapai partikel itu sendiri</td><td>(tidak ada)</td></tr>
-                            <tr><td><i>gbest</i></td><td>Posisi terbaik yang pernah dicapai seluruh kawanan</td><td>Kromosom terbaik sejauh ini</td></tr>
-                            <tr><td>Kawanan (<em>swarm</em>)</td><td>Kumpulan partikel</td><td>Populasi</td></tr>
-                            <tr><td>Iterasi</td><td>Satu putaran pembaruan semua partikel</td><td>Generasi</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <h3 id="g-banding">1.3 GA dan PSO Berdampingan</h3>
-                <div class="tbl-wrap">
-                    <table class="small-table">
-                        <thead><tr><th>Aspek</th><th>GA (Pertemuan 14)</th><th>PSO (Pertemuan 15)</th></tr></thead>
-                        <tbody>
-                            <tr><td>Wujud solusi</td><td>Kromosom (di materi kita: bit 0/1)</td><td>Posisi di ruang bilangan real</td></tr>
-                            <tr><td>Cara membuat kandidat baru</td><td>Seleksi, pindah silang, mutasi</td><td>Pembaruan kecepatan, lalu posisi</td></tr>
-                            <tr><td>Ingatan</td><td>Hanya populasi saat ini (+ yang terbaik dicatat)</td><td>Tiap partikel ingat <i>pbest</i>; kawanan ingat <i>gbest</i></td></tr>
-                            <tr><td>Informasi dibagi lewat</td><td>Induk menurunkan sifat ke anak</td><td>Partikel tertarik ke <i>gbest</i></td></tr>
-                            <tr><td>Parameter utama</td><td>N, pc, pm, generasi</td><td>N, w, c1, c2, Vmax, iterasi</td></tr>
-                            <tr><td>Paling alami untuk</td><td>Pilihan diskret (pilih/tidak, urutan)</td><td>Parameter kontinu</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-                <p>Keduanya berpopulasi, acak, dan <strong>tidak menjamin optimum global</strong>. Karena itu cara melaporkannya sama: sebaran dari banyak kali jalan, pembanding pencarian acak, dan batas keberlakuan.</p>
-
-                <h3 id="g-siklus">1.4 Siklus Algoritma PSO</h3>
-                <div class="algo-steps">
-                    <div class="algo-step"><div class="step-num">1</div><div class="step-content"><strong>Inisialisasi</strong><p>Sebar partikel acak di wilayah pencarian; beri kecepatan awal kecil; <i>pbest</i> = posisi awal.</p></div></div>
-                    <div class="algo-step"><div class="step-num">2</div><div class="step-content"><strong>Evaluasi</strong><p>Hitung nilai fungsi tujuan tiap partikel; tentukan <i>gbest</i>.</p></div></div>
-                    <div class="algo-step"><div class="step-num">3</div><div class="step-content"><strong>Perbarui kecepatan</strong><p>Gabungkan inersia, tarikan ke <i>pbest</i>, dan tarikan ke <i>gbest</i>.</p></div></div>
-                    <div class="algo-step"><div class="step-num">4</div><div class="step-content"><strong>Perbarui posisi</strong><p>Geser posisi dengan kecepatan baru, jaga tetap di dalam batas wilayah.</p></div></div>
-                    <div class="algo-step"><div class="step-num">5</div><div class="step-content"><strong>Perbarui <i>pbest</i> dan <i>gbest</i></strong><p>Bila posisi baru lebih baik, simpan. Ulangi langkah 3 sampai 5 hingga iterasi habis atau hasil tidak membaik lagi.</p></div></div>
-                </div>
-            </section>
-
-
-            <section id="persamaan">
-                <h2>2. Persamaan Pembaruan <span class="badge badge-algo">Inti</span></h2>
-                <nav class="mini-toc" aria-label="Isi bagian ini">
-                    <span>Di bagian ini:</span>
-                    <button type="button" data-goto="p-rumus">2.1 Dua persamaan</button>
-                    <button type="button" data-goto="p-tiga">2.2 Tiga suku</button>
-                    <button type="button" data-goto="p-param">2.3 Arti parameter</button>
-                    <button type="button" data-goto="p-batas">2.4 Vmax dan batas</button>
-                </nav>
-
-                <h3 id="p-rumus">2.1 Dua Persamaan Saja</h3>
-                <p>Seluruh PSO bertumpu pada dua persamaan, dihitung untuk <strong>setiap dimensi</strong> setiap partikel:</p>
-                <div class="rumus">
-                    <div class="baris"><i>v</i> ← <span style="color:#c62828"><i>w</i> · <i>v</i></span> + <span style="color:#2e7d32"><i>c</i><sub>1</sub> · <i>r</i><sub>1</sub> · (<i>pbest</i> − <i>x</i>)</span> + <span style="color:#e65100"><i>c</i><sub>2</sub> · <i>r</i><sub>2</sub> · (<i>gbest</i> − <i>x</i>)</span></div>
-                    <div class="baris"><i>x</i> ← <i>x</i> + <i>v</i></div>
-                </div>
-                <p><i>r</i><sub>1</sub> dan <i>r</i><sub>2</sub> adalah bilangan acak antara 0 dan 1, diundi baru untuk tiap dimensi dan tiap iterasi.</p>
-
-                <h3 id="p-tiga">2.2 Tiga Suku, Tiga Tarikan</h3>
-                <div class="card-grid">
                     <div class="card card-red">
-                        <div class="card-icon"><i class="fa-solid fa-arrow-right"></i></div>
-                        <h4>Inersia: w · v</h4>
-                        <p>Melanjutkan arah yang sedang dituju. Menjaga gerak tetap mulus dan menjelajah.</p>
+                        <div class="card-icon"><i class="fa-solid fa-lock"></i></div>
+                        <h4>Kendala</h4>
+                        <p>Batas yang tidak boleh dilanggar oleh solusi. Contoh: anggaran, kapasitas, waktu, batas nilai parameter.</p>
+                    </div>
+                </div>
+                <div class="info-box">
+                    <strong><i class="fa-solid fa-lightbulb"></i> Coba sendiri:</strong>
+                    <p style="margin-top:6px;">Ambil satu persoalan dari kehidupan sehari-hari (jadwal kuliah, rute ke kampus, anggaran bulanan) dan isi tiga kotak di atas. Bila salah satu kotak tidak bisa diisi, persoalannya belum siap diserahkan ke algoritma apa pun.</p>
+                </div>
+
+                <h3 id="o-contoh">1.2 Contoh Kerja: Memilih Proyek Perbaikan Jalan</h3>
+                <p>Pemerintah daerah punya anggaran <strong>10 miliar</strong> dan lima usulan proyek perbaikan jalan. Tiap proyek punya biaya dan manfaat (misalnya perkiraan jumlah warga terlayani, dalam ribuan). Proyek mana yang sebaiknya dikerjakan?</p>
+                <div class="tbl-wrap">
+                    <table class="small-table">
+                        <thead><tr><th>Proyek</th><th class="num">Biaya (miliar)</th><th class="num">Manfaat</th></tr></thead>
+                        <tbody>
+                            <tr><td>A</td><td class="num">4</td><td class="num">7</td></tr>
+                            <tr><td>B</td><td class="num">3</td><td class="num">5</td></tr>
+                            <tr><td>C</td><td class="num">5</td><td class="num">9</td></tr>
+                            <tr><td>D</td><td class="num">2</td><td class="num">3</td></tr>
+                            <tr><td>E</td><td class="num">6</td><td class="num">11</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>Kalimat soal diterjemahkan satu per satu menjadi model matematis:</p>
+                <div class="rumus">
+                    <div class="baris">maksimalkan  Σ <i>manfaat</i>(<i>i</i>) × <i>x</i>(<i>i</i>)</div>
+                    <div class="baris">dengan syarat  Σ <i>biaya</i>(<i>i</i>) × <i>x</i>(<i>i</i>) ≤ 10,  <i>x</i>(<i>i</i>) ∈ {0, 1}</div>
+                </div>
+                <ul>
+                    <li><strong>Variabel keputusan:</strong> <i>x</i>(<i>i</i>) = 1 jika proyek <i>i</i> dikerjakan, 0 jika tidak.</li>
+                    <li><strong>Fungsi tujuan:</strong> total manfaat proyek yang terpilih.</li>
+                    <li><strong>Kendala:</strong> total biaya paling banyak 10 miliar.</li>
+                    <li><strong>Ruang pencarian:</strong> lima proyek, dua pilihan tiap proyek, jadi 2⁵ = 32 kombinasi.</li>
+                </ul>
+                <p>Persoalan ini dikenal sebagai <em>knapsack</em> 0/1 (soal ransel). Contoh yang kecil sengaja dipilih agar bisa dihitung dengan tangan; di Bagian 6 kita memakai versi 24 proyek.</p>
+
+                <h3 id="o-lengkap">1.3 Mengapa Tidak Dicoba Semua Saja?</h3>
+                <p>Untuk lima proyek, 32 kombinasi mudah diperiksa semuanya (<em>exhaustive search</em>). Tetapi setiap proyek tambahan <strong>menggandakan</strong> pekerjaan: n proyek berarti 2ⁿ kombinasi.</p>
+                <div class="tbl-wrap">
+                    <table class="small-table">
+                        <thead><tr><th class="num">Jumlah proyek (n)</th><th class="num">Kombinasi (2ⁿ)</th><th>Waktu pencarian lengkap</th></tr></thead>
+                        <tbody>
+                            <tr><td class="num">5</td><td class="num">32</td><td>seketika</td></tr>
+                            <tr><td class="num">20</td><td class="num">1.048.576</td><td>± 0,001 detik</td></tr>
+                            <tr><td class="num">40</td><td class="num">1,1 × 10¹²</td><td>± 18 menit</td></tr>
+                            <tr><td class="num">60</td><td class="num">1,15 × 10¹⁸</td><td>± 36,5 tahun</td></tr>
+                            <tr><td class="num">80</td><td class="num">1,2 × 10²⁴</td><td>± 38 juta tahun</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p style="font-size:0.85em;color:#607d8b;">Asumsi: komputer menilai 10⁹ kombinasi per detik. Untuk Python angka ini sangat murah hati; kenyataannya jauh lebih lambat.</p>
+
+                <h3 id="o-lokal">1.4 Pencarian Lokal: Naik Bukit (Hill Climbing)</h3>
+                <p>Alternatif yang murah adalah <strong>pencarian lokal</strong> (pengulangan dari informed search, Materi 3–6): mulai dari satu solusi, lihat tetangganya, pindah bila lebih baik.</p>
+                <div class="flow-row">
+                    <div class="flow-box"><b>1. Mulai</b><small>Pilih satu solusi acak.</small></div><div class="flow-arrow">→</div>
+                    <div class="flow-box"><b>2. Tetangga</b><small>Ubah satu keputusan, misalnya balik satu bit.</small></div><div class="flow-arrow">→</div>
+                    <div class="flow-box"><b>3. Pindah</b><small>Pindah ke tetangga terbaik bila nilainya lebih baik.</small></div><div class="flow-arrow">→</div>
+                    <div class="flow-box"><b>4. Berhenti</b><small>Berhenti bila tidak ada tetangga yang lebih baik.</small></div>
+                </div>
+                <p>Kelebihannya sederhana dan cepat. Kelemahannya: ia hanya melihat sekitar posisinya, sehingga <strong>bisa berhenti di puncak yang bukan tertinggi</strong>.</p>
+                <figure class="fig">
+                    <svg viewBox="0 0 640 270" role="img" aria-label="Fungsi dua puncak: puncak kecil di x = 2,5 dan puncak tertinggi di x = 7"><line x1="44.0" x2="44.0" y1="14" y2="234" stroke="#eceff1"/><text x="44.0" y="254" text-anchor="middle" font-size="12" fill="#607d8b">0</text><line x1="160.4" x2="160.4" y1="14" y2="234" stroke="#eceff1"/><text x="160.4" y="254" text-anchor="middle" font-size="12" fill="#607d8b">2</text><line x1="276.8" x2="276.8" y1="14" y2="234" stroke="#eceff1"/><text x="276.8" y="254" text-anchor="middle" font-size="12" fill="#607d8b">4</text><line x1="393.2" x2="393.2" y1="14" y2="234" stroke="#eceff1"/><text x="393.2" y="254" text-anchor="middle" font-size="12" fill="#607d8b">6</text><line x1="509.6" x2="509.6" y1="14" y2="234" stroke="#eceff1"/><text x="509.6" y="254" text-anchor="middle" font-size="12" fill="#607d8b">8</text><line x1="626.0" x2="626.0" y1="14" y2="234" stroke="#eceff1"/><text x="626.0" y="254" text-anchor="middle" font-size="12" fill="#607d8b">10</text><line x1="44" x2="626" y1="234.0" y2="234.0" stroke="#eceff1"/><text x="38" y="238.0" text-anchor="end" font-size="12" fill="#607d8b">0</text><line x1="44" x2="626" y1="179.0" y2="179.0" stroke="#eceff1"/><text x="38" y="183.0" text-anchor="end" font-size="12" fill="#607d8b">3</text><line x1="44" x2="626" y1="124.0" y2="124.0" stroke="#eceff1"/><text x="38" y="128.0" text-anchor="end" font-size="12" fill="#607d8b">6</text><line x1="44" x2="626" y1="69.0" y2="69.0" stroke="#eceff1"/><text x="38" y="73.0" text-anchor="end" font-size="12" fill="#607d8b">9</text><line x1="44" x2="626" y1="14.0" y2="14.0" stroke="#eceff1"/><text x="38" y="18.0" text-anchor="end" font-size="12" fill="#607d8b">12</text><polyline fill="none" stroke="#546e7a" stroke-width="2.6" stroke-linejoin="round" points="44.0,224.8 73.1,224.1 102.2,218.2 131.3,193.3 160.4,144.3 189.5,114.8 218.6,144.3 247.7,193.3 276.8,218.1 305.9,223.0 335.0,218.2 364.1,196.8 393.2,145.1 422.3,76.0 451.4,41.5 480.5,76.0 509.6,145.1 538.7,196.8 567.8,218.2 596.9,223.9 626.0,224.7"/><circle cx="189.5" cy="114.8" r="7" fill="#e65100" stroke="#fff" stroke-width="2"/><text x="189.5" y="102.8" font-size="12.5" font-weight="700" fill="#e65100" text-anchor="middle">optimum lokal</text><circle cx="451.4" cy="41.5" r="7" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="451.4" y="29.5" font-size="12.5" font-weight="700" fill="#2e7d32" text-anchor="middle">optimum global</text><circle cx="102.2" cy="218.2" r="6" fill="#1565c0" stroke="#fff" stroke-width="2"/><text x="102.2" y="207.2" font-size="12" font-weight="700" fill="#1565c0" text-anchor="middle">mulai (x = 1)</text><path d="M110.9,210.2 Q148.8,179.0 183.7,124.0" fill="none" stroke="#1565c0" stroke-width="2.4" stroke-dasharray="5 4"/></svg>
+                    <figcaption>Fungsi ilustrasi dua puncak. Dari x = 1, tetangga terbaik selalu mengarah ke puncak kecil di sekitar x = 2,5 (optimum lokal), dan pencarian berhenti di sana. Puncak tertinggi di sekitar x = 7 (optimum global) tidak terlihat dari x = 1. Jalan keluarnya: banyak titik awal sekaligus.</figcaption>
+                </figure>
+
+                <h3 id="o-tiga-cara">1.5 Tiga Pendekatan dan Kelemahannya</h3>
+                <div class="tbl-wrap">
+                    <table class="small-table">
+                        <thead><tr><th>Pendekatan</th><th>Kandidat yang dijaga</th><th>Kelebihan</th><th>Kelemahan</th></tr></thead>
+                        <tbody>
+                            <tr><td>Pencarian lengkap</td><td>Semua kombinasi</td><td>Pasti menemukan optimum</td><td>Mustahil untuk n besar</td></tr>
+                            <tr><td>Pencarian lokal</td><td>Satu solusi</td><td>Cepat dan sederhana</td><td>Terjebak di optimum lokal</td></tr>
+                            <tr><td>Berpopulasi (GA, PSO)</td><td>Banyak solusi sekaligus</td><td>Menjelajah banyak daerah, biaya terkendali</td><td>Tanpa jaminan optimum, hasil berbeda tiap jalan</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="info-box">
+                    <strong><i class="fa-solid fa-lightbulb"></i> Karena itu:</strong>
+                    <p style="margin-top:6px;">Hasil metode berpopulasi harus dilaporkan dari <strong>beberapa kali jalan</strong>, bukan dari satu kali jalan. Inilah tema yang akan kembali di Bagian 6.</p>
+                </div>
+            </section>
+
+
+            <section id="dasar">
+                <h2>2. Dasar Algoritma Genetika <span class="badge badge-algo">Inti</span></h2>
+                <nav class="mini-toc" aria-label="Isi bagian ini">
+                    <span>Di bagian ini:</span>
+                    <button type="button" data-goto="d-gagasan">2.1 Gagasan</button>
+                    <button type="button" data-goto="d-istilah">2.2 Istilah</button>
+                    <button type="button" data-goto="d-siklus">2.3 Siklus</button>
+                    <button type="button" data-goto="d-kerangka">2.4 Kerangka Python</button>
+                </nav>
+
+                <h3 id="d-gagasan">2.1 Gagasan: Meniru Seleksi Alam</h3>
+                <p>GA meminjam gagasan evolusi: yang bugar bertahan dan menurunkan sifatnya (Simon, 2013 [9]). Ini analogi saja, bukan simulasi biologi yang sebenarnya. Cukup tiga ide:</p>
+                <div class="card-grid">
+                    <div class="card card-blue">
+                        <div class="card-icon"><i class="fa-solid fa-ranking-star"></i></div>
+                        <h4>Seleksi</h4>
+                        <p>Individu yang lebih bugar lebih sering terpilih menjadi induk generasi berikutnya.</p>
                     </div>
                     <div class="card card-green">
-                        <div class="card-icon"><i class="fa-solid fa-brain"></i></div>
-                        <h4>Kognitif: c1 · r1 · (pbest − x)</h4>
-                        <p>Tertarik kembali ke tempat terbaik milik sendiri. Ingatan pribadi.</p>
+                        <div class="card-icon"><i class="fa-solid fa-code-merge"></i></div>
+                        <h4>Pindah silang</h4>
+                        <p>Dua induk menukar sebagian sifatnya sehingga lahir anak dengan kombinasi baru.</p>
                     </div>
                     <div class="card card-orange">
-                        <div class="card-icon"><i class="fa-solid fa-users"></i></div>
-                        <h4>Sosial: c2 · r2 · (gbest − x)</h4>
-                        <p>Tertarik ke tempat terbaik seluruh kawanan. Informasi bersama.</p>
+                        <div class="card-icon"><i class="fa-solid fa-bolt"></i></div>
+                        <h4>Mutasi</h4>
+                        <p>Sesekali satu sifat berubah acak, menjaga keragaman dan membuka arah baru.</p>
                     </div>
                 </div>
-                <div class="info-box">
-                    <strong><i class="fa-solid fa-lightbulb"></i> Perhatikan selisihnya:</strong>
-                    <p style="margin-top:6px;">Tarikan sebanding dengan <em>jarak</em> ke target. Makin jauh dari <i>pbest</i> atau <i>gbest</i>, makin kuat tarikannya; di posisi <i>pbest</i> itu sendiri, tarikan kognitifnya nol.</p>
-                </div>
+                <p><strong>Intinya:</strong> banyak kandidat sekaligus, yang baik lebih sering dipertahankan, dan variasi dibuat secara acak.</p>
 
-                <h3 id="p-param">2.3 Arti Parameter</h3>
+                <h3 id="d-istilah">2.2 Istilah Penting dan Padanannya</h3>
                 <div class="tbl-wrap">
                     <table class="small-table">
-                        <thead><tr><th>Parameter</th><th>Nilai awal yang umum</th><th>Pengaruh</th></tr></thead>
+                        <thead><tr><th>Istilah</th><th>Arti dalam optimasi</th><th>Contoh pada proyek jalan</th></tr></thead>
                         <tbody>
-                            <tr><td><i>w</i> (inersia)</td><td>0,4 sampai 0,9</td><td>Besar: menjelajah luas tetapi sulit menetap. Kecil: cepat menetap tetapi mudah terjebak.</td></tr>
-                            <tr><td><i>c</i><sub>1</sub> (kognitif)</td><td>1,5 sampai 2</td><td>Besar: partikel mengandalkan pengalaman sendiri.</td></tr>
-                            <tr><td><i>c</i><sub>2</sub> (sosial)</td><td>1,5 sampai 2</td><td>Besar: partikel cepat berkumpul ke <i>gbest</i>.</td></tr>
-                            <tr><td>Jumlah partikel <i>N</i></td><td>20 sampai 50</td><td>Makin banyak, makin luas jelajahnya, tetapi evaluasi makin banyak.</td></tr>
-                            <tr><td>Iterasi <i>T</i></td><td>Menurut anggaran</td><td>Evaluasi total = N × (T + 1).</td></tr>
+                            <tr><td>Gen</td><td>Satu keputusan</td><td>Proyek C dikerjakan atau tidak</td></tr>
+                            <tr><td>Kromosom</td><td>Satu solusi calon</td><td>10100 (A dan C dikerjakan)</td></tr>
+                            <tr><td>Populasi</td><td>Kumpulan kromosom</td><td>4 kromosom pada satu generasi</td></tr>
+                            <tr><td>Kebugaran (<em>fitness</em>)</td><td>Nilai mutu kromosom</td><td>Total manfaat bila biaya ≤ 10</td></tr>
+                            <tr><td>Generasi</td><td>Satu putaran algoritma</td><td>Dari populasi ke populasi berikutnya</td></tr>
+                            <tr><td>Induk dan anak</td><td>Kromosom sebelum dan sesudah operator</td><td>Dua induk menghasilkan dua anak</td></tr>
                         </tbody>
                     </table>
                 </div>
 
-                <h3 id="p-batas">2.4 Batas Kecepatan dan Batas Wilayah</h3>
-                <ul>
-                    <li><strong>Vmax:</strong> bila |v| melebihi Vmax, potong menjadi Vmax. Umumnya 10 sampai 20 persen dari lebar rentang variabel. Mencegah partikel meloncat jauh melewati optimum.</li>
-                    <li><strong>Batas wilayah:</strong> posisi di luar rentang yang diizinkan dijepit ke batas.</li>
-                </ul>
-                <p>Urutannya: hitung kecepatan, potong dengan Vmax, geser posisi, jepit ke batas wilayah. Pada eksperimen Bagian 5 dipakai Vmax 20 persen dari lebar rentang.</p>
-            </section>
-
-
-            <section id="contoh">
-                <h2>3. Contoh Hitung Tangan <span class="badge badge-algo">Inti</span></h2>
-                <nav class="mini-toc" aria-label="Isi bagian ini">
-                    <span>Di bagian ini:</span>
-                    <button type="button" data-goto="c-1d">3.1 Satu dimensi</button>
-                    <button type="button" data-goto="c-sim1d">3.2 Coba sendiri <span class="tag-tambahan">Tambahan</span></button>
-                    <button type="button" data-goto="c-2d">3.3 Dua dimensi: pupuk</button>
-                    <button type="button" data-goto="c-vek">3.4 Tiga tarikan <span class="tag-tambahan">Tambahan</span></button>
-                </nav>
-
-                <h3 id="c-1d">3.1 Satu Dimensi: Mencari Puncak f(x) = 20 − (x − 4)²</h3>
-                <p>Kita <strong>memaksimalkan</strong> f(x) = 20 − (x − 4)²; puncaknya di x = 4 dengan nilai 20 (kita pura-pura tidak tahu). Tiga partikel di x = 1, 6, 9 dengan kecepatan awal 1, −1, −2. Parameter: w = 0,5; c1 = c2 = 2. <i>pbest</i> awal = posisi awal, dan <i>gbest</i> awal adalah partikel terbaik: f(1) = 11, f(6) = 16, f(9) = −5, jadi <i>gbest</i> = 6.</p>
-                <p>Bilangan acak sengaja ditetapkan agar hitungannya bisa dicocokkan: iterasi 1 memakai (r1, r2) = (0,5; 0,3) untuk P1 dan P2, (0,5; 0,6) untuk P3; iterasi 2 memakai (0,5; 0,4) untuk semuanya. Pada contoh tangan ini <i>gbest</i> diperbarui di akhir setiap iterasi.</p>
-                <div class="info-box">
-                    <strong><i class="fa-solid fa-calculator"></i> Satu partikel, selangkah demi selangkah (P1, iterasi 1)</strong>
-                    <p style="margin-top:6px;">v = 0,5 × 1 + 2 × 0,5 × (1 − 1) + 2 × 0,3 × (6 − 1) = 0,5 + 0 + 3,0 = <strong>3,5</strong>. Tarikan kognitif nol karena <i>pbest</i> sama dengan posisinya sendiri. Lalu x = 1 + 3,5 = <strong>4,5</strong> dan f(4,5) = 19,75, jauh lebih baik dari f(1) = 11.</p>
-                </div>
-                <p><strong>Iterasi 1</strong></p><div class="tbl-wrap"><table class="small-table"><thead><tr><th>Partikel</th><th class="num">x</th><th class="num">v</th><th class="num">pbest</th><th class="num">gbest</th><th class="num">r1 / r2</th><th class="num">v baru</th><th class="num">x baru</th><th class="num">f(x baru)</th></tr></thead><tbody><tr><td>P1</td><td class="num">1,00</td><td class="num">1,00</td><td class="num">1,00</td><td class="num">6,00</td><td class="num">0,5 / 0,3</td><td class="num">3,50</td><td class="num"><b>4,50</b></td><td class="num">19,75</td></tr><tr><td>P2</td><td class="num">6,00</td><td class="num">−1,00</td><td class="num">6,00</td><td class="num">6,00</td><td class="num">0,5 / 0,3</td><td class="num">−0,50</td><td class="num"><b>5,50</b></td><td class="num">17,75</td></tr><tr><td>P3</td><td class="num">9,00</td><td class="num">−2,00</td><td class="num">9,00</td><td class="num">6,00</td><td class="num">0,5 / 0,6</td><td class="num">−4,60</td><td class="num"><b>4,40</b></td><td class="num">19,84</td></tr></tbody></table></div><p><strong>Iterasi 2</strong></p><div class="tbl-wrap"><table class="small-table"><thead><tr><th>Partikel</th><th class="num">x</th><th class="num">v</th><th class="num">pbest</th><th class="num">gbest</th><th class="num">r1 / r2</th><th class="num">v baru</th><th class="num">x baru</th><th class="num">f(x baru)</th></tr></thead><tbody><tr><td>P1</td><td class="num">4,50</td><td class="num">3,50</td><td class="num">4,50</td><td class="num">4,40</td><td class="num">0,5 / 0,4</td><td class="num">1,67</td><td class="num"><b>6,17</b></td><td class="num">15,29</td></tr><tr><td>P2</td><td class="num">5,50</td><td class="num">−0,50</td><td class="num">5,50</td><td class="num">4,40</td><td class="num">0,5 / 0,4</td><td class="num">−1,13</td><td class="num"><b>4,37</b></td><td class="num">19,86</td></tr><tr><td>P3</td><td class="num">4,40</td><td class="num">−4,60</td><td class="num">4,40</td><td class="num">4,40</td><td class="num">0,5 / 0,4</td><td class="num">−2,30</td><td class="num"><b>2,10</b></td><td class="num">16,39</td></tr></tbody></table></div>
-                <p><strong>Terbaca:</strong> setelah iterasi 1, ketiga partikel berkumpul di sekitar x = 4,4 sampai 5,5 dan <i>gbest</i> berpindah dari 6 ke 4,4 (f = 19,84). Pada iterasi 2 sebagian partikel melampaui puncak (P1 ke 6,17; P3 ke 2,1) karena kecepatannya masih besar, lalu akan ditarik kembali. <i>gbest</i> menjadi 4,37 (f = 19,86). Tidak ada yang berjalan lurus ke puncak: partikel berayun mengelilinginya, dan ayunannya mengecil.</p>
-
-                <h3 id="c-sim1d">3.2 Coba Sendiri: Simulasi Satu Dimensi <span class="tag-tambahan">Tambahan</span></h3>
-                <p>Geser iterasi k dan ubah w, c1, c2. Pada setelan awal (w = 0,5; c1 = c2 = 2) hasilnya harus sama dengan tabel di atas. Perhatikan apa yang berubah pada tiap suku bila w dibuat 0 atau 1.</p>
-                <div data-viz="pso-1d"></div>
-
-                <h3 id="c-2d">3.3 Dua Dimensi: Takaran Pupuk</h3>
-                <p>Kini ada dua variabel keputusan: takaran pupuk nitrogen N dan fosfor P (kg/ha). Hasil panen dimodelkan dengan fungsi buatan (data sintetis):</p>
-                <div class="rumus">
-                    <div class="baris"><i>y</i>(<i>N</i>, <i>P</i>) = 20 + 0,8<i>N</i> − 0,004<i>N</i>² + 0,6<i>P</i> − 0,006<i>P</i>²</div>
-                    <div class="baris">optimum di (<i>N</i>, <i>P</i>) = (100, 50) dengan <i>y</i> = 75 <span class="ket">(tidak diketahui oleh partikel)</span></div>
-                </div>
-                <p>Satu partikel A berada di (60, 30) dengan kecepatan (12, 6). <i>pbest</i> A = (70, 35) dengan y = 70,05, dan <i>gbest</i> kawanan = (80, 40) dengan y = 72,8. Parameter: w = 0,7; c1 = c2 = 1,5. Bilangan acak: untuk N, r1 = 0,4 dan r2 = 0,5; untuk P, r1 = 0,6 dan r2 = 0,2.</p>
-                <div class="tbl-wrap">
-                    <table class="small-table">
-                        <thead><tr><th>Dimensi</th><th>Inersia</th><th>Kognitif</th><th>Sosial</th><th class="num">v baru</th><th class="num">x baru</th></tr></thead>
-                        <tbody>
-                            <tr><td>N</td><td>0,7 × 12 = 8,4</td><td>1,5 × 0,4 × (70 − 60) = 6,0</td><td>1,5 × 0,5 × (80 − 60) = 15,0</td><td class="num"><b>29,4</b></td><td class="num">60 + 29,4 = <b>89,4</b></td></tr>
-                            <tr><td>P</td><td>0,7 × 6 = 4,2</td><td>1,5 × 0,6 × (35 − 30) = 4,5</td><td>1,5 × 0,2 × (40 − 30) = 3,0</td><td class="num"><b>11,7</b></td><td class="num">30 + 11,7 = <b>41,7</b></td></tr>
-                        </tbody>
-                    </table>
-                </div>
-                <p>Posisi baru (89,4; 41,7) memberi y ≈ 74,14, naik dari y(60, 30) = 20 + 48 − 14,4 + 18 − 5,4 = 66,2 dan lebih baik daripada <i>gbest</i> lama (72,8). Jadi <i>gbest</i> kawanan akan diperbarui ke posisi ini, dan <i>pbest</i> A juga (70,05 → 74,14).</p>
-                <div class="info-box">
-                    <strong><i class="fa-solid fa-lightbulb"></i> Cek Vmax</strong>
-                    <p style="margin-top:6px;">Bila Vmax untuk N = 30 dan untuk P = 16 (20 persen rentang), maka v = (29,4; 11,7) masih di dalam batas, sehingga tidak dipotong.</p>
-                </div>
-
-                <h3 id="c-vek">3.4 Tiga Tarikan Terlihat sebagai Panah <span class="tag-tambahan">Tambahan</span></h3>
-                <p>Posisi baru adalah hasil menjumlahkan tiga panah (inersia, kognitif, sosial) yang disambung ujung ke pangkal. Garis elips adalah kontur hasil panen; optimum ada di pusatnya. Ubah r untuk melihat panah kognitif dan sosial memendek atau memanjang.</p>
-                <div data-viz="pso-vektor"></div>
-            </section>
-
-
-            <section id="algoritma">
-                <h2>4. Algoritma, Parameter &amp; Kawanan <span class="badge badge-algo">Inti</span></h2>
-                <nav class="mini-toc" aria-label="Isi bagian ini">
-                    <span>Di bagian ini:</span>
-                    <button type="button" data-goto="a-kode">4.1 Kerangka</button>
-                    <button type="button" data-goto="a-rast">4.2 Fungsi uji Rastrigin</button>
-                    <button type="button" data-goto="a-swarm">4.3 Lihat kawanan <span class="tag-tambahan">Tambahan</span></button>
-                    <button type="button" data-goto="a-kasus">4.4 Pengaruh parameter</button>
-                </nav>
-
-                <h3 id="a-kode">4.1 Kerangka Algoritma dalam Python</h3>
-                <p>Sesuai RPS, algoritma <strong>ditulis sendiri</strong>. Kerangka ini memakai satu dimensi agar pendek; versi dua dimensi lengkap ada di Bagian 5.6. Perhatikan: kecepatan dihitung per dimensi, dipotong Vmax, lalu posisi dijepit ke batas.</p>
-<pre><code><span class="cm"># satu dimensi, memaksimalkan f; X, V, PB, PF adalah daftar milik tiap partikel</span>
-<span class="kw">for</span> t <span class="kw">in</span> range(T):
-    <span class="kw">for</span> i <span class="kw">in</span> range(N):
-        r1, r2 = random(), random()
-        V[i] = w * V[i] + c1 * r1 * (PB[i] - X[i]) + c2 * r2 * (GB - X[i])
-        V[i] = max(-vmax, min(vmax, V[i]))             <span class="cm"># potong dengan Vmax</span>
-        X[i] = max(bawah, min(atas, X[i] + V[i]))      <span class="cm"># geser dan jepit ke batas</span>
-        <span class="kw">if</span> f(X[i]) &gt; PF[i]:                            <span class="cm"># pbest diperbarui</span>
-            PF[i], PB[i] = f(X[i]), X[i]
-        <span class="kw">if</span> f(X[i]) &gt; f(GB):                            <span class="cm"># gbest diperbarui</span>
-            GB = X[i]</code></pre>
-                <div class="info-box">
-                    <strong><i class="fa-solid fa-circle-info"></i> Kapan <i>gbest</i> diperbarui?</strong>
-                    <p style="margin-top:6px;">Ada dua pilihan yang sama-sama sah. <em>Sinkron</em>: <i>gbest</i> diperbarui setelah semua partikel selesai bergerak pada iterasi itu (dipakai pada contoh tangan). <em>Segera</em> (asinkron): <i>gbest</i> langsung diperbarui begitu ada partikel yang lebih baik (dipakai pada program Bagian 5.6 dan percobaannya). Sebutkan pilihan Anda pada laporan, karena angkanya sedikit berbeda.</p>
-                </div>
-
-                <h3 id="a-rast">4.2 Fungsi Uji: Rastrigin dua Dimensi</h3>
-                <p>Untuk percobaan kita pakai fungsi uji standar yang <strong>sengaja sulit</strong>: banyak lembah palsu (optimum lokal) dan satu lembah terdalam. Tujuannya <em>meminimalkan</em> f.</p>
-                <div class="rumus">
-                    <div class="baris"><i>f</i>(<i>x</i>, <i>y</i>) = 20 + <i>x</i>² − 10 cos(2π<i>x</i>) + <i>y</i>² − 10 cos(2π<i>y</i>)</div>
-                    <div class="baris">wilayah: −5,12 ≤ <i>x</i>, <i>y</i> ≤ 5,12 <span class="ket">minimum global f = 0 di (0, 0); lembah palsu di sekitar bilangan bulat, nilai sekitar 1, 2, 4, ...</span></div>
-                </div>
-                <p>Hill climbing dari satu titik awal hampir pasti berhenti di salah satu lembah palsu. Kawanan yang saling memberi tahu punya peluang lebih baik menemukan lembah terdalam.</p>
-
-                <h3 id="a-swarm">4.3 Lihat Kawanan Bergerak <span class="tag-tambahan">Tambahan</span></h3>
-                <p>Peta warna adalah nilai f: biru tua = rendah (bagus), terang = tinggi. Tekan “Langkah” atau “Jalankan”. Amati: awalnya tersebar, lalu terkumpul. Coba setelan di bawah ini.</p>
-                <div data-viz="pso-swarm"></div>
+                <h3 id="d-siklus">2.3 Siklus Algoritma Genetika</h3>
                 <div class="algo-steps">
-                    <div class="algo-step"><div class="step-num">1</div><div class="step-content"><strong>w = 0,9 dan jalankan.</strong><p>Gerak lebih lama berayun; kawanan sulit menetap.</p></div></div>
-                    <div class="algo-step"><div class="step-num">2</div><div class="step-content"><strong>c1 = 2,5 dan c2 = 0.</strong><p>Tidak ada informasi bersama: tiap partikel mencari sendiri-sendiri dan sering berhenti di lembah palsu.</p></div></div>
-                    <div class="algo-step"><div class="step-num">3</div><div class="step-content"><strong>c1 = 0 dan c2 = 2,5.</strong><p>Semua hanya mengejar <i>gbest</i>: cepat berkumpul, tetapi tergantung pada <i>gbest</i> yang kebetulan bagus.</p></div></div>
-                    <div class="algo-step"><div class="step-num">4</div><div class="step-content"><strong>N = 5, lalu “Seed berikutnya” beberapa kali.</strong><p>Kawanan kecil sering salah lembah, dan hasilnya sangat bervariasi antar-seed. Satu kali jalan tidak cukup untuk menyimpulkan apa pun.</p></div></div>
+                    <div class="algo-step"><div class="step-num">1</div><div class="step-content"><strong>Inisialisasi</strong><p>Bangkitkan populasi awal secara acak.</p></div></div>
+                    <div class="algo-step"><div class="step-num">2</div><div class="step-content"><strong>Kebugaran</strong><p>Hitung nilai tiap kromosom.</p></div></div>
+                    <div class="algo-step"><div class="step-num">3</div><div class="step-content"><strong>Seleksi</strong><p>Pilih induk; yang bugar lebih sering terpilih.</p></div></div>
+                    <div class="algo-step"><div class="step-num">4</div><div class="step-content"><strong>Silang dan mutasi</strong><p>Buat anak dari induk, lalu ubah sedikit.</p></div></div>
+                    <div class="algo-step"><div class="step-num">5</div><div class="step-content"><strong>Generasi baru</strong><p>Anak menggantikan populasi lama. Ulangi langkah 2 sampai 5 hingga kriteria berhenti terpenuhi (jumlah generasi, atau kebugaran tidak membaik lagi). Keluaran: kromosom terbaik yang pernah ditemukan.</p></div></div>
                 </div>
 
-                <h3 id="a-kasus">4.4 Pengaruh Tiap Parameter</h3>
+                <h3 id="d-kerangka">2.4 Kerangka Algoritma dalam Python</h3>
+                <p>Sesuai RPS, algoritmanya <strong>ditulis sendiri</strong>. Kerangka berikut sengaja memakai fungsi yang belum ditulis (<code>kebugaran</code>, <code>seleksi</code>, <code>silang</code>, <code>mutasi</code>); isinya diisi pada Bagian 3 sampai 5, dan program lengkapnya ada di Bagian 6.</p>
+<pre><code>populasi = [acak() <span class="kw">for</span> _ <span class="kw">in</span> range(N)]
+terbaik = populasi[<span class="nm">0</span>]
+<span class="kw">for</span> gen <span class="kw">in</span> range(G):
+    f = [kebugaran(k) <span class="kw">for</span> k <span class="kw">in</span> populasi]
+    terbaik = max(populasi + [terbaik], key=kebugaran)
+    induk = [seleksi(populasi, f) <span class="kw">for</span> _ <span class="kw">in</span> range(N)]
+    anak = []
+    <span class="kw">for</span> a, b <span class="kw">in</span> zip(induk[<span class="nm">0</span>::<span class="nm">2</span>], induk[<span class="nm">1</span>::<span class="nm">2</span>]):
+        <span class="kw">if</span> random() &lt; pc:
+            a, b = silang(a, b)
+        anak += [mutasi(a, pm), mutasi(b, pm)]
+    populasi = anak</code></pre>
                 <div class="tbl-wrap">
                     <table class="small-table">
-                        <thead><tr><th>Parameter</th><th>Terlalu kecil</th><th>Terlalu besar</th></tr></thead>
+                        <thead><tr><th>Parameter</th><th>Arti</th></tr></thead>
                         <tbody>
-                            <tr><td><i>w</i></td><td>Cepat menetap, mudah terjebak lembah palsu</td><td>Berayun terlalu lama, lambat konvergen</td></tr>
-                            <tr><td><i>c</i><sub>1</sub></td><td>Partikel kurang mengandalkan pengalamannya</td><td>Tiap partikel jalan sendiri-sendiri</td></tr>
-                            <tr><td><i>c</i><sub>2</sub></td><td>Kawanan kurang kompak</td><td>Cepat berkumpul tetapi bisa terlalu dini (<em>premature convergence</em>)</td></tr>
-                            <tr><td><i>N</i></td><td>Jelajah sempit, mudah salah lembah</td><td>Evaluasi banyak</td></tr>
+                            <tr><td><code>N</code></td><td>ukuran populasi</td></tr>
+                            <tr><td><code>G</code></td><td>jumlah generasi</td></tr>
+                            <tr><td><code>pc</code></td><td>peluang pindah silang</td></tr>
+                            <tr><td><code>pm</code></td><td>peluang mutasi per gen</td></tr>
                         </tbody>
                     </table>
+                </div>
+            </section>
+
+
+            <section id="repr">
+                <h2>3. Representasi &amp; Fungsi Kebugaran <span class="badge badge-algo">Inti</span></h2>
+                <nav class="mini-toc" aria-label="Isi bagian ini">
+                    <span>Di bagian ini:</span>
+                    <button type="button" data-goto="r-biner">3.1 Representasi biner</button>
+                    <button type="button" data-goto="r-lain">3.2 Representasi lain</button>
+                    <button type="button" data-goto="r-coba">3.3 Coba kromosom <span class="tag-tambahan">Tambahan</span></button>
+                    <button type="button" data-goto="r-fitness">3.4 Fungsi kebugaran</button>
+                    <button type="button" data-goto="r-kendala">3.5 Menangani kendala</button>
+                </nav>
+
+                <h3 id="r-biner">3.1 Representasi Biner: Satu Bit per Proyek</h3>
+                <p>Langkah pertama GA adalah mengubah persoalan menjadi <strong>kromosom</strong> yang bisa diacak, ditukar, dan dinilai. Pada proyek jalan, satu bit mewakili satu proyek:</p>
+                <div class="sil-row"><b>Proyek</b> <span class="bitrow "><i class="bA">A</i><i class="bB">B</i><i class="bC">C</i><i class="bD">D</i><i class="bE">E</i></span></div>
+                <div class="sil-row"><b>Kromosom</b> <span class="bitrow "><i class="b1">1</i><i class="b0">0</i><i class="b1">1</i><i class="b0">0</i><i class="b0">0</i></span> <span style="color:#607d8b">artinya: A dan C dikerjakan</span></div>
+                <div class="tbl-wrap">
+                    <table class="small-table">
+                        <thead><tr><th>Bit</th><th>Arti</th><th>Proyek</th><th class="num">Biaya</th><th class="num">Manfaat</th></tr></thead>
+                        <tbody>
+                            <tr><td>1</td><td>dikerjakan</td><td>A</td><td class="num">4</td><td class="num">7</td></tr>
+                            <tr><td>0</td><td>tidak</td><td>B</td><td class="num">–</td><td class="num">–</td></tr>
+                            <tr><td>1</td><td>dikerjakan</td><td>C</td><td class="num">5</td><td class="num">9</td></tr>
+                            <tr><td>0</td><td>tidak</td><td>D</td><td class="num">–</td><td class="num">–</td></tr>
+                            <tr><td>0</td><td>tidak</td><td>E</td><td class="num">–</td><td class="num">–</td></tr>
+                            <tr class="best"><td>Total</td><td></td><td></td><td class="num">9</td><td class="num">16</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>Panjang kromosom sama dengan jumlah keputusan: lima proyek berarti lima bit, dan ada 2⁵ = 32 kromosom yang mungkin. Representasi yang baik memenuhi dua syarat: setiap kromosom mewakili satu solusi, dan operator jarang menghasilkan kromosom tak bermakna.</p>
+
+                <h3 id="r-lain">3.2 Representasi Lain Selain Biner</h3>
+                <div class="card-grid">
+                    <div class="card card-blue">
+                        <div class="card-icon"><i class="fa-solid fa-toggle-on"></i></div>
+                        <h4>Biner: 1 0 1 0 0</h4>
+                        <p>Pilih atau tidak. Contoh: knapsack, memilih fitur.</p>
+                    </div>
+                    <div class="card card-green">
+                        <div class="card-icon"><i class="fa-solid fa-list-ol"></i></div>
+                        <h4>Permutasi: 3 1 4 2 5</h4>
+                        <p>Urutan; tiap elemen muncul sekali. Contoh: rute kunjungan, penjadwalan.</p>
+                    </div>
+                    <div class="card card-orange">
+                        <div class="card-icon"><i class="fa-solid fa-hashtag"></i></div>
+                        <h4>Bilangan real: 0,35 · 12,8</h4>
+                        <p>Nilai parameter kontinu. Cocok juga untuk PSO (halaman berikutnya).</p>
+                    </div>
+                </div>
+                <p><strong>Aturan praktis:</strong> pilih representasi yang paling sedikit menghasilkan solusi tak sah setelah pindah silang dan mutasi. Operator harus disesuaikan dengan representasi: pindah silang satu titik pada permutasi, misalnya, bisa menghasilkan kota ganda sehingga perlu operator khusus. Di kelas ini kita memakai biner.</p>
+
+                <h3 id="r-coba">3.3 Coba Menyusun Kromosom <span class="tag-tambahan">Tambahan</span></h3>
+                <p>Klik proyek untuk membalik bitnya. Perhatikan kapan kromosom melanggar anggaran, dan buka daftar 32 kombinasi untuk melihat pencarian lengkap. Untuk lima proyek, komputer menyelesaikannya seketika.</p>
+                <div data-viz="ga-kromosom"></div>
+                <div class="algo-steps">
+                    <div class="algo-step"><div class="step-num">1</div><div class="step-content"><strong>Pilih 10100, lalu 10001.</strong><p>Keduanya layak. 10001 (proyek A dan E) memberi manfaat 18, lebih besar dari 16, dengan biaya tepat 10.</p></div></div>
+                    <div class="algo-step"><div class="step-num">2</div><div class="step-content"><strong>Pilih 11111.</strong><p>Biaya 20 melebihi anggaran, jadi kebugarannya dibuat 0 walau manfaat totalnya paling besar (35). Kendala menentukan solusi mana yang boleh dihitung.</p></div></div>
+                    <div class="algo-step"><div class="step-num">3</div><div class="step-content"><strong>Buka daftar 32 kombinasi.</strong><p>Hanya 17 kombinasi yang layak, dan yang terbaik adalah 10001 dengan nilai 18. Inilah optimum pasti yang nanti dipakai untuk memeriksa hasil GA pada versi kecil.</p></div></div>
+                </div>
+
+                <h3 id="r-fitness">3.4 Fungsi Kebugaran: Memberi Nilai pada Kromosom</h3>
+                <p>Fungsi kebugaran (<em>fitness</em>) menjawab satu pertanyaan: seberapa baik kromosom ini? Pada proyek jalan, kebugaran adalah total manfaat bila total biaya tidak melebihi anggaran.</p>
+                <div class="rumus">
+                    <div class="baris"><i>f</i>(<i>k</i>) = Σ <i>manfaat</i>(<i>i</i>) × <i>k</i>(<i>i</i>) <span class="ket">jika Σ biaya(i) × k(i) ≤ 10</span></div>
+                    <div class="baris"><i>f</i>(<i>k</i>) = 0 <span class="ket">jika biaya melebihi 10</span></div>
+                </div>
+
+                <h3 id="r-kendala">3.5 Menangani Kendala dalam Kebugaran</h3>
+                <div class="tbl-wrap">
+                    <table class="small-table">
+                        <thead><tr><th>Cara</th><th>Gagasan</th><th>Catatan</th></tr></thead>
+                        <tbody>
+                            <tr><td>Nilai nol</td><td>Kromosom yang melanggar diberi kebugaran 0.</td><td>Sederhana. Bila kendala ketat, populasi awal bisa banyak yang 0.</td></tr>
+                            <tr><td>Penalti</td><td>Kurangi kebugaran sebanding pelanggaran, misalnya manfaat − λ × kelebihan biaya.</td><td>Perlu memilih λ. Terlalu kecil, pelanggaran menguntungkan.</td></tr>
+                            <tr><td>Perbaikan</td><td>Ubah kromosom tak sah menjadi sah, misalnya buang proyek hingga biaya cukup.</td><td>Hasil selalu sah, tetapi operator lebih rumit.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="info-box">
+                    <strong><i class="fa-solid fa-lightbulb"></i> Dipakai di sini: nilai nol</strong>
+                    <p style="margin-top:6px;">Supaya contoh hitung tetap pendek. Seleksi roulette membutuhkan kebugaran tidak negatif, jadi bila memakai penalti, jagalah agar nilai akhirnya tidak negatif atau digeser.</p>
+                </div>
+            </section>
+
+
+            <section id="operator">
+                <h2>4. Operator Genetika <span class="badge badge-algo">Inti</span></h2>
+                <nav class="mini-toc" aria-label="Isi bagian ini">
+                    <span>Di bagian ini:</span>
+                    <button type="button" data-goto="op-roulette">4.1 Roulette</button>
+                    <button type="button" data-goto="op-turnamen">4.2 Turnamen</button>
+                    <button type="button" data-goto="op-silang">4.3 Pindah silang</button>
+                    <button type="button" data-goto="op-variasi">4.4 Variasi silang</button>
+                    <button type="button" data-goto="op-mutasi">4.5 Mutasi</button>
+                    <button type="button" data-goto="op-elit">4.6 Elitisme</button>
+                </nav>
+                <p>Tiga operator ini adalah langkah acak yang terarah. Pada Bagian 5 ketiganya dijalankan dengan angka sungguhan.</p>
+
+                <h3 id="op-roulette">4.1 Seleksi Roulette Wheel</h3>
+                <p>Bayangkan roda roulette yang lebar tiap potongannya sebanding dengan kebugaran. Putar sebanyak N kali; tiap putaran memilih satu induk. Kromosom yang bugar punya potongan lebih lebar sehingga lebih sering terpilih, tetapi yang lemah masih punya kesempatan.</p>
+                <div class="rumus">
+                    <div class="baris"><i>p</i>(<i>i</i>) = <span class="frac"><span><i>f</i>(<i>i</i>)</span><span>Σ <i>f</i></span></span></div>
+                    <div class="baris">kumulatif <i>c</i>(<i>i</i>) = <i>p</i>(1) + … + <i>p</i>(<i>i</i>) <span class="ket">induk terpilih = kromosom pertama yang c(i) ≥ R, dengan R acak di antara 0 dan 1</span></div>
+                </div>
+                <p>Kelemahannya: kebugaran harus ≥ 0 dan metode ini peka pada skala nilai.</p>
+
+                <h3 id="op-turnamen">4.2 Seleksi Turnamen dan Perbandingan</h3>
+                <div class="tbl-wrap">
+                    <table class="small-table">
+                        <thead><tr><th>Metode</th><th>Cara kerja</th><th>Catatan</th></tr></thead>
+                        <tbody>
+                            <tr><td>Roulette</td><td>Peluang terpilih sebanding dengan kebugaran.</td><td>Kebugaran harus ≥ 0 dan sensitif pada skala nilai.</td></tr>
+                            <tr><td>Turnamen</td><td>Ambil k individu acak, yang terbaik menang.</td><td>Tidak perlu skala. Besar k mengatur tekanan seleksi.</td></tr>
+                            <tr><td>Peringkat</td><td>Peluang sebanding dengan urutan, bukan nilai.</td><td>Stabil bila nilai kebugaran sangat timpang.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p><strong>Tekanan seleksi:</strong> terlalu kuat membuat populasi cepat seragam (konvergen dini); terlalu lemah membuat pencarian lambat. Turnamen dengan k = 2 sangat umum dan mudah diprogram. Eksperimen di Bagian 6 memakai roulette.</p>
+
+                <h3 id="op-silang">4.3 Pindah Silang Satu Titik</h3>
+                <p>Dua induk menukar bagian ekornya di sebuah titik potong acak (di antara gen 1 dan n−1). Pindah silang hanya terjadi dengan peluang <i>pc</i> (umumnya 0,6 sampai 0,9); bila tidak, anak sama dengan induk.</p>
+                <div class="sil-row"><b>Induk 1</b> <span class="bitrow "><i class="b1">1</i><i class="b0 cut">0</i><i class="b1">1</i><i class="b0">0</i><i class="b0">0</i></span></div>
+                <div class="sil-row"><b>Induk 2</b> <span class="bitrow "><i class="b0">0</i><i class="b1 cut">1</i><i class="b0">0</i><i class="b0">0</i><i class="b1">1</i></span> <span style="color:#607d8b">titik potong = 2</span></div>
+                <div class="sil-row"><b>Anak 1</b> <span class="bitrow "><i class="b1">1</i><i class="b0 cut">0</i><i class="b0">0</i><i class="b0">0</i><i class="b1">1</i></span> <span style="color:#607d8b">kiri induk 1 + kanan induk 2</span></div>
+                <div class="sil-row"><b>Anak 2</b> <span class="bitrow "><i class="b0">0</i><i class="b1 cut">1</i><i class="b1">1</i><i class="b0">0</i><i class="b0">0</i></span> <span style="color:#607d8b">kiri induk 2 + kanan induk 1</span></div>
+                <p><strong>Fungsinya:</strong> menggabungkan potongan solusi yang baik dari dua induk, sehingga muncul kombinasi baru.</p>
+
+                <h3 id="op-variasi">4.4 Variasi Pindah Silang</h3>
+                <div class="compare-cols">
+                    <div class="compare-col fw">
+                        <h4>Dua titik potong</h4>
+                        <p style="font-size:0.92em">Tukar bagian di antara dua titik. Induk 10100 dan 01001, titik setelah gen 1 dan gen 3:</p>
+                        <p>Anak: <b>11000</b> dan <b>00101</b></p>
+                    </div>
+                    <div class="compare-col bw">
+                        <h4>Seragam (<em>uniform</em>)</h4>
+                        <p style="font-size:0.92em">Tiap gen diambil dari induk 1 atau induk 2 menurut topeng bit acak. Topeng 10110 (1 = ambil dari induk 1):</p>
+                        <p>Anak: <b>11101</b> dan <b>00000</b></p>
+                    </div>
+                </div>
+                <p>Semua variasi sah untuk representasi biner. Contoh hitung dan eksperimen memakai satu titik.</p>
+
+                <h3 id="op-mutasi">4.5 Mutasi: Membalik Bit secara Acak</h3>
+                <p>Tiap gen dibalik dengan peluang <i>pm</i>. Contoh: gen ke-4 terpilih.</p>
+                <div class="sil-row"><b>Sebelum</b> <span class="bitrow "><i class="b0">0</i><i class="b1">1</i><i class="b1">1</i><i class="b0">0</i><i class="b0">0</i></span></div>
+                <div class="sil-row"><b>Sesudah</b> <span class="bitrow "><i class="b0">0</i><i class="b1">1</i><i class="b1">1</i><i class="b1">1</i><i class="b0">0</i></span></div>
+                <div class="compare-cols">
+                    <div class="compare-col fw">
+                        <h4>pm kecil (≈ 0,01 sampai 0,05)</h4>
+                        <ul><li>Menjaga keragaman dan membuka arah baru.</li><li>Tidak merusak solusi yang sudah baik.</li></ul>
+                    </div>
+                    <div class="compare-col bw">
+                        <h4>pm terlalu besar</h4>
+                        <ul><li>Solusi baik sering rusak.</li><li>GA berubah menjadi pencarian acak.</li></ul>
+                    </div>
                 </div>
                 <div class="warning-box">
-                    <strong><i class="fa-solid fa-triangle-exclamation"></i> Konvergensi dini:</strong>
-                    <p style="margin-top:6px;">Bila seluruh partikel berkumpul di satu titik sebelum menemukan lembah terdalam, kawanan tidak bisa menjelajah lagi. Gejalanya sama dengan GA: kurva berhenti naik padahal hasil belum optimum. Penanganan: perbesar N atau w, kurangi c2, atau jalankan ulang dari sebaran awal lain.</p>
+                    <strong><i class="fa-solid fa-triangle-exclamation"></i> Tanpa mutasi:</strong>
+                    <p style="margin-top:6px;">Sifat yang hilang dari populasi tidak bisa kembali, karena pindah silang hanya menukar sifat yang sudah ada. Pada eksperimen Bagian 6, pm = 0 membuat GA lebih buruk daripada tebakan acak.</p>
+                </div>
+
+                <h3 id="op-elit">4.6 Elitisme dan Penggantian Generasi</h3>
+                <div class="compare-cols">
+                    <div class="compare-col bw">
+                        <h4>Penggantian penuh</h4>
+                        <p style="font-size:0.92em">Seluruh populasi diganti anak. Kromosom terbaik bisa hilang karena tidak terpilih, atau rusak oleh silang dan mutasi.</p>
+                    </div>
+                    <div class="compare-col fw">
+                        <h4>Elitisme</h4>
+                        <p style="font-size:0.92em">Salin 1 sampai 2 kromosom terbaik langsung ke generasi berikutnya. Kualitas terbaik tidak pernah turun, tetapi keragaman bisa berkurang.</p>
+                    </div>
+                </div>
+                <p><strong>Di eksperimen kita:</strong> tanpa elitisme, tetapi kromosom terbaik yang pernah ditemukan dicatat terpisah (<em>best-so-far</em>), sehingga hasil yang dilaporkan tidak pernah turun walau populasinya bisa memburuk. Pada simulasi Bagian 6 ada kotak centang elitisme untuk mencobanya.</p>
+            </section>
+
+
+            <section id="hitung">
+                <h2>5. Contoh Hitung Satu Generasi <span class="badge badge-algo">Inti</span></h2>
+                <p>Sekarang kita mengikuti satu putaran penuh dengan angka kecil yang bisa dihitung tangan. Soalnya sama dengan Bagian 1: anggaran 10 miliar, proyek A sampai E dengan biaya 4, 3, 5, 2, 6 dan manfaat 7, 5, 9, 3, 11. Parameter: N = 4, pc = 0,8, pm = 0,05 per gen, kebugaran 0 bila biaya &gt; 10. Populasi awal <strong>sengaja diberikan</strong> (bukan diacak) agar hitungannya seragam, dan bilangan acak dipilih agar langkahnya mudah diikuti.</p>
+                <div class="info-box">
+                    <strong><i class="fa-solid fa-circle-info"></i> Cara memakai simulasi di bawah <span class="tag-tambahan">Tambahan</span></strong>
+                    <p style="margin-top:6px;">Mulai dengan “Angka pada slide”: hasilnya harus sama persis dengan tabel pada slide (generasi 2 dengan kebugaran 18, 17, 15, 16). Setelah itu ubah bilangan R dan lihat induk mana yang terpilih. Klik gen pada Langkah 4 untuk memaksa mutasi.</p>
+                </div>
+                <div data-viz="ga-generasi"></div>
+
+                <h3>Membaca Hasilnya</h3>
+                <div class="algo-steps">
+                    <div class="algo-step"><div class="step-num">1</div><div class="step-content"><strong>Kebugaran dan peluang.</strong><p>Σf = 59, jadi p = 16/59 = 0,2712; 16/59 = 0,2712; 15/59 = 0,2542; 12/59 = 0,2034. Kumulatif: 0,2712; 0,5424; 0,7966; 1,0.</p></div></div>
+                    <div class="algo-step"><div class="step-num">2</div><div class="step-content"><strong>Empat induk.</strong><p>R = 0,10 jatuh di (0; 0,2712] sehingga P1; R = 0,45 di P2; R = 0,60 di P3; R = 0,15 kembali P1. Perhatikan: P1 terpilih dua kali dan P4 (terendah) tidak terpilih. Seleksi tidak pasti, hanya condong ke yang bugar.</p></div></div>
+                    <div class="algo-step"><div class="step-num">3</div><div class="step-content"><strong>Pindah silang (pc = 0,8).</strong><p>Pasangan 1 (10100 × 01001): R = 0,35 &lt; 0,8, maka terjadi silang di titik 2, menghasilkan 10001 dan 01100. Pasangan 2 (11010 × 10100): R = 0,90 ≥ 0,8, tidak terjadi silang, anak sama dengan induk.</p></div></div>
+                    <div class="algo-step"><div class="step-num">4</div><div class="step-content"><strong>Mutasi (pm = 0,05).</strong><p>Empat anak × lima gen = 20 gen, jadi rata-rata satu gen termutasi per generasi. Pada contoh hanya gen ke-4 anak ke-2 yang mendapat R = 0,03 &lt; 0,05, sehingga 01100 menjadi 01110.</p></div></div>
+                    <div class="algo-step"><div class="step-num">5</div><div class="step-content"><strong>Generasi 2.</strong><p>10001 (biaya 10, manfaat 18), 01110 (10, 17), 11010 (9, 15), 10100 (9, 16). Σf = 66. Rata-rata naik dari 14,75 menjadi 16,5, dan yang terbaik dari 16 menjadi 18, yaitu <strong>optimum pasti</strong> (diperiksa dengan pencarian lengkap pada Bagian 3.3).</p></div></div>
+                </div>
+                <div class="warning-box">
+                    <strong><i class="fa-solid fa-triangle-exclamation"></i> Jangan menyimpulkan terlalu cepat:</strong>
+                    <p style="margin-top:6px;">Bilangan acak pada contoh dipilih agar jelas. Pada kenyataannya hasil tiap jalan berbeda. Klik “Undi bilangan acak baru” beberapa kali: ada generasi yang naik, ada yang turun. Karena itu hasil GA dilaporkan sebagai sebaran dari banyak jalan (Bagian 6).</p>
                 </div>
             </section>
 
 
             <section id="eksperimen">
-                <h2>5. Eksperimen &amp; Pelaporan <span class="badge badge-tip">Penting</span></h2>
+                <h2>6. Parameter, Eksperimen &amp; Pelaporan <span class="badge badge-tip">Penting</span></h2>
                 <nav class="mini-toc" aria-label="Isi bagian ini">
                     <span>Di bagian ini:</span>
-                    <button type="button" data-goto="e-rancang">5.1 Rancangan</button>
-                    <button type="button" data-goto="e-lab">5.2 Laboratorium <span class="tag-tambahan">Tambahan</span></button>
-                    <button type="button" data-goto="e-hasil">5.3 Hasil Python</button>
-                    <button type="button" data-goto="e-banding">5.4 Pembanding adil</button>
-                    <button type="button" data-goto="e-lapor">5.5 Pelaporan</button>
-                    <button type="button" data-goto="e-kode">5.6 Program lengkap <span class="tag-tambahan">Tambahan</span></button>
+                    <button type="button" data-goto="e-param">6.1 Parameter</button>
+                    <button type="button" data-goto="e-rancang">6.2 Rancangan</button>
+                    <button type="button" data-goto="e-lab">6.3 Laboratorium <span class="tag-tambahan">Tambahan</span></button>
+                    <button type="button" data-goto="e-hasil">6.4 Hasil</button>
+                    <button type="button" data-goto="e-lapor">6.5 Melaporkan hasil</button>
+                    <button type="button" data-goto="e-batas">6.6 Batas keberlakuan</button>
+                    <button type="button" data-goto="e-kode">6.7 Program Python</button>
                 </nav>
+                <p>Satu kali jalan belum membuktikan apa-apa: lihat sebarannya. Semua angka eksperimen di bagian ini berasal dari program Python di Bagian 6.7 (data buatan dengan seed tetap), sehingga dapat dijalankan ulang.</p>
 
-                <h3 id="e-rancang">5.1 Rancangan Eksperimen</h3>
+                <h3 id="e-param">6.1 Parameter Utama dan Pengaruhnya</h3>
+                <div class="tbl-wrap">
+                    <table class="small-table">
+                        <thead><tr><th>Parameter</th><th>Terlalu kecil</th><th>Terlalu besar</th></tr></thead>
+                        <tbody>
+                            <tr><td>Ukuran populasi N</td><td>Keragaman kurang, mudah terjebak</td><td>Banyak evaluasi, lambat</td></tr>
+                            <tr><td>Peluang mutasi pm</td><td>Variasi hilang dari populasi</td><td>Menjadi pencarian acak</td></tr>
+                            <tr><td>Peluang silang pc</td><td>Sedikit kombinasi baru</td><td>Struktur baik sering terpecah</td></tr>
+                            <tr><td>Jumlah generasi G</td><td>Berhenti sebelum konvergen</td><td>Evaluasi terbuang</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>Nilai awal yang umum: pc 0,6 sampai 0,9; pm antara 1/panjang kromosom dan 0,05. Tetap perlu dicoba pada data sendiri, karena <strong>pengaruh parameter harus diukur lewat percobaan berulang, bukan ditebak</strong>.</p>
+                <div class="info-box">
+                    <strong><i class="fa-solid fa-lightbulb"></i> Konvergensi dini (<em>premature convergence</em>)</strong>
+                    <ul>
+                        <li><strong>Gejala:</strong> seluruh kromosom menjadi hampir sama, padahal nilainya masih di bawah optimum, dan kurva berhenti naik.</li>
+                        <li><strong>Penyebab:</strong> mutasi terlalu kecil atau nol, populasi kecil, atau tekanan seleksi terlalu kuat.</li>
+                        <li><strong>Penanganan:</strong> naikkan pm atau N, kurangi tekanan seleksi, atau jalankan ulang dari populasi acak baru.</li>
+                    </ul>
+                </div>
+
+                <h3 id="e-rancang">6.2 Rancangan Eksperimen: 24 Proyek, 30 Kali Jalan</h3>
+                <p>Untuk menguji parameter kita memakai versi yang lebih besar: <strong>24 proyek buatan</strong> (biaya 5–30, manfaat 10–60, seed 2026) dengan anggaran 198 (40 persen dari total biaya). Ruang pencarian 2²⁴ = 16.777.216 kombinasi, cukup kecil untuk dihitung pasti dengan pemrograman dinamis: <strong>optimum = 478</strong>. Dengan begitu kita tahu seberapa jauh GA dari jawaban yang benar.</p>
                 <ul>
-                    <li><strong>Persoalan:</strong> Rastrigin 2 dimensi pada [−5,12; 5,12]², minimisasi; f<sub>min</sub> = 0 di (0, 0).</li>
-                    <li><strong>Algoritma</strong> (ditulis sendiri): N = 20, w = 0,7, c1 = c2 = 1,5, Vmax = 20 persen rentang (± 2,05), 50 iterasi, jadi 20 × 51 = 1.020 evaluasi.</li>
-                    <li><strong>Pengukuran:</strong> tiap pengaturan dijalankan 30 kali (seed 100 sampai 129). Dicatat rata-rata f akhir, berapa kali <strong>tepat</strong> (f &lt; 0,01, lembah terdalam) dan <strong>dekat</strong> (f &lt; 1).</li>
-                    <li><strong>Pembanding:</strong> tebakan acak dengan jumlah evaluasi yang sama.</li>
+                    <li><strong>Algoritma</strong> (ditulis sendiri): roulette, pindah silang satu titik, mutasi per gen, tanpa elitisme, N = 30, G = 50, pc = 0,8; nilai terbaik yang pernah ditemukan dicatat.</li>
+                    <li><strong>Pengukuran:</strong> tiap pengaturan dijalankan 30 kali dengan seed berbeda; dicatat rata-rata, SD, min, maks, dan berapa kali tepat 478.</li>
+                    <li><strong>Pembanding adil:</strong> tebakan acak dengan <em>jumlah evaluasi yang sama</em>. N = 30 dan 50 generasi berarti 30 × 51 = 1.530 evaluasi.</li>
                 </ul>
-                <p>Mengapa dua kriteria? f &lt; 1 berarti kawanan masuk lembah dengan nilai terendah atau hampir terendah; f &lt; 0,01 berarti benar-benar di dasar lembah terdalam. Hasil akhir sering berkelompok di sekitar 0, 1, atau 2 (lembah-lembah palsu terdekat), sehingga rata-rata saja menyembunyikan polanya.</p>
+                <details class="lipat"><summary>Lihat data 24 proyek</summary>
+                    <div class="tbl-wrap"><table class="small-table"><thead><tr><th>Proyek</th><th class="num">Biaya</th><th class="num">Manfaat</th></tr></thead><tbody><tr><td>1</td><td class="num">8</td><td class="num">49</td></tr><tr><td>2</td><td class="num">15</td><td class="num">15</td></tr><tr><td>3</td><td class="num">21</td><td class="num">17</td></tr><tr><td>4</td><td class="num">21</td><td class="num">28</td></tr><tr><td>5</td><td class="num">25</td><td class="num">16</td></tr><tr><td>6</td><td class="num">8</td><td class="num">38</td></tr><tr><td>7</td><td class="num">12</td><td class="num">10</td></tr><tr><td>8</td><td class="num">24</td><td class="num">53</td></tr><tr><td>9</td><td class="num">24</td><td class="num">41</td></tr><tr><td>10</td><td class="num">22</td><td class="num">53</td></tr><tr><td>11</td><td class="num">18</td><td class="num">30</td></tr><tr><td>12</td><td class="num">30</td><td class="num">23</td></tr><tr><td>13</td><td class="num">23</td><td class="num">35</td></tr><tr><td>14</td><td class="num">22</td><td class="num">26</td></tr><tr><td>15</td><td class="num">28</td><td class="num">32</td></tr><tr><td>16</td><td class="num">29</td><td class="num">32</td></tr><tr><td>17</td><td class="num">29</td><td class="num">34</td></tr><tr><td>18</td><td class="num">20</td><td class="num">57</td></tr><tr><td>19</td><td class="num">29</td><td class="num">42</td></tr><tr><td>20</td><td class="num">29</td><td class="num">50</td></tr><tr><td>21</td><td class="num">23</td><td class="num">14</td></tr><tr><td>22</td><td class="num">19</td><td class="num">56</td></tr><tr><td>23</td><td class="num">12</td><td class="num">31</td></tr><tr><td>24</td><td class="num">5</td><td class="num">15</td></tr></tbody></table></div>
+                    <p style="font-size:0.85em;color:#607d8b;">Total biaya 496, anggaran 198. Data dibangkitkan oleh potongan kode di awal program (seed 2026) sehingga semua mahasiswa memakai data yang sama.</p>
+                </details>
 
-                <h3 id="e-lab">5.2 Laboratorium PSO <span class="tag-tambahan">Tambahan</span></h3>
-                <p>Ubah parameter, lihat sebaran 30 jalan, dan bandingkan dengan tebakan acak yang evaluasinya sama. Garis hijau di grafik titik adalah nol (optimum).</p>
-                <div data-viz="pso-lab"></div>
+                <h3 id="e-lab">6.3 Laboratorium GA <span class="tag-tambahan">Tambahan</span></h3>
+                <p>Ubah parameter, lihat sebaran 30 jalan, dan bandingkan dengan tebakan acak yang jumlah evaluasinya sama. Mulailah dengan tombol-tombol setelan, lalu temukan sendiri: kapan GA kalah dari tebakan acak?</p>
+                <div data-viz="ga-lab"></div>
                 <div class="algo-steps">
-                    <div class="algo-step"><div class="step-num">1</div><div class="step-content"><strong>Bandingkan “w = 0,4”, “w = 0,7”, “w = 0,9”.</strong><p>Rata-rata ketiganya mirip, tetapi jumlah jalan yang tepat sangat berbeda. w = 0,9 jarang sampai ke dasar lembah dalam 50 iterasi. Rata-rata saja menyesatkan.</p></div></div>
-                    <div class="algo-step"><div class="step-num">2</div><div class="step-content"><strong>Bandingkan N = 5, 20, 50.</strong><p>N = 5 sering salah lembah. N = 50 hampir selalu tepat, tetapi evaluasinya 10 kali lipat dari N = 5.</p></div></div>
-                    <div class="algo-step"><div class="step-num">3</div><div class="step-content"><strong>“Hanya kognitif” dan “hanya sosial”.</strong><p>Tanpa tarikan sosial, kawanan tidak berbagi informasi dan hasilnya jauh lebih buruk, bahkan bisa lebih buruk dari tebakan acak.</p></div></div>
-                    <div class="algo-step"><div class="step-num">4</div><div class="step-content"><strong>“Seed berikutnya” beberapa kali.</strong><p>Titik berpindah dan rata-rata bergeser sedikit: ini sebaran antar-kali-jalan yang harus dilaporkan.</p></div></div>
+                    <div class="algo-step"><div class="step-num">1</div><div class="step-content"><strong>Klik “Tanpa mutasi (pm = 0)”.</strong><p>Kurva GA mendatar jauh di bawah optimum, dan rata-ratanya lebih rendah daripada tebakan acak. Populasi kehilangan keragaman dan tidak bisa pulih.</p></div></div>
+                    <div class="algo-step"><div class="step-num">2</div><div class="step-content"><strong>Klik “Mutasi sedang (0,05)”, lalu “Mutasi besar (0,30)”.</strong><p>Hasil naik lalu turun lagi: ada nilai pm yang paling pas, dan terlalu banyak mutasi menghancurkan solusi baik.</p></div></div>
+                    <div class="algo-step"><div class="step-num">3</div><div class="step-content"><strong>Bandingkan populasi 10, 30, dan 100.</strong><p>Populasi kecil bisa kalah dari tebakan acak; populasi 100 jelas unggul, tetapi evaluasinya hampir 10 kali lipat dari populasi 10. Pembanding harus memakai jumlah evaluasi yang sama.</p></div></div>
+                    <div class="algo-step"><div class="step-num">4</div><div class="step-content"><strong>Klik “Seed berikutnya” beberapa kali pada setelan yang sama.</strong><p>Rata-rata bergeser sedikit dan titik-titik berpindah tempat. Itulah alasan hasil GA harus dilaporkan dari banyak jalan.</p></div></div>
                 </div>
 
-                <h3 id="e-hasil">5.3 Hasil dari Program Python</h3>
-                <p>Berikut hasil program di Bagian 5.6 (30 jalan per baris, seed 100–129). Sama dengan tabel pada slide.</p>
+                <h3 id="e-hasil">6.4 Hasil dari Program Python</h3>
+                <p>Berikut hasil program di Bagian 6.7 (30 jalan per baris, seed 1000–1029; tebakan acak memakai seed 2000–2029 untuk 1.530 evaluasi). Angka ini sama dengan tabel pada slide.</p>
                 <div class="tbl-wrap">
                     <table class="small-table">
-                        <thead><tr><th>Pengaturan</th><th class="num">Rata-rata f</th><th class="num">Tepat (f &lt; 0,01)</th><th class="num">Dekat (f &lt; 1)</th><th class="num">Evaluasi</th></tr></thead>
+                        <thead><tr><th>Pengaturan</th><th class="num">Rata-rata</th><th class="num">SD</th><th class="num">Min – Maks</th><th class="num">Tepat 478</th><th class="num">Evaluasi</th></tr></thead>
                         <tbody>
-                            <tr><td>w = 0,4</td><td class="num">0,301</td><td class="num">21/30</td><td class="num">29/30</td><td class="num">1.020</td></tr>
-                            <tr class="best"><td>w = 0,7 (acuan)</td><td class="num">0,152</td><td class="num">24/30</td><td class="num">28/30</td><td class="num">1.020</td></tr>
-                            <tr class="worst"><td>w = 0,9</td><td class="num">0,222</td><td class="num">3/30</td><td class="num">28/30</td><td class="num">1.020</td></tr>
-                            <tr class="worst"><td>N = 5</td><td class="num">1,613</td><td class="num">5/30</td><td class="num">17/30</td><td class="num">255</td></tr>
-                            <tr class="best"><td>N = 50</td><td class="num">0,000</td><td class="num">30/30</td><td class="num">30/30</td><td class="num">2.550</td></tr>
-                            <tr class="worst"><td>hanya kognitif (c1 = 2,5; c2 = 0)</td><td class="num">2,696</td><td class="num">1/30</td><td class="num">8/30</td><td class="num">1.020</td></tr>
-                            <tr><td>hanya sosial (c1 = 0; c2 = 2,5)</td><td class="num">0,169</td><td class="num">24/30</td><td class="num">28/30</td><td class="num">1.020</td></tr>
+                            <tr class="worst"><td>GA pm = 0 (tanpa mutasi)</td><td class="num">381,7</td><td class="num">38,3</td><td class="num">295 – 451</td><td class="num">0/30</td><td class="num">1.530</td></tr>
+                            <tr><td>GA pm = 0,01</td><td class="num">432,3</td><td class="num">18,1</td><td class="num">399 – 473</td><td class="num">0/30</td><td class="num">1.530</td></tr>
+                            <tr class="best"><td>GA pm = 0,05</td><td class="num">439,8</td><td class="num">12,7</td><td class="num">416 – 463</td><td class="num">0/30</td><td class="num">1.530</td></tr>
+                            <tr><td>GA pm = 0,3 (terlalu besar)</td><td class="num">422,9</td><td class="num">15,0</td><td class="num">397 – 456</td><td class="num">0/30</td><td class="num">1.530</td></tr>
+                            <tr><td>Tebakan acak</td><td class="num">415,1</td><td class="num">12,9</td><td class="num">391 – 443</td><td class="num">0/30</td><td class="num">1.530</td></tr>
                         </tbody>
                     </table>
                 </div>
-                <p><strong>Terbaca:</strong></p>
-                <ul>
-                    <li>w = 0,9 memiliki rata-rata yang mirip w = 0,7 tetapi hanya 3 dari 30 jalan yang tepat: ayunan yang terlalu besar membuat kawanan belum menetap setelah 50 iterasi.</li>
-                    <li>Tanpa tarikan sosial (hanya kognitif), hasil terburuk: berbagi informasi memang inti kekuatan PSO.</li>
-                    <li>Pengaturan “hanya sosial” tidak jelek pada percobaan ini. Jangan menyimpulkan bahwa tarikan kognitif tidak perlu: ini hanya satu fungsi uji dan satu sebaran.</li>
-                    <li>N = 50 sempurna, tetapi memakai 2.550 evaluasi; pembandingnya harus diberi anggaran yang sama.</li>
-                </ul>
-
-                <h3 id="e-banding">5.4 Pembanding yang Adil</h3>
+                <p><strong>Terbaca:</strong> tanpa mutasi, GA lebih buruk daripada tebakan acak; pm = 0,05 terbaik; pm = 0,3 menurun lagi. Tidak ada pengaturan di atas yang menemukan 478.</p>
                 <div class="tbl-wrap">
                     <table class="small-table">
-                        <thead><tr><th>Metode</th><th class="num">Evaluasi</th><th class="num">Rata-rata f</th><th class="num">Dekat (f &lt; 1)</th><th class="num">Tepat (f &lt; 0,01)</th></tr></thead>
+                        <thead><tr><th>Pengaturan (pm = 0,01)</th><th class="num">Rata-rata</th><th class="num">SD</th><th class="num">Tepat 478</th><th class="num">Evaluasi</th></tr></thead>
                         <tbody>
-                            <tr><td>Tebakan acak</td><td class="num">250</td><td class="num">3,637</td><td class="num">1/30</td><td class="num">0/30</td></tr>
-                            <tr><td>PSO N = 5</td><td class="num">255</td><td class="num">1,613</td><td class="num">17/30</td><td class="num">5/30</td></tr>
-                            <tr><td>Tebakan acak</td><td class="num">1.000</td><td class="num">1,790</td><td class="num">4/30</td><td class="num">0/30</td></tr>
-                            <tr class="best"><td>PSO N = 20</td><td class="num">1.020</td><td class="num">0,152</td><td class="num">28/30</td><td class="num">24/30</td></tr>
-                            <tr><td>Tebakan acak</td><td class="num">2.500</td><td class="num">1,096</td><td class="num">11/30</td><td class="num">1/30</td></tr>
-                            <tr class="best"><td>PSO N = 50</td><td class="num">2.550</td><td class="num">0,000</td><td class="num">30/30</td><td class="num">30/30</td></tr>
+                            <tr class="worst"><td>GA, N = 10</td><td class="num">386,2</td><td class="num">27,7</td><td class="num">0/30</td><td class="num">510</td></tr>
+                            <tr><td>Tebakan acak</td><td class="num">399,3</td><td class="num">19,9</td><td class="num">0/30</td><td class="num">510</td></tr>
+                            <tr><td>GA, N = 30</td><td class="num">432,3</td><td class="num">18,1</td><td class="num">0/30</td><td class="num">1.530</td></tr>
+                            <tr><td>Tebakan acak</td><td class="num">415,1</td><td class="num">12,9</td><td class="num">0/30</td><td class="num">1.530</td></tr>
+                            <tr class="best"><td>GA, N = 100</td><td class="num">465,9</td><td class="num">8,7</td><td class="num">4/30</td><td class="num">5.100</td></tr>
+                            <tr><td>Tebakan acak</td><td class="num">431,8</td><td class="num">12,9</td><td class="num">0/30</td><td class="num">5.100</td></tr>
                         </tbody>
                     </table>
                 </div>
-                <p>PSO unggul pada tiap pasangan beranggaran sama. Hill climbing dari satu titik awal (langkah 0,1; delapan tetangga) berhenti setelah sekitar 37 evaluasi dengan rata-rata f = 17,71 dan tidak satu pun jalan yang f &lt; 1. Perbandingan itu tidak adil karena anggarannya jauh berbeda; yang menarik adalah <em>jenis</em> kegagalannya: terjebak di lembah palsu.</p>
-                <p>Ukuran sebaran: pada tebakan acak 2.500 evaluasi, rata-rata f = 1,096 (rentang 0,006 sampai 2,13). PSO N = 20 menghasilkan rentang 0 sampai 1,99 dengan 24 dari 30 jalan yang tepat.</p>
+                <p><strong>Terbaca:</strong> populasi kecil (N = 10) kalah dari tebakan acak, sedangkan N = 100 mengungguli dan mencapai 478 pada empat dari 30 jalan. Anggaran evaluasi disamakan untuk tiap pasangan.</p>
 
-                <h3 id="e-lapor">5.5 Pelaporan: Sebaran, Pembanding, dan Batas</h3>
+                <h3 id="e-lapor">6.5 Melaporkan Hasil: Sebaran, Bukan Satu Angka</h3>
+                <p>Contoh format tabel laporan (angka dari eksperimen di atas):</p>
                 <div class="tbl-wrap">
                     <table class="small-table">
-                        <thead><tr><th>Pengaturan</th><th class="num">Rata-rata f</th><th class="num">Median</th><th class="num">Min – Maks</th><th class="num">Tepat</th><th class="num">Evaluasi</th></tr></thead>
+                        <thead><tr><th>Pengaturan</th><th class="num">Rata-rata</th><th class="num">SD</th><th class="num">Min – Maks</th><th class="num">Tepat optimum</th><th class="num">Evaluasi</th></tr></thead>
                         <tbody>
-                            <tr><td>PSO N=20, w=0,7</td><td class="num">0,152</td><td class="num">0,000</td><td class="num">0,000 – 1,99</td><td class="num">24/30</td><td class="num">1.020</td></tr>
-                            <tr><td>PSO N=5, w=0,7</td><td class="num">1,613</td><td class="num">0,997</td><td class="num">0,000 – 4,98</td><td class="num">5/30</td><td class="num">255</td></tr>
-                            <tr><td>Acak</td><td class="num">1,790</td><td class="num">1,824</td><td class="num">0,076 – 3,82</td><td class="num">0/30</td><td class="num">1.000</td></tr>
+                            <tr><td>GA N=30, pm=0,05</td><td class="num">439,8</td><td class="num">12,7</td><td class="num">416 – 463</td><td class="num">0/30</td><td class="num">1.530</td></tr>
+                            <tr><td>GA N=100, pm=0,01</td><td class="num">465,9</td><td class="num">8,7</td><td class="num">445 – 478</td><td class="num">4/30</td><td class="num">5.100</td></tr>
+                            <tr><td>Acak</td><td class="num">431,8</td><td class="num">12,9</td><td class="num">408 – 462</td><td class="num">0/30</td><td class="num">5.100</td></tr>
                         </tbody>
                     </table>
                 </div>
-                <p><strong>Yang harus tercantum:</strong> fungsi atau data dan wilayah pencarian; semua parameter (N, w, c1, c2, Vmax, iterasi); jumlah ulangan dan seed; pembanding beranggaran sama; ukuran sebaran (rata-rata, median, min–maks); dan kriteria “berhasil” yang dinyatakan jelas.</p>
+                <p><strong>Yang harus tercantum:</strong> data dan seed; jumlah ulangan (di sini 30); semua parameter; pembanding dengan anggaran evaluasi sama; dan optimum pasti bila bisa dihitung.</p>
                 <div class="warning-box">
-                    <strong><i class="fa-solid fa-triangle-exclamation"></i> Contoh laporan keliru:</strong>
-                    <p style="margin-top:6px;">“PSO selalu berhasil menemukan minimum Rastrigin.” Pernyataan ini tidak menyebut berapa kali dijalankan, tidak ada sebaran, tidak ada pembanding acak, dan tidak menyatakan batas: hasil 24/30 tepat bukan “selalu”, dan fungsi ujinya satu saja.</p>
+                    <strong><i class="fa-solid fa-triangle-exclamation"></i> Contoh keliru:</strong>
+                    <p style="margin-top:6px;">“GA menemukan 473, jadi GA mencapai hampir optimum.” Itu hanya satu jalan terbaik dari 30. Satu jalan bisa sangat beruntung atau sial; sebaran menunjukkan seberapa bisa dipercaya.</p>
                 </div>
 
-                <h3 id="e-kode">5.6 Program Python Lengkap <span class="tag-tambahan">Tambahan</span></h3>
-                <p>Tanpa pustaka optimasi (aturan RPS). Jalankan program, lalu cocokkan keluarannya dengan tabel di atas. Karena seed tetap, komputer Anda harus menampilkan angka yang sama.</p>
-                <pre data-copy="pso_rastrigin.py"><code><span class="cm"># pso_rastrigin.py - PSO untuk fungsi Rastrigin 2 dimensi (minimisasi, f_min = 0 di (0, 0))</span>
+                <h3 id="e-batas">6.6 Batas Keberlakuan Solusi</h3>
+                <div class="card-grid">
+                    <div class="card card-blue">
+                        <div class="card-icon"><i class="fa-solid fa-database"></i></div>
+                        <h4>Data dan asumsi</h4>
+                        <p>Hasil berlaku untuk data dan model yang dipakai. Biaya dan manfaat dianggap pasti dan tidak saling memengaruhi.</p>
+                    </div>
+                    <div class="card card-red">
+                        <div class="card-icon"><i class="fa-solid fa-circle-question"></i></div>
+                        <h4>Optimum belum terbukti</h4>
+                        <p>GA memberi solusi baik, bukan jaminan optimum. Pembuktian hanya bila optimum pasti bisa dihitung, seperti di sini (n = 24).</p>
+                    </div>
+                    <div class="card card-orange">
+                        <div class="card-icon"><i class="fa-solid fa-sliders"></i></div>
+                        <h4>Parameter tidak otomatis berlaku</h4>
+                        <p>Parameter yang bagus untuk satu data belum tentu bagus untuk data lain. Ulangi percobaan bila data berubah.</p>
+                    </div>
+                    <div class="card card-purple">
+                        <div class="card-icon"><i class="fa-solid fa-user-check"></i></div>
+                        <h4>Keputusan ada pada manusia</h4>
+                        <p>Model menyederhanakan banyak hal (pemerataan wilayah, risiko). Solusi GA adalah usulan yang perlu ditimbang.</p>
+                    </div>
+                </div>
+                <p>Batas ini wajib ada pada laporan proyek akhir.</p>
+
+                <h3 id="e-kode">6.7 Program Python Lengkap <span class="tag-tambahan">Tambahan</span></h3>
+                <p>Algoritma ditulis sendiri dengan Python standar, tanpa pustaka optimasi (aturan RPS). Data terbuka atau sintetis. Pustaka DEAP [19] hanya dipakai untuk membandingkan hasil dengan kode sendiri, bukan sebagai pengganti. Jalankan program, lalu cocokkan keluarannya dengan tabel di atas.</p>
+                <pre data-copy="ga_knapsack.py"><code><span class="cm"># ga_knapsack.py - Algoritma Genetika untuk masalah knapsack 0/1 (24 proyek)</span>
 <span class="cm"># Hanya memakai pustaka standar Python.</span>
-<span class="kw">import</span> math
 <span class="kw">import</span> random
 <span class="kw">import</span> statistics <span class="kw">as</span> st
 
-BATAS_BAWAH, BATAS_ATAS = -<span class="nm">5.12</span>, <span class="nm">5.12</span>
+<span class="cm"># ---------- data (seed tetap: semua orang memakai data yang sama) ----------</span>
+rng_data = random.Random(<span class="nm">2026</span>)
+N = <span class="nm">24</span>
+biaya = [rng_data.randint(<span class="nm">5</span>, <span class="nm">30</span>) <span class="kw">for</span> _ <span class="kw">in</span> range(N)]     <span class="cm"># bobot tiap proyek</span>
+manfaat = [rng_data.randint(<span class="nm">10</span>, <span class="nm">60</span>) <span class="kw">for</span> _ <span class="kw">in</span> range(N)]  <span class="cm"># nilai tiap proyek</span>
+ANGGARAN = int(<span class="nm">0.4</span> * sum(biaya))                         <span class="cm"># kapasitas = 198</span>
 
 
-<span class="kw">def</span> <span class="fn">rastrigin</span>(x, y):
-    <span class="kw">return</span> <span class="nm">20</span> + x * x - <span class="nm">10</span> * math.cos(<span class="nm">2</span> * math.pi * x) + y * y - <span class="nm">10</span> * math.cos(<span class="nm">2</span> * math.pi * y)
+<span class="kw">def</span> <span class="fn">optimum_pasti</span>():
+    <span class="st">&quot;&quot;&quot;Pemrograman dinamis: hanya untuk memeriksa jawaban GA (bukan bagian GA).&quot;&quot;&quot;</span>
+    dp = [<span class="nm">0</span>] * (ANGGARAN + <span class="nm">1</span>)
+    <span class="kw">for</span> b, m <span class="kw">in</span> zip(biaya, manfaat):
+        <span class="kw">for</span> c <span class="kw">in</span> range(ANGGARAN, b - <span class="nm">1</span>, -<span class="nm">1</span>):
+            dp[c] = max(dp[c], dp[c - b] + m)
+    <span class="kw">return</span> dp[ANGGARAN]
 
 
-<span class="kw">def</span> <span class="fn">pso</span>(seed, n=<span class="nm">20</span>, iterasi=<span class="nm">50</span>, w=<span class="nm">0.7</span>, c1=<span class="nm">1.5</span>, c2=<span class="nm">1.5</span>):
+<span class="kw">def</span> <span class="fn">fitness</span>(kromosom):
+    <span class="st">&quot;&quot;&quot;Total manfaat; 0 bila melebihi anggaran (penalti paling sederhana).&quot;&quot;&quot;</span>
+    total_biaya = sum(g * b <span class="kw">for</span> g, b <span class="kw">in</span> zip(kromosom, biaya))
+    <span class="kw">return</span> sum(g * m <span class="kw">for</span> g, m <span class="kw">in</span> zip(kromosom, manfaat)) <span class="kw">if</span> total_biaya &lt;= ANGGARAN <span class="kw">else</span> <span class="nm">0</span>
+
+
+<span class="kw">def</span> <span class="fn">ga</span>(seed, ukuran_pop=<span class="nm">30</span>, generasi=<span class="nm">50</span>, pc=<span class="nm">0.8</span>, pm=<span class="nm">0.01</span>):
     r = random.Random(seed)
-    vmax = <span class="nm">0.2</span> * (BATAS_ATAS - BATAS_BAWAH)                       <span class="cm"># batas kecepatan</span>
-    X = [[r.uniform(BATAS_BAWAH, BATAS_ATAS) <span class="kw">for</span> _ <span class="kw">in</span> range(<span class="nm">2</span>)] <span class="kw">for</span> _ <span class="kw">in</span> range(n)]
-    V = [[r.uniform(-<span class="nm">1</span>, <span class="nm">1</span>) <span class="kw">for</span> _ <span class="kw">in</span> range(<span class="nm">2</span>)] <span class="kw">for</span> _ <span class="kw">in</span> range(n)]
-    PB = [x[:] <span class="kw">for</span> x <span class="kw">in</span> X]                                        <span class="cm"># pbest = posisi awal</span>
-    PF = [rastrigin(*x) <span class="kw">for</span> x <span class="kw">in</span> X]
-    g = min(range(n), key=<span class="kw">lambda</span> i: PF[i])
-    GB, GF = PB[g][:], PF[g]                                      <span class="cm"># gbest</span>
-    <span class="kw">for</span> _ <span class="kw">in</span> range(iterasi):
-        <span class="kw">for</span> i <span class="kw">in</span> range(n):
-            <span class="kw">for</span> d <span class="kw">in</span> range(<span class="nm">2</span>):
-                V[i][d] = (w * V[i][d]
-                           + c1 * r.random() * (PB[i][d] - X[i][d])
-                           + c2 * r.random() * (GB[d] - X[i][d]))
-                V[i][d] = max(-vmax, min(vmax, V[i][d]))
-                X[i][d] = max(BATAS_BAWAH, min(BATAS_ATAS, X[i][d] + V[i][d]))
-            f = rastrigin(*X[i])
-            <span class="kw">if</span> f &lt; PF[i]:
-                PF[i], PB[i] = f, X[i][:]
-            <span class="kw">if</span> f &lt; GF:
-                GF, GB = f, X[i][:]
-    <span class="kw">return</span> GF
+    pop = [[r.randint(<span class="nm">0</span>, <span class="nm">1</span>) <span class="kw">for</span> _ <span class="kw">in</span> range(N)] <span class="kw">for</span> _ <span class="kw">in</span> range(ukuran_pop)]
+    terbaik, evaluasi = <span class="nm">0</span>, <span class="nm">0</span>
+    <span class="kw">for</span> _ <span class="kw">in</span> range(generasi):
+        f = [fitness(k) <span class="kw">for</span> k <span class="kw">in</span> pop]
+        evaluasi += ukuran_pop
+        terbaik = max(terbaik, max(f))
+        total = sum(f)
+
+        <span class="kw">def</span> <span class="fn">roulette</span>():
+            <span class="kw">if</span> total == <span class="nm">0</span>:                      <span class="cm"># semua fitness 0: pilih acak</span>
+                <span class="kw">return</span> r.choice(pop)
+            x, s = r.random() * total, <span class="nm">0</span>
+            <span class="kw">for</span> k, fk <span class="kw">in</span> zip(pop, f):
+                s += fk
+                <span class="kw">if</span> x &lt;= s:
+                    <span class="kw">return</span> k
+            <span class="kw">return</span> pop[-<span class="nm">1</span>]
+
+        induk = [roulette() <span class="kw">for</span> _ <span class="kw">in</span> range(ukuran_pop)]
+        anak = []
+        <span class="kw">for</span> i <span class="kw">in</span> range(<span class="nm">0</span>, ukuran_pop, <span class="nm">2</span>):
+            a, b = induk[i][:], induk[(i + <span class="nm">1</span>) % ukuran_pop][:]
+            <span class="kw">if</span> r.random() &lt; pc:                 <span class="cm"># crossover satu titik</span>
+                t = r.randint(<span class="nm">1</span>, N - <span class="nm">1</span>)
+                a, b = a[:t] + b[t:], b[:t] + a[t:]
+            anak += [a, b]
+        pop = [[<span class="nm">1</span> - g <span class="kw">if</span> r.random() &lt; pm <span class="kw">else</span> g <span class="kw">for</span> g <span class="kw">in</span> k] <span class="kw">for</span> k <span class="kw">in</span> anak[:ukuran_pop]]  <span class="cm"># mutasi</span>
+    f = [fitness(k) <span class="kw">for</span> k <span class="kw">in</span> pop]
+    evaluasi += ukuran_pop
+    <span class="kw">return</span> max(terbaik, max(f)), evaluasi
 
 
 <span class="kw">def</span> <span class="fn">acak</span>(seed, evaluasi):
     <span class="st">&quot;&quot;&quot;Pembanding: tebak acak dengan jumlah evaluasi yang sama.&quot;&quot;&quot;</span>
     r = random.Random(seed)
-    <span class="kw">return</span> min(rastrigin(r.uniform(BATAS_BAWAH, BATAS_ATAS), r.uniform(BATAS_BAWAH, BATAS_ATAS))
-               <span class="kw">for</span> _ <span class="kw">in</span> range(evaluasi))
+    <span class="kw">return</span> max(fitness([r.randint(<span class="nm">0</span>, <span class="nm">1</span>) <span class="kw">for</span> _ <span class="kw">in</span> range(N)]) <span class="kw">for</span> _ <span class="kw">in</span> range(evaluasi))
 
 
-<span class="kw">def</span> <span class="fn">ringkas</span>(nama, hasil, evaluasi):
-    <span class="kw">print</span>(<span class="st">f&quot;{nama:&lt;18} rata-rata {st.mean(hasil):6.3f} | f&lt;0,01: {sum(h &lt; 0.01 for h in hasil):2d}/30 | &quot;</span>
-          <span class="st">f&quot;f&lt;1: {sum(h &lt; 1 for h in hasil):2d}/30 | {evaluasi} evaluasi&quot;</span>)
+<span class="kw">def</span> <span class="fn">ringkas</span>(nama, hasil, optimum, evaluasi):
+    <span class="kw">print</span>(<span class="st">f&quot;{nama:&lt;20} rata-rata {st.mean(hasil):6.1f} ± {st.pstdev(hasil):4.1f} | &quot;</span>
+          <span class="st">f&quot;min {min(hasil)} maks {max(hasil)} | tepat optimum {sum(h == optimum for h in hasil):2d}/30 | {evaluasi} evaluasi&quot;</span>)
 
 
 <span class="kw">if</span> __name__ == <span class="st">&quot;__main__&quot;</span>:
-    <span class="kw">for</span> w <span class="kw">in</span> (<span class="nm">0.4</span>, <span class="nm">0.7</span>, <span class="nm">0.9</span>):
-        ringkas(<span class="st">f&quot;PSO N=20 w={w}&quot;</span>, [pso(<span class="nm">100</span> + s, w=w) <span class="kw">for</span> s <span class="kw">in</span> range(<span class="nm">30</span>)], <span class="nm">20</span> * <span class="nm">51</span>)
-    <span class="kw">for</span> n <span class="kw">in</span> (<span class="nm">5</span>, <span class="nm">50</span>):
-        ringkas(<span class="st">f&quot;PSO N={n} w=0,7&quot;</span>, [pso(<span class="nm">100</span> + s, n=n) <span class="kw">for</span> s <span class="kw">in</span> range(<span class="nm">30</span>)], n * <span class="nm">51</span>)
-    ringkas(<span class="st">&quot;PSO hanya c1&quot;</span>, [pso(<span class="nm">100</span> + s, c1=<span class="nm">2.5</span>, c2=<span class="nm">0.0</span>) <span class="kw">for</span> s <span class="kw">in</span> range(<span class="nm">30</span>)], <span class="nm">20</span> * <span class="nm">51</span>)
-    ringkas(<span class="st">&quot;PSO hanya c2&quot;</span>, [pso(<span class="nm">100</span> + s, c1=<span class="nm">0.0</span>, c2=<span class="nm">2.5</span>) <span class="kw">for</span> s <span class="kw">in</span> range(<span class="nm">30</span>)], <span class="nm">20</span> * <span class="nm">51</span>)
-    ringkas(<span class="st">&quot;Acak 1000&quot;</span>, [acak(<span class="nm">300</span> + s, <span class="nm">1000</span>) <span class="kw">for</span> s <span class="kw">in</span> range(<span class="nm">30</span>)], <span class="nm">1000</span>)</code></pre>
-                <p>Keluaran:</p>
-<pre class="out-pre"><code>PSO N=20 w=0.4     rata-rata  0.301 | f<0,01: 21/30 | f<1: 29/30 | 1020 evaluasi
-PSO N=20 w=0.7     rata-rata  0.152 | f<0,01: 24/30 | f<1: 28/30 | 1020 evaluasi
-PSO N=20 w=0.9     rata-rata  0.222 | f<0,01:  3/30 | f<1: 28/30 | 1020 evaluasi
-PSO N=5 w=0,7      rata-rata  1.613 | f<0,01:  5/30 | f<1: 17/30 | 255 evaluasi
-PSO N=50 w=0,7     rata-rata  0.000 | f<0,01: 30/30 | f<1: 30/30 | 2550 evaluasi
-PSO hanya c1       rata-rata  2.696 | f<0,01:  1/30 | f<1:  8/30 | 1020 evaluasi
-PSO hanya c2       rata-rata  0.169 | f<0,01: 24/30 | f<1: 28/30 | 1020 evaluasi
-Acak 1000          rata-rata  1.790 | f<0,01:  0/30 | f<1:  4/30 | 1000 evaluasi</code></pre>
-            </section>
-
-
-            <section id="batas">
-                <h2>6. Batas Keberlakuan &amp; Hubungan ke ML <span class="badge badge-tip">Penting</span></h2>
-                <nav class="mini-toc" aria-label="Isi bagian ini">
-                    <span>Di bagian ini:</span>
-                    <button type="button" data-goto="b-batas">6.1 Batas keberlakuan</button>
-                    <button type="button" data-goto="b-geser">6.2 Cek: optimum berpindah</button>
-                    <button type="button" data-goto="b-ml">6.3 Jembatan ke ML</button>
-                    <button type="button" data-goto="b-rsm">6.4 Gagasan riset</button>
-                    <button type="button" data-goto="b-pilih">6.5 GA atau PSO?</button>
-                    <button type="button" data-goto="b-studio">6.6 Studio proyek akhir</button>
-                </nav>
-
-                <h3 id="b-batas">6.1 Batas Keberlakuan Hasil PSO</h3>
-                <div class="card-grid">
-                    <div class="card card-blue">
-                        <div class="card-icon"><i class="fa-solid fa-database"></i></div>
-                        <h4>Data dan model</h4>
-                        <p>Hasil berlaku untuk fungsi atau data yang dipakai. Fungsi hasil panen buatan bukan lahan sebenarnya.</p>
-                    </div>
-                    <div class="card card-red">
-                        <div class="card-icon"><i class="fa-solid fa-circle-question"></i></div>
-                        <h4>Optimum belum terbukti</h4>
-                        <p>PSO memberi solusi baik, bukan jaminan optimum global. Sebaran 24/30 bukan 100 persen.</p>
-                    </div>
-                    <div class="card card-orange">
-                        <div class="card-icon"><i class="fa-solid fa-sliders"></i></div>
-                        <h4>Parameter tidak otomatis berlaku</h4>
-                        <p>Setelan yang bagus untuk Rastrigin belum tentu bagus untuk persoalan lain. Ulangi percobaan.</p>
-                    </div>
-                    <div class="card card-purple">
-                        <div class="card-icon"><i class="fa-solid fa-user-check"></i></div>
-                        <h4>Keputusan ada pada manusia</h4>
-                        <p>Takaran pupuk dari PSO adalah usulan; uji lapangan dan pertimbangan ahli tetap perlu.</p>
-                    </div>
-                </div>
-
-                <h3 id="b-geser">6.2 Cek Sederhana: Bila Optimum Berpindah</h3>
-                <p>PSO tidak tahu di mana optimumnya, jadi seharusnya tidak bergantung pada kebetulan optimum ada di titik (0, 0) yang simetris. Kita geser Rastrigin sehingga minimumnya di (2, −3) dan ulangi percobaan dengan setelan acuan:</p>
-                <div class="tbl-wrap">
-                    <table class="small-table">
-                        <thead><tr><th>Posisi optimum</th><th class="num">PSO rata-rata f</th><th class="num">Tepat</th><th class="num">Dekat</th><th class="num">Acak rata-rata</th><th class="num">Acak dekat</th></tr></thead>
-                        <tbody>
-                            <tr><td>(0, 0)</td><td class="num">0,152</td><td class="num">24/30</td><td class="num">28/30</td><td class="num">1,790</td><td class="num">4/30</td></tr>
-                            <tr><td>(2, −3)</td><td class="num">0,168</td><td class="num">23/30</td><td class="num">29/30</td><td class="num">1,736</td><td class="num">5/30</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-                <p>Hasilnya hampir sama, sehingga keunggulan PSO bukan akibat posisi optimum yang istimewa. Ini hanya satu cek pada satu fungsi; bukan bukti umum.</p>
-
-                <h3 id="b-ml">6.3 Jembatan ke Pembelajaran Mesin</h3>
-                <p>Pembelajaran mesin penuh membahas pelatihan model; di sini hanya dua titik temunya dengan optimasi:</p>
-                <div class="card-grid">
-                    <div class="card card-blue">
-                        <div class="card-icon"><i class="fa-solid fa-gears"></i></div>
-                        <h4>Pelatihan = optimasi</h4>
-                        <p>Melatih model berarti mencari parameter yang meminimalkan galat. Fungsi galatnya sering kontinu dan punya banyak lembah.</p>
-                    </div>
-                    <div class="card card-green">
-                        <div class="card-icon"><i class="fa-solid fa-sliders"></i></div>
-                        <h4>Hiperparameter</h4>
-                        <p>Laju belajar, kedalaman pohon, dan sebagainya dapat dicari dengan PSO. Tiap evaluasi berarti melatih model sekali, jadi anggaran evaluasi penting.</p>
-                    </div>
-                    <div class="card card-orange">
-                        <div class="card-icon"><i class="fa-solid fa-list-check"></i></div>
-                        <h4>Pemilihan fitur = kromosom biner</h4>
-                        <p>Memilih fitur mana yang dipakai adalah soal 0/1 seperti proyek jalan: cocok untuk GA dengan kromosom biner.</p>
-                    </div>
-                </div>
-
-                <h3 id="b-rsm">6.4 Gagasan Riset: Optimasi Permukaan Respons</h3>
-                <p>Akhyar dkk. (2025), JTIM 7(2), 352–362 [24] mengkaji pemodelan dan prediksi aktivitas antibakteri biopolimer kitosan memakai <em>Response Surface Methodology</em> (RSM). RSM menyusun persamaan hasil (respons) dari variabel percobaan, mirip persamaan hasil panen buatan kita. Bagian ini <strong>hanya mengajukan pertanyaan diskusi</strong>; artikel tersebut tidak dinyatakan memakai GA atau PSO.</p>
-                <ol>
-                    <li>Bila model RSM sudah memberi persamaan respons, apa fungsi tujuan, variabel keputusan, dan kendalanya bila kita ingin mencari kondisi percobaan terbaik?</li>
-                    <li>Apakah PSO atau GA lebih cocok untuk variabel percobaan yang kontinu? Mengapa?</li>
-                    <li>Apa yang harus dilaporkan agar solusi optimumnya dapat dipercaya, mengingat persamaannya hanya model dari sejumlah data percobaan?</li>
-                </ol>
-
-                <h3 id="b-pilih">6.5 Memilih antara GA dan PSO</h3>
-                <div class="tbl-wrap">
-                    <table class="small-table">
-                        <thead><tr><th>Pertanyaan</th><th>Condong ke GA</th><th>Condong ke PSO</th></tr></thead>
-                        <tbody>
-                            <tr><td>Variabelnya apa?</td><td>Pilihan diskret: pilih/tidak, urutan, penugasan</td><td>Nilai kontinu: takaran, parameter</td></tr>
-                            <tr><td>Kendala?</td><td>Mudah dengan penalti atau perbaikan pada kromosom</td><td>Perlu batas wilayah dan penanganan tambahan</td></tr>
-                            <tr><td>Jumlah parameter algoritma</td><td>Lebih banyak pilihan desain (operator, representasi)</td><td>Sedikit: N, w, c1, c2</td></tr>
-                            <tr><td>Penerapan di kelas</td><td>Memilih proyek, memilih fitur</td><td>Menyetel parameter model</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-                <p>Ini kecenderungan, bukan aturan. Keduanya dapat dimodifikasi untuk jenis variabel lain, dan pemenangnya bergantung pada persoalan. Yang pasti: <strong>keduanya wajib dilaporkan dengan sebaran dan pembanding acak</strong>.</p>
-
-                <h3 id="b-studio">6.6 Persiapan Studio Proyek Akhir (Minggu 15)</h3>
-                <p>Proyek akhir RPS terdiri atas <strong>satu komponen penalaran dan satu komponen optimasi</strong>. Gunakan data terbuka atau sintetis, tanpa tema kesehatan manusia.</p>
-                <div class="algo-steps">
-                    <div class="algo-step"><div class="step-num">1</div><div class="step-content"><strong>Pilih persoalan</strong><p>Satu persoalan yang punya bagian “menalar” (aturan, ketidakpastian, fuzzy) dan bagian “mengoptimalkan”.</p></div></div>
-                    <div class="algo-step"><div class="step-num">2</div><div class="step-content"><strong>Rumuskan optimasinya</strong><p>Tuliskan variabel keputusan, fungsi tujuan, dan kendala.</p></div></div>
-                    <div class="algo-step"><div class="step-num">3</div><div class="step-content"><strong>Pilih algoritma dan tulis sendiri</strong><p>GA atau PSO, dengan alasan pemilihannya.</p></div></div>
-                    <div class="algo-step"><div class="step-num">4</div><div class="step-content"><strong>Rancang eksperimen</strong><p>Parameter yang divariasikan, 30 kali jalan, dan pembanding acak beranggaran sama.</p></div></div>
-                    <div class="algo-step"><div class="step-num">5</div><div class="step-content"><strong>Siapkan laporan</strong><p>Tabel sebaran, kurva konvergensi, dan tiga sampai lima kalimat tentang batas keberlakuan.</p></div></div>
+    OPT = optimum_pasti()
+    <span class="kw">print</span>(<span class="st">&quot;anggaran&quot;</span>, ANGGARAN, <span class="st">&quot;| optimum pasti&quot;</span>, OPT)
+    <span class="kw">for</span> pm <span class="kw">in</span> (<span class="nm">0.0</span>, <span class="nm">0.01</span>, <span class="nm">0.05</span>, <span class="nm">0.3</span>):
+        hasil = [ga(<span class="nm">1000</span> + s, pm=pm)[<span class="nm">0</span>] <span class="kw">for</span> s <span class="kw">in</span> range(<span class="nm">30</span>)]
+        ringkas(<span class="st">f&quot;GA pm={pm}&quot;</span>, hasil, OPT, ga(<span class="nm">1</span>, pm=pm)[<span class="nm">1</span>])
+    ringkas(<span class="st">&quot;Acak 1530&quot;</span>, [acak(<span class="nm">2000</span> + s, <span class="nm">1530</span>) <span class="kw">for</span> s <span class="kw">in</span> range(<span class="nm">30</span>)], OPT, <span class="nm">1530</span>)
+    <span class="kw">for</span> uk <span class="kw">in</span> (<span class="nm">10</span>, <span class="nm">100</span>):
+        hasil = [ga(<span class="nm">1000</span> + s, ukuran_pop=uk)[<span class="nm">0</span>] <span class="kw">for</span> s <span class="kw">in</span> range(<span class="nm">30</span>)]
+        ringkas(<span class="st">f&quot;GA populasi={uk}&quot;</span>, hasil, OPT, ga(<span class="nm">1</span>, ukuran_pop=uk)[<span class="nm">1</span>])</code></pre>
+                <p>Keluaran yang dihasilkan (komputer Anda harus menampilkan angka yang sama karena seed tetap):</p>
+<pre class="out-pre"><code>anggaran 198 | optimum pasti 478
+GA pm=0.0            rata-rata  381.7 ± 38.3 | min 295 maks 451 | tepat optimum  0/30 | 1530 evaluasi
+GA pm=0.01           rata-rata  432.3 ± 18.1 | min 399 maks 473 | tepat optimum  0/30 | 1530 evaluasi
+GA pm=0.05           rata-rata  439.8 ± 12.7 | min 416 maks 463 | tepat optimum  0/30 | 1530 evaluasi
+GA pm=0.3            rata-rata  422.9 ± 15.0 | min 397 maks 456 | tepat optimum  0/30 | 1530 evaluasi
+Acak 1530            rata-rata  415.1 ± 12.9 | min 391 maks 443 | tepat optimum  0/30 | 1530 evaluasi
+GA populasi=10       rata-rata  386.2 ± 27.7 | min 317 maks 438 | tepat optimum  0/30 | 510 evaluasi
+GA populasi=100      rata-rata  465.9 ±  8.7 | min 445 maks 478 | tepat optimum  4/30 | 5100 evaluasi</code></pre>
+                <div class="info-box">
+                    <strong><i class="fa-solid fa-lightbulb"></i> Praktik terbimbing (Minggu 14): yang akan Anda kerjakan</strong>
+                    <ol style="margin:6px 0 0 20px">
+                        <li><strong>Rumuskan:</strong> tulis variabel, tujuan, dan kendala persoalan.</li>
+                        <li><strong>Tulis kode:</strong> isi lima fungsi (acak, kebugaran, seleksi, silang, mutasi) sendiri.</li>
+                        <li><strong>Jalankan 30 kali</strong> dengan seed berbeda untuk tiap pengaturan.</li>
+                        <li><strong>Bandingkan:</strong> variasikan pm dan N, tambahkan pencarian acak.</li>
+                        <li><strong>Laporkan:</strong> satu halaman berisi tabel sebaran, satu kurva konvergensi, dan tiga kalimat tentang batas keberlakuan.</li>
+                    </ol>
                 </div>
             </section>
 
@@ -855,73 +973,64 @@ Acak 1000          rata-rata  1.790 | f<0,01:  0/30 | f<1:  4/30 | 1000 evaluasi
             <section id="latihan">
                 <h2>7. Latihan &amp; Rangkuman <span class="badge badge-new">Praktik</span></h2>
 
-                <h3>Latihan A: Pembaruan PSO dengan Tangan</h3>
-                <p>Maksimalkan f(x) = 30 − (x − 5)². Parameter: w = 0,5; c1 = c2 = 1,5. Tiga partikel (<i>pbest</i> awal = posisi awal; <i>gbest</i> diperbarui di akhir iterasi):</p>
-                <div class="tbl-wrap">
-                    <table class="small-table">
-                        <thead><tr><th>Partikel</th><th class="num">x</th><th class="num">v</th><th class="num">r1</th><th class="num">r2</th></tr></thead>
-                        <tbody>
-                            <tr><td>P1</td><td class="num">2</td><td class="num">2</td><td class="num">0,6</td><td class="num">0,4</td></tr>
-                            <tr><td>P2</td><td class="num">7</td><td class="num">−1</td><td class="num">0,5</td><td class="num">0,5</td></tr>
-                            <tr><td>P3</td><td class="num">9</td><td class="num">−3</td><td class="num">0,3</td><td class="num">0,8</td></tr>
-                        </tbody>
-                    </table>
-                </div>
+                <h3>Latihan A: GA Satu Generasi</h3>
+                <p>Proyek dan anggaran sama dengan contoh (A sampai E; biaya 4, 3, 5, 2, 6; manfaat 7, 5, 9, 3, 11; anggaran 10). Populasi awal (N = 4):</p>
+                <div class="sil-row"><b>Q1</b> <span class="bitrow sm"><i class="b0">0</i><i class="b1">1</i><i class="b1">1</i><i class="b0">0</i><i class="b0">0</i></span> <b>Q2</b> <span class="bitrow sm"><i class="b1">1</i><i class="b0">0</i><i class="b0">0</i><i class="b1">1</i><i class="b0">0</i></span> <b>Q3</b> <span class="bitrow sm"><i class="b0">0</i><i class="b0">0</i><i class="b0">0</i><i class="b1">1</i><i class="b1">1</i></span> <b>Q4</b> <span class="bitrow sm"><i class="b1">1</i><i class="b1">1</i><i class="b1">1</i><i class="b0">0</i><i class="b0">0</i></span></div>
                 <ol type="a">
-                    <li>Tentukan f tiap partikel dan <i>gbest</i> awal.</li>
-                    <li>Hitung v baru, x baru, dan f(x baru) untuk ketiganya (iterasi 1).</li>
-                    <li>Perbarui <i>gbest</i>. Partikel mana yang menjadi <i>gbest</i>?</li>
-                    <li>Hitung iterasi 2 untuk P1 dengan r1 = r2 = 0,5. Apakah <i>pbest</i> P1 berubah?</li>
-                    <li>Mengapa P1 pada langkah (d) bergerak ke x yang lebih jauh dari puncak (x = 5)?</li>
-                    <li>Bila w dinaikkan menjadi 0,9, apa yang berubah pada v baru P1 iterasi 1? Hitung x barunya.</li>
-                    <li>Seorang mahasiswa menulis “PSO selalu berhasil menemukan optimum”. Sebutkan tiga hal yang kurang pada laporan itu.</li>
+                    <li>Hitung biaya, manfaat, dan kebugaran tiap individu. (Ingat: kebugaran 0 bila total biaya melebihi 10.)</li>
+                    <li>Hitung peluang seleksi roulette dan peluang kumulatifnya.</li>
+                    <li>Bilangan acak R = 0,70; 0,20; 0,95; 0,50 dipakai untuk memilih empat induk. Tuliskan induk terpilih.</li>
+                    <li>Silangkan 01100 dan 10010 di titik potong 2 (anggap terjadi). Tuliskan kedua anak dan kebugarannya.</li>
+                    <li>Mutasi gen ke-1 pada anak pertama. Tuliskan hasil dan kebugarannya.</li>
                 </ol>
                 <details class="kunci"><summary>Lihat kunci</summary>
                     <ol type="a">
-                        <li>f(2) = 30 − 9 = 21; f(7) = 30 − 4 = 26; f(9) = 30 − 16 = 14. <i>gbest</i> awal = P2 (x = 7, f = 26).</li>
-                        <li>P1: v = 0,5 × 2 + 1,5 × 0,6 × (2 − 2) + 1,5 × 0,4 × (7 − 2) = 1 + 0 + 3 = <b>4</b>; x = 6; f = 29. P2: v = 0,5 × (−1) + 0 + 1,5 × 0,5 × (7 − 7) = <b>−0,5</b>; x = 6,5; f = 27,75. P3: v = 0,5 × (−3) + 0 + 1,5 × 0,8 × (7 − 9) = −1,5 − 2,4 = <b>−3,9</b>; x = 5,1; f = 29,99.</li>
-                        <li>Yang terbaik adalah P3 (f = 29,99 pada x = 5,1), jadi <i>gbest</i> = 5,1. <i>pbest</i> P1 = 6 (29) dan P2 = 6,5 (27,75).</li>
-                        <li>v = 0,5 × 4 + 1,5 × 0,5 × (6 − 6) + 1,5 × 0,5 × (5,1 − 6) = 2 + 0 − 0,675 = <b>1,325</b>; x = 7,325; f = 30 − 2,325² = 24,594. Lebih buruk dari pbest (29), jadi <i>pbest</i> P1 tetap 6.</li>
-                        <li>Kecepatan sebelumnya (4) masih besar, dan suku inersia (2) lebih kuat daripada tarikan balik ke <i>gbest</i> (−0,675). Partikel melampaui puncak sebelum sempat berbalik: ayunan yang wajar pada PSO.</li>
-                        <li>Suku inersia naik dari 1 menjadi 0,9 × 2 = 1,8, sehingga v baru = 1,8 + 0 + 3 = 4,8 dan x baru = 6,8 (f = 26,76). Inersia lebih besar membuat gerak lebih jauh, dan partikel lebih lama mengayun sebelum menetap.</li>
-                        <li>Kurang: (1) tidak ada banyak kali jalan dan sebaran; (2) tidak ada pembanding pencarian acak dengan jumlah evaluasi sama; (3) tidak ada batas keberlakuan (fungsi uji, parameter) dan kata “selalu” tidak didukung data (misalnya 24 dari 30 jalan).</li>
+                        <li>Q1 = 01100 (B, C): biaya 8, manfaat 14, f = 14. Q2 = 10010 (A, D): biaya 6, manfaat 10, f = 10. Q3 = 00011 (D, E): biaya 8, manfaat 14, f = 14. Q4 = 11100 (A, B, C): biaya 12 &gt; 10, f = 0. Total 38.</li>
+                        <li>p = 14/38 = 0,368; 10/38 = 0,263; 14/38 = 0,368; 0. Kumulatif: 0,368; 0,632; 1,000; 1,000.</li>
+                        <li>R = 0,70 &gt; 0,632 jatuh di Q3; 0,20 di Q1; 0,95 di Q3; 0,50 di Q2. Induk: 00011, 01100, 00011, 10010.</li>
+                        <li>01100 × 10010 di titik 2: 01|100 dan 10|010 menghasilkan 01010 (B, D: biaya 3 + 2 = 5, manfaat 5 + 3 = 8, f = 8) dan 10100 (A, C: biaya 9, manfaat 16, f = 16).</li>
+                        <li>01010 dengan gen ke-1 dibalik menjadi 11010 (A, B, D): biaya 9, manfaat 15, f = 15.</li>
                     </ol>
+                    <p>Catatan: Q4 tidak pernah terpilih karena peluangnya 0. Itulah akibat memberi kebugaran 0 pada solusi tak layak.</p>
                 </details>
 
                 <h3>Latihan B: Pemahaman</h3>
                 <ol>
-                    <li>Mengapa PSO tidak memerlukan pindah silang dan mutasi? Dari mana variasi acaknya?</li>
-                    <li>Apa yang terjadi pada tarikan kognitif sebuah partikel yang tepat berada di <i>pbest</i>-nya? Bagaimana dengan partikel yang tepat di <i>gbest</i>?</li>
-                    <li>Mengapa hasil “hanya kognitif (c2 = 0)” jauh lebih buruk? Bagaimana hal ini mengaitkan PSO dengan gagasan berbagi informasi?</li>
-                    <li>Untuk memilih 12 fitur terbaik dari 40 fitur sebuah dataset, mana yang lebih cocok, GA atau PSO? Jelaskan dengan representasinya.</li>
+                    <li>Untuk 30 proyek, berapa kombinasi yang harus diperiksa pencarian lengkap? Mengapa GA tidak menjamin menemukan optimum?</li>
+                    <li>Seorang mahasiswa menjalankan GA satu kali dengan pm = 0 dan melaporkan “GA menemukan 443, hampir optimum”. Sebutkan tiga hal yang perlu diperbaiki pada laporan itu.</li>
+                    <li>Pada soal perjalanan keliling beberapa kota (urutan kunjungan), representasi apa yang cocok, dan mengapa pindah silang satu titik biasa bermasalah?</li>
+                    <li>Mengapa pembanding tebakan acak harus memakai jumlah evaluasi yang sama dengan GA?</li>
                 </ol>
                 <details class="kunci"><summary>Lihat kunci</summary>
                     <ol>
-                        <li>Variasi acak datang dari r1 dan r2 yang diundi tiap dimensi dan tiap iterasi, serta dari sebaran awal. Gerak partikel bukan kawin silang, melainkan tarikan ke posisi terbaik.</li>
-                        <li>Tarikan kognitif nol karena (pbest − x) = 0; partikel itu hanya dipengaruhi inersia dan tarikan sosial. Partikel yang tepat di <i>gbest</i> kehilangan kedua tarikan, sehingga bergerak karena inersia saja sampai ada partikel lain yang menemukan posisi lebih baik.</li>
-                        <li>Tanpa tarikan sosial, tiap partikel mencari sendiri dan tidak memanfaatkan temuan kawanan; kawanan berubah menjadi sekumpulan pencari lokal yang terjebak di lembah palsu masing-masing.</li>
-                        <li>Pilihan 0/1 (pakai atau tidak) lebih alami untuk GA dengan kromosom biner 40 bit, dengan kendala tepat 12 bit bernilai 1 (diatasi dengan perbaikan atau penalti). PSO biasa berlaku untuk nilai kontinu dan butuh modifikasi untuk 0/1.</li>
+                        <li>2³⁰ = 1.073.741.824 kombinasi (sekitar 10⁹). GA hanya menjelajah sebagian ruang secara acak yang terarah, sehingga tidak ada jaminan optimum; hasilnya baik, bukan terbukti terbaik.</li>
+                        <li>(1) Hanya satu jalan: perlu banyak jalan dan sebaran (rata-rata, SD, min–maks). (2) Tanpa pembanding tebakan acak dengan anggaran evaluasi sama. (3) pm = 0 adalah pengaturan buruk yang tidak dijelaskan, dan batas keberlakuan (data dan asumsi) tidak disebutkan; optimum pasti juga tidak dicantumkan bila bisa dihitung.</li>
+                        <li>Permutasi (urutan kota). Pindah silang satu titik bisa menghasilkan kota ganda atau kota yang hilang, sehingga perlu operator khusus.</li>
+                        <li>GA yang diberi lebih banyak evaluasi hampir pasti lebih baik; perbandingan hanya adil bila keduanya diberi anggaran yang sama.</li>
                     </ol>
                 </details>
 
                 <h3>Rangkuman</h3>
                 <div class="algo-steps">
-                    <div class="algo-step"><div class="step-num">1</div><div class="step-content"><strong>Gagasan</strong><p>Kawanan partikel di ruang pencarian; tiap partikel mengingat posisi terbaiknya sendiri (<i>pbest</i>), dan kawanan berbagi posisi terbaik bersama (<i>gbest</i>).</p></div></div>
-                    <div class="algo-step"><div class="step-num">2</div><div class="step-content"><strong>Persamaan</strong><p>v ← w·v + c1·r1·(pbest − x) + c2·r2·(gbest − x), lalu x ← x + v, dengan Vmax dan batas wilayah.</p></div></div>
-                    <div class="algo-step"><div class="step-num">3</div><div class="step-content"><strong>Parameter</strong><p>w mengatur ayunan, c1 dan c2 mengatur tarikan pribadi dan sosial, N mengatur luas jelajah. Pengaruhnya diukur lewat percobaan berulang.</p></div></div>
-                    <div class="algo-step"><div class="step-num">4</div><div class="step-content"><strong>Pelaporan</strong><p>Hasil sebagai sebaran dari banyak kali jalan, dengan pembanding pencarian acak beranggaran sama dan kriteria berhasil yang jelas.</p></div></div>
-                    <div class="algo-step"><div class="step-num">5</div><div class="step-content"><strong>Batas</strong><p>Tanpa jaminan optimum global; hasil berlaku pada fungsi dan data yang dipakai; keputusan akhir tetap pada manusia.</p></div></div>
+                    <div class="algo-step"><div class="step-num">1</div><div class="step-content"><strong>Persoalan optimasi</strong><p>Dirumuskan dengan fungsi tujuan, variabel keputusan, dan kendala. Pencarian lengkap tumbuh 2ⁿ sehingga tidak layak untuk n besar, dan pencarian lokal dapat terjebak di optimum lokal.</p></div></div>
+                    <div class="algo-step"><div class="step-num">2</div><div class="step-content"><strong>Algoritma genetika</strong><p>Menjaga populasi kromosom, lalu mengulang: hitung kebugaran, seleksi, pindah silang, mutasi.</p></div></div>
+                    <div class="algo-step"><div class="step-num">3</div><div class="step-content"><strong>Representasi dan kebugaran</strong><p>Menentukan seberapa baik GA bekerja. Kendala dapat ditangani dengan nilai nol, penalti, atau perbaikan.</p></div></div>
+                    <div class="algo-step"><div class="step-num">4</div><div class="step-content"><strong>Operator</strong><p>Roulette memberi peluang sebanding kebugaran. Pindah silang menukar potongan kromosom dengan peluang pc, mutasi membalik gen dengan peluang pm.</p></div></div>
+                    <div class="algo-step"><div class="step-num">5</div><div class="step-content"><strong>Hasil sebagai sebaran</strong><p>Hasil GA berbeda tiap jalan. Laporkan rata-rata, SD, min–maks dari banyak jalan, beserta pembanding pencarian acak.</p></div></div>
+                    <div class="algo-step"><div class="step-num">6</div><div class="step-content"><strong>Batas</strong><p>Tanpa mutasi atau dengan populasi kecil, GA bisa kalah dari pencarian acak. GA tidak menjamin optimum global dan hasilnya hanya berlaku pada data dan asumsi yang dipakai.</p></div></div>
+                </div>
+                <div class="info-box">
+                    <strong><i class="fa-solid fa-arrow-right"></i> Berikutnya: Particle Swarm Optimization (PSO)</strong>
+                    <p style="margin-top:6px;">Materi berikutnya memakai persoalan kontinu dan alur yang berbeda: partikel bergerak dengan kecepatan, bukan kromosom yang disilangkan. Kerangka laporannya sama: sebaran, pembanding, dan batas keberlakuan. Setelah itu, di Minggu 15 (studio proyek akhir) Anda menggabungkan satu komponen penalaran dengan satu komponen optimasi.</p>
                 </div>
 
                 <h3>Referensi</h3>
                 <table class="small-table">
                     <thead><tr><th>No.</th><th>Rujukan</th></tr></thead>
                     <tbody>
-                        <tr><td>15</td><td>Kennedy, J. dan Eberhart, R. (1995). Particle Swarm Optimization. <em>Proceedings of IEEE International Conference on Neural Networks</em>.</td></tr>
                         <tr><td>9</td><td>Simon, D. (2013). <em>Evolutionary Optimization Algorithms</em>. Hoboken: John Wiley &amp; Sons.</td></tr>
                         <tr><td>19</td><td>DEAP Documentation. <a href="https://deap.readthedocs.io" target="_blank" rel="noopener">https://deap.readthedocs.io</a> (hanya untuk membandingkan hasil dengan kode sendiri)</td></tr>
-                        <tr><td>24</td><td>Akhyar dkk. (2025). Studi pemodelan dan prediksi aktivitas antibakteri biopolimer kitosan menggunakan RSM. <em>JTIM</em> 7(2), 352–362.</td></tr>
-                        <tr><td>—</td><td>Slide kuliah <em>09. PSO v1.0</em> (2026), Teknik Informatika, Universitas Mataram.</td></tr>
+                        <tr><td>—</td><td>Slide kuliah <em>08. Algoritma Genetika v1.0</em> (2026), Teknik Informatika, Universitas Mataram.</td></tr>
                     </tbody>
                 </table>
             </section>
@@ -935,7 +1044,7 @@ Acak 1000          rata-rata  1.790 | f<0,01:  0/30 | f<1:  4/30 | 1000 evaluasi
            Pahrul Irfan &amp; Halil Akhyar</p>
     </footer>
 
-    <script src="pso-viz.js?v=20261129a"></script>
+    <script src="ga-viz.js?v=20261129a"></script>
 <script>
         function toggleMobileMenu() {
             document.querySelector('.sidebar').classList.toggle('active');

@@ -1,6 +1,6 @@
 /*!
  * ga-viz.js — Visualisasi interaktif Algoritma Genetika (GA)
- * untuk materi Kecerdasan Buatan (MKL1303131), Pertemuan 14 (Sub-CPMK8), halaman materi-7.html.
+ * untuk materi Kecerdasan Buatan (MKL1303131), Pertemuan 14 (Sub-CPMK8), halaman materi-8.html.
  *
  * Memakai tampilan dasar (.viz, .viz-btn) dari style.css. Mesin ditulis ulang dengan JavaScript murni.
  * Data dan algoritma sama dengan slide "08. Algoritma Genetika" dan berkas ga_knapsack.py:

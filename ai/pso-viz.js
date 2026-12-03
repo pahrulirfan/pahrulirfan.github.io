@@ -1,6 +1,6 @@
 /*!
  * pso-viz.js — Visualisasi interaktif Particle Swarm Optimization (PSO)
- * untuk materi Kecerdasan Buatan (MKL1303131), Pertemuan 15 (Sub-CPMK8), halaman materi-8.html.
+ * untuk materi Kecerdasan Buatan (MKL1303131), Pertemuan 15 (Sub-CPMK8), halaman materi-9.html.
  *
  * Memakai tampilan dasar (.viz, .viz-btn) dari style.css. Mesin ditulis ulang dengan JavaScript murni.
  * Contoh hitung dan algoritma sama dengan slide "09. PSO" dan berkas pso_rastrigin.py:

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Materi 7 — Algoritma Genetika: Optimasi dengan Populasi Kromosom</title>
+    <title>Materi 7 — Sistem Pakar Fuzzy: Himpunan Fuzzy dan Inferensi Tsukamoto</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="style.css?v=20260927a">
     <style>
@@ -223,27 +223,15 @@
         .info-box ul { margin: 6px 0 0 18px; }
         .info-box details.kunci { margin-top: 8px; }
     
-        /* ---- Tambahan khusus halaman optimasi (materi-7 dan materi-8) ---- */
-        .bitrow { display: inline-flex; gap: 3px; vertical-align: middle; }
-        .bitrow i {
-            display: inline-flex; align-items: center; justify-content: center; width: 1.7em; height: 1.7em;
-            border-radius: 5px; font-style: normal; font-weight: 700; font-family: 'Consolas', 'Monaco', monospace;
-            border: 1.5px solid #b0c4de; background: #fff; color: #607d8b;
-        }
-        .bitrow i.b1 { background: #1565c0; border-color: #1565c0; color: #fff; }
-        .bitrow i.cut { margin-right: 6px; position: relative; }
-        .bitrow i.cut::after { content: ""; position: absolute; right: -6px; top: -4px; bottom: -4px; border-right: 2px dashed #e65100; }
-        .bitrow.sm i { width: 1.4em; height: 1.4em; font-size: 0.9em; border-radius: 4px; }
-        .sil-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 8px 0; }
-        .sil-row b { min-width: 5.5em; color: #1a2a4a; }
-        .out-pre { background: #0f1b33; color: #cfe3ff; font-size: 0.82em; }
-        .tbl-wrap td.l, .tbl-wrap th.l { text-align: left; }
+        /* ---- Tambahan khusus materi-7 (fuzzy) ---- */
+        .tbl-wrap { overflow-x: auto; margin: 12px 0; }
         .small-table td.num, .small-table th.num { text-align: right; }
-        .small-table tr.best td { background: #e8f5e9; font-weight: 700; }
-        .small-table tr.worst td { background: #fdecea; }
-        .teal-box { background: #e0f2f1; border-left: 5px solid #00838f; border-radius: 0 8px 8px 0; padding: 12px 16px; margin: 14px 0; }
-        .teal-box strong { color: #006064; }
         .tag-tambahan { display: inline-block; background: #fff3e0; color: #e65100; border: 1px solid #ffcc80; border-radius: 10px; padding: 0 9px; font-size: 0.72em; font-weight: 700; margin-left: 8px; vertical-align: middle; }
+        .fig.fz-fig svg { min-width: 440px; max-width: 640px; margin: 0 auto; }
+        .fz-axis { stroke: #37474f; stroke-width: 1.2; fill: none; }
+        .fz-grid { stroke: #cfd8e3; stroke-dasharray: 3 4; }
+        .fz-lbl { font-size: 12px; fill: #455a64; }
+        .fz-name { font-size: 12.5px; font-weight: 700; }
     </style>
 </head>
 <body>
@@ -254,22 +242,21 @@
     <div class="sidebar-overlay" onclick="toggleMobileMenu()"></div>
 
     <header>
-        <h1>Kecerdasan Buatan — Pertemuan 14</h1>
-        <p>Sub-CPMK8 · Algoritma Genetika (GA): Optimasi, Representasi, Operator, dan Pelaporan Hasil</p>
+        <h1>Kecerdasan Buatan — Pertemuan 12 &amp; 13</h1>
+        <p>Sub-CPMK7 · Sistem Pakar Fuzzy: Himpunan Fuzzy, Fungsi Keanggotaan, dan Inferensi Tsukamoto</p>
     </header>
 
     <div class="container">
         <nav class="sidebar">
             <h3>Daftar Materi</h3>
             <ul>
-                <li><a href="#cpmk" class="active">0. Capaian &amp; Peta</a></li>
-                <li><a href="#opt">1. Persoalan Optimasi</a></li>
-                <li><a href="#dasar">2. Dasar Algoritma Genetika</a></li>
-                <li><a href="#repr">3. Representasi &amp; Kebugaran</a></li>
-                <li><a href="#operator">4. Operator Genetika</a></li>
-                <li><a href="#hitung">5. Contoh Hitung Satu Generasi</a></li>
-                <li><a href="#eksperimen">6. Parameter, Eksperimen &amp; Pelaporan</a></li>
-                <li><a href="#latihan">7. Latihan &amp; Rangkuman</a></li>
+<li><a href="#cpmk" class="active">0. Capaian &amp; Peta</a></li>
+<li><a href="#samar">1. Kondisi Samar</a></li>
+<li><a href="#himpunan">2. Himpunan Tegas &amp; Fuzzy</a></li>
+<li><a href="#fungsi">3. Fungsi Keanggotaan</a></li>
+<li><a href="#operasi">4. Operasi Himpunan Fuzzy</a></li>
+<li><a href="#tsukamoto">5. Inferensi Tsukamoto</a></li>
+<li><a href="#rangkuman">6. Alasan &amp; Rangkuman</a></li>
             </ul>
         </nav>
 
@@ -279,761 +266,250 @@
 
         <main class="content">
 
-            <section id="cpmk">
-                <h2>Capaian Pembelajaran <span class="badge">Sub-CPMK8</span></h2>
-                <div class="success-box">
-                    <strong>Kemampuan Akhir yang Diharapkan:</strong>
-                    <p style="margin-top:8px;">Mahasiswa mampu <strong>merumuskan persoalan optimasi</strong>, menjelaskan mengapa pencarian lengkap dan pencarian lokal tidak cukup, lalu <strong>menulis sendiri algoritma genetika (GA)</strong> dengan Python, menjalankannya berulang kali, dan <strong>melaporkan hasilnya sebagai sebaran</strong> beserta batas keberlakuannya.</p>
-                </div>
-
-                <div class="card-grid">
-                    <div class="card card-blue">
-                        <div class="card-icon"><i class="fa-solid fa-bullseye"></i></div>
-                        <h4>8.1 Merumuskan Optimasi</h4>
-                        <p>Menyatakan fungsi tujuan, variabel keputusan, dan kendala.</p>
-                    </div>
-                    <div class="card card-red">
-                        <div class="card-icon"><i class="fa-solid fa-mountain"></i></div>
-                        <h4>8.2 Batas Pencarian Biasa</h4>
-                        <p>Menjelaskan mengapa pencarian lengkap tidak layak dan pencarian lokal terjebak.</p>
-                    </div>
-                    <div class="card card-green">
-                        <div class="card-icon"><i class="fa-solid fa-dna"></i></div>
-                        <h4>8.3 Kromosom &amp; Kebugaran</h4>
-                        <p>Memilih representasi solusi dan menyusun fungsi kebugaran.</p>
-                    </div>
-                    <div class="card card-purple">
-                        <div class="card-icon"><i class="fa-solid fa-shuffle"></i></div>
-                        <h4>8.4 Operator Genetika</h4>
-                        <p>Menerapkan seleksi, pindah silang, dan mutasi pada satu generasi.</p>
-                    </div>
-                    <div class="card card-orange">
-                        <div class="card-icon"><i class="fa-solid fa-chart-simple"></i></div>
-                        <h4>8.6–8.7 Sebaran &amp; Parameter</h4>
-                        <p>Melaporkan hasil banyak jalan dan menganalisis pengaruh parameter.</p>
-                    </div>
-                    <div class="card card-blue">
-                        <div class="card-icon"><i class="fa-solid fa-scale-balanced"></i></div>
-                        <h4>8.8 Batas Keberlakuan</h4>
-                        <p>Menyatakan asumsi data dan batas kesimpulan dari solusi GA.</p>
-                    </div>
-                </div>
-
-                <h3>Peta: Kita di Mana?</h3>
-                <p>Sampai pertemuan 13 kita menalar: mencari jalan, menarik kesimpulan dari aturan, dan menangani ketidakpastian. Pertemuan 14–15 membahas <strong>optimasi</strong>: mencari nilai variabel keputusan yang terbaik. Halaman ini membahas GA; halaman berikutnya membahas PSO (<em>Particle Swarm Optimization</em>).</p>
-                <div class="peta">
-                    <div><b>Minggu 1–7</b>Agen, pencarian, minimax</div>
-                    <div><b>Minggu 9–10</b>Sistem pakar berbasis aturan</div>
-                    <div><b>Minggu 11</b>Ketidakpastian: CF dan Bayes</div>
-                    <div><b>Minggu 12–13</b>Logika fuzzy</div>
-                    <div class="now"><b>Minggu 14 — di sini</b>Optimasi: algoritma genetika (PSO di Minggu 15)</div>
-                </div>
-
-                <div class="info-box">
-                    <strong><i class="fa-solid fa-circle-info"></i> Cara memakai halaman ini:</strong>
-                    <p style="margin-top:6px;">Urutan bagian mengikuti slide <em>08. Algoritma Genetika v1.0</em>: (1) persoalan optimasi, (2) dasar GA, (3) representasi dan fungsi kebugaran, (4) operator genetika, (5) contoh hitung satu generasi, (6) parameter, eksperimen, dan pelaporan hasil. Halaman ini juga memuat simulasi interaktif dan program Python lengkap; bagian tersebut diberi tanda <span class="tag-tambahan">Tambahan</span>. Hitung contoh dengan tangan dulu, baru cocokkan dengan simulasi.</p>
-                </div>
-                <div class="warning-box">
-                    <strong><i class="fa-solid fa-triangle-exclamation"></i> Tentang angka percobaan:</strong>
-                    <p style="margin-top:6px;">Tabel hasil pada Bagian 6 berasal dari program Python di halaman ini (seed 1000 sampai 1029), sama dengan tabel pada slide. Simulasi di browser memakai pembangkit bilangan acak yang berbeda, jadi angkanya mirip tetapi tidak identik. Yang sama adalah <em>polanya</em>: mutasi sedang terbaik, tanpa mutasi atau populasi kecil bisa kalah dari tebakan acak.</p>
-                </div>
-            </section>
-
-
-            <section id="opt">
-                <h2>1. Persoalan Optimasi <span class="badge badge-algo">Inti</span></h2>
-                <nav class="mini-toc" aria-label="Isi bagian ini">
-                    <span>Di bagian ini:</span>
-                    <button type="button" data-goto="o-tiga">1.1 Tiga unsur</button>
-                    <button type="button" data-goto="o-contoh">1.2 Contoh proyek jalan</button>
-                    <button type="button" data-goto="o-lengkap">1.3 Pencarian lengkap</button>
-                    <button type="button" data-goto="o-lokal">1.4 Pencarian lokal</button>
-                    <button type="button" data-goto="o-tiga-cara">1.5 Tiga pendekatan</button>
-                </nav>
-
-                <h3 id="o-tiga">1.1 Optimasi: Memilih yang Terbaik</h3>
-                <p>Optimasi berarti memilih yang terbaik di antara banyak kemungkinan. Setiap persoalan optimasi dapat dinyatakan dengan tiga hal. Tugas pertama bukan memilih algoritma, melainkan menyatakan ketiganya dengan jelas.</p>
-                <div class="card-grid">
-                    <div class="card card-blue">
-                        <div class="card-icon"><i class="fa-solid fa-bullseye"></i></div>
-                        <h4>Fungsi tujuan</h4>
-                        <p>Ukuran mutu yang ingin dimaksimalkan atau diminimalkan. Contoh: total manfaat, total biaya, panjang rute, galat model.</p>
-                    </div>
-                    <div class="card card-green">
-                        <div class="card-icon"><i class="fa-solid fa-sliders"></i></div>
-                        <h4>Variabel keputusan</h4>
-                        <p>Hal yang boleh kita atur untuk mengubah nilai tujuan. Contoh: proyek yang dikerjakan, urutan kunjungan, nilai parameter.</p>
-                    </div>
-                    <div class="card card-red">
-                        <div class="card-icon"><i class="fa-solid fa-lock"></i></div>
-                        <h4>Kendala</h4>
-                        <p>Batas yang tidak boleh dilanggar oleh solusi. Contoh: anggaran, kapasitas, waktu, batas nilai parameter.</p>
-                    </div>
-                </div>
-                <div class="info-box">
-                    <strong><i class="fa-solid fa-lightbulb"></i> Coba sendiri:</strong>
-                    <p style="margin-top:6px;">Ambil satu persoalan dari kehidupan sehari-hari (jadwal kuliah, rute ke kampus, anggaran bulanan) dan isi tiga kotak di atas. Bila salah satu kotak tidak bisa diisi, persoalannya belum siap diserahkan ke algoritma apa pun.</p>
-                </div>
-
-                <h3 id="o-contoh">1.2 Contoh Kerja: Memilih Proyek Perbaikan Jalan</h3>
-                <p>Pemerintah daerah punya anggaran <strong>10 miliar</strong> dan lima usulan proyek perbaikan jalan. Tiap proyek punya biaya dan manfaat (misalnya perkiraan jumlah warga terlayani, dalam ribuan). Proyek mana yang sebaiknya dikerjakan?</p>
-                <div class="tbl-wrap">
-                    <table class="small-table">
-                        <thead><tr><th>Proyek</th><th class="num">Biaya (miliar)</th><th class="num">Manfaat</th></tr></thead>
-                        <tbody>
-                            <tr><td>A</td><td class="num">4</td><td class="num">7</td></tr>
-                            <tr><td>B</td><td class="num">3</td><td class="num">5</td></tr>
-                            <tr><td>C</td><td class="num">5</td><td class="num">9</td></tr>
-                            <tr><td>D</td><td class="num">2</td><td class="num">3</td></tr>
-                            <tr><td>E</td><td class="num">6</td><td class="num">11</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-                <p>Kalimat soal diterjemahkan satu per satu menjadi model matematis:</p>
-                <div class="rumus">
-                    <div class="baris">maksimalkan  Σ <i>manfaat</i>(<i>i</i>) × <i>x</i>(<i>i</i>)</div>
-                    <div class="baris">dengan syarat  Σ <i>biaya</i>(<i>i</i>) × <i>x</i>(<i>i</i>) ≤ 10,  <i>x</i>(<i>i</i>) ∈ {0, 1}</div>
-                </div>
-                <ul>
-                    <li><strong>Variabel keputusan:</strong> <i>x</i>(<i>i</i>) = 1 jika proyek <i>i</i> dikerjakan, 0 jika tidak.</li>
-                    <li><strong>Fungsi tujuan:</strong> total manfaat proyek yang terpilih.</li>
-                    <li><strong>Kendala:</strong> total biaya paling banyak 10 miliar.</li>
-                    <li><strong>Ruang pencarian:</strong> lima proyek, dua pilihan tiap proyek, jadi 2⁵ = 32 kombinasi.</li>
-                </ul>
-                <p>Persoalan ini dikenal sebagai <em>knapsack</em> 0/1 (soal ransel). Contoh yang kecil sengaja dipilih agar bisa dihitung dengan tangan; di Bagian 6 kita memakai versi 24 proyek.</p>
-
-                <h3 id="o-lengkap">1.3 Mengapa Tidak Dicoba Semua Saja?</h3>
-                <p>Untuk lima proyek, 32 kombinasi mudah diperiksa semuanya (<em>exhaustive search</em>). Tetapi setiap proyek tambahan <strong>menggandakan</strong> pekerjaan: n proyek berarti 2ⁿ kombinasi.</p>
-                <div class="tbl-wrap">
-                    <table class="small-table">
-                        <thead><tr><th class="num">Jumlah proyek (n)</th><th class="num">Kombinasi (2ⁿ)</th><th>Waktu pencarian lengkap</th></tr></thead>
-                        <tbody>
-                            <tr><td class="num">5</td><td class="num">32</td><td>seketika</td></tr>
-                            <tr><td class="num">20</td><td class="num">1.048.576</td><td>± 0,001 detik</td></tr>
-                            <tr><td class="num">40</td><td class="num">1,1 × 10¹²</td><td>± 18 menit</td></tr>
-                            <tr><td class="num">60</td><td class="num">1,15 × 10¹⁸</td><td>± 36,5 tahun</td></tr>
-                            <tr><td class="num">80</td><td class="num">1,2 × 10²⁴</td><td>± 38 juta tahun</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-                <p style="font-size:0.85em;color:#607d8b;">Asumsi: komputer menilai 10⁹ kombinasi per detik. Untuk Python angka ini sangat murah hati; kenyataannya jauh lebih lambat.</p>
-
-                <h3 id="o-lokal">1.4 Pencarian Lokal: Naik Bukit (Hill Climbing)</h3>
-                <p>Alternatif yang murah adalah <strong>pencarian lokal</strong> (pengulangan dari informed search, Materi 3–6): mulai dari satu solusi, lihat tetangganya, pindah bila lebih baik.</p>
-                <div class="flow-row">
-                    <div class="flow-box"><b>1. Mulai</b><small>Pilih satu solusi acak.</small></div><div class="flow-arrow">→</div>
-                    <div class="flow-box"><b>2. Tetangga</b><small>Ubah satu keputusan, misalnya balik satu bit.</small></div><div class="flow-arrow">→</div>
-                    <div class="flow-box"><b>3. Pindah</b><small>Pindah ke tetangga terbaik bila nilainya lebih baik.</small></div><div class="flow-arrow">→</div>
-                    <div class="flow-box"><b>4. Berhenti</b><small>Berhenti bila tidak ada tetangga yang lebih baik.</small></div>
-                </div>
-                <p>Kelebihannya sederhana dan cepat. Kelemahannya: ia hanya melihat sekitar posisinya, sehingga <strong>bisa berhenti di puncak yang bukan tertinggi</strong>.</p>
-                <figure class="fig">
-                    <svg viewBox="0 0 640 270" role="img" aria-label="Fungsi dua puncak: puncak kecil di x = 2,5 dan puncak tertinggi di x = 7"><line x1="44.0" x2="44.0" y1="14" y2="234" stroke="#eceff1"/><text x="44.0" y="254" text-anchor="middle" font-size="12" fill="#607d8b">0</text><line x1="160.4" x2="160.4" y1="14" y2="234" stroke="#eceff1"/><text x="160.4" y="254" text-anchor="middle" font-size="12" fill="#607d8b">2</text><line x1="276.8" x2="276.8" y1="14" y2="234" stroke="#eceff1"/><text x="276.8" y="254" text-anchor="middle" font-size="12" fill="#607d8b">4</text><line x1="393.2" x2="393.2" y1="14" y2="234" stroke="#eceff1"/><text x="393.2" y="254" text-anchor="middle" font-size="12" fill="#607d8b">6</text><line x1="509.6" x2="509.6" y1="14" y2="234" stroke="#eceff1"/><text x="509.6" y="254" text-anchor="middle" font-size="12" fill="#607d8b">8</text><line x1="626.0" x2="626.0" y1="14" y2="234" stroke="#eceff1"/><text x="626.0" y="254" text-anchor="middle" font-size="12" fill="#607d8b">10</text><line x1="44" x2="626" y1="234.0" y2="234.0" stroke="#eceff1"/><text x="38" y="238.0" text-anchor="end" font-size="12" fill="#607d8b">0</text><line x1="44" x2="626" y1="179.0" y2="179.0" stroke="#eceff1"/><text x="38" y="183.0" text-anchor="end" font-size="12" fill="#607d8b">3</text><line x1="44" x2="626" y1="124.0" y2="124.0" stroke="#eceff1"/><text x="38" y="128.0" text-anchor="end" font-size="12" fill="#607d8b">6</text><line x1="44" x2="626" y1="69.0" y2="69.0" stroke="#eceff1"/><text x="38" y="73.0" text-anchor="end" font-size="12" fill="#607d8b">9</text><line x1="44" x2="626" y1="14.0" y2="14.0" stroke="#eceff1"/><text x="38" y="18.0" text-anchor="end" font-size="12" fill="#607d8b">12</text><polyline fill="none" stroke="#546e7a" stroke-width="2.6" stroke-linejoin="round" points="44.0,224.8 73.1,224.1 102.2,218.2 131.3,193.3 160.4,144.3 189.5,114.8 218.6,144.3 247.7,193.3 276.8,218.1 305.9,223.0 335.0,218.2 364.1,196.8 393.2,145.1 422.3,76.0 451.4,41.5 480.5,76.0 509.6,145.1 538.7,196.8 567.8,218.2 596.9,223.9 626.0,224.7"/><circle cx="189.5" cy="114.8" r="7" fill="#e65100" stroke="#fff" stroke-width="2"/><text x="189.5" y="102.8" font-size="12.5" font-weight="700" fill="#e65100" text-anchor="middle">optimum lokal</text><circle cx="451.4" cy="41.5" r="7" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="451.4" y="29.5" font-size="12.5" font-weight="700" fill="#2e7d32" text-anchor="middle">optimum global</text><circle cx="102.2" cy="218.2" r="6" fill="#1565c0" stroke="#fff" stroke-width="2"/><text x="102.2" y="207.2" font-size="12" font-weight="700" fill="#1565c0" text-anchor="middle">mulai (x = 1)</text><path d="M110.9,210.2 Q148.8,179.0 183.7,124.0" fill="none" stroke="#1565c0" stroke-width="2.4" stroke-dasharray="5 4"/></svg>
-                    <figcaption>Fungsi ilustrasi dua puncak. Dari x = 1, tetangga terbaik selalu mengarah ke puncak kecil di sekitar x = 2,5 (optimum lokal), dan pencarian berhenti di sana. Puncak tertinggi di sekitar x = 7 (optimum global) tidak terlihat dari x = 1. Jalan keluarnya: banyak titik awal sekaligus.</figcaption>
-                </figure>
-
-                <h3 id="o-tiga-cara">1.5 Tiga Pendekatan dan Kelemahannya</h3>
-                <div class="tbl-wrap">
-                    <table class="small-table">
-                        <thead><tr><th>Pendekatan</th><th>Kandidat yang dijaga</th><th>Kelebihan</th><th>Kelemahan</th></tr></thead>
-                        <tbody>
-                            <tr><td>Pencarian lengkap</td><td>Semua kombinasi</td><td>Pasti menemukan optimum</td><td>Mustahil untuk n besar</td></tr>
-                            <tr><td>Pencarian lokal</td><td>Satu solusi</td><td>Cepat dan sederhana</td><td>Terjebak di optimum lokal</td></tr>
-                            <tr><td>Berpopulasi (GA, PSO)</td><td>Banyak solusi sekaligus</td><td>Menjelajah banyak daerah, biaya terkendali</td><td>Tanpa jaminan optimum, hasil berbeda tiap jalan</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-                <div class="info-box">
-                    <strong><i class="fa-solid fa-lightbulb"></i> Karena itu:</strong>
-                    <p style="margin-top:6px;">Hasil metode berpopulasi harus dilaporkan dari <strong>beberapa kali jalan</strong>, bukan dari satu kali jalan. Inilah tema yang akan kembali di Bagian 6.</p>
-                </div>
-            </section>
-
-
-            <section id="dasar">
-                <h2>2. Dasar Algoritma Genetika <span class="badge badge-algo">Inti</span></h2>
-                <nav class="mini-toc" aria-label="Isi bagian ini">
-                    <span>Di bagian ini:</span>
-                    <button type="button" data-goto="d-gagasan">2.1 Gagasan</button>
-                    <button type="button" data-goto="d-istilah">2.2 Istilah</button>
-                    <button type="button" data-goto="d-siklus">2.3 Siklus</button>
-                    <button type="button" data-goto="d-kerangka">2.4 Kerangka Python</button>
-                </nav>
-
-                <h3 id="d-gagasan">2.1 Gagasan: Meniru Seleksi Alam</h3>
-                <p>GA meminjam gagasan evolusi: yang bugar bertahan dan menurunkan sifatnya (Simon, 2013 [9]). Ini analogi saja, bukan simulasi biologi yang sebenarnya. Cukup tiga ide:</p>
-                <div class="card-grid">
-                    <div class="card card-blue">
-                        <div class="card-icon"><i class="fa-solid fa-ranking-star"></i></div>
-                        <h4>Seleksi</h4>
-                        <p>Individu yang lebih bugar lebih sering terpilih menjadi induk generasi berikutnya.</p>
-                    </div>
-                    <div class="card card-green">
-                        <div class="card-icon"><i class="fa-solid fa-code-merge"></i></div>
-                        <h4>Pindah silang</h4>
-                        <p>Dua induk menukar sebagian sifatnya sehingga lahir anak dengan kombinasi baru.</p>
-                    </div>
-                    <div class="card card-orange">
-                        <div class="card-icon"><i class="fa-solid fa-bolt"></i></div>
-                        <h4>Mutasi</h4>
-                        <p>Sesekali satu sifat berubah acak, menjaga keragaman dan membuka arah baru.</p>
-                    </div>
-                </div>
-                <p><strong>Intinya:</strong> banyak kandidat sekaligus, yang baik lebih sering dipertahankan, dan variasi dibuat secara acak.</p>
-
-                <h3 id="d-istilah">2.2 Istilah Penting dan Padanannya</h3>
-                <div class="tbl-wrap">
-                    <table class="small-table">
-                        <thead><tr><th>Istilah</th><th>Arti dalam optimasi</th><th>Contoh pada proyek jalan</th></tr></thead>
-                        <tbody>
-                            <tr><td>Gen</td><td>Satu keputusan</td><td>Proyek C dikerjakan atau tidak</td></tr>
-                            <tr><td>Kromosom</td><td>Satu solusi calon</td><td>10100 (A dan C dikerjakan)</td></tr>
-                            <tr><td>Populasi</td><td>Kumpulan kromosom</td><td>4 kromosom pada satu generasi</td></tr>
-                            <tr><td>Kebugaran (<em>fitness</em>)</td><td>Nilai mutu kromosom</td><td>Total manfaat bila biaya ≤ 10</td></tr>
-                            <tr><td>Generasi</td><td>Satu putaran algoritma</td><td>Dari populasi ke populasi berikutnya</td></tr>
-                            <tr><td>Induk dan anak</td><td>Kromosom sebelum dan sesudah operator</td><td>Dua induk menghasilkan dua anak</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <h3 id="d-siklus">2.3 Siklus Algoritma Genetika</h3>
-                <div class="algo-steps">
-                    <div class="algo-step"><div class="step-num">1</div><div class="step-content"><strong>Inisialisasi</strong><p>Bangkitkan populasi awal secara acak.</p></div></div>
-                    <div class="algo-step"><div class="step-num">2</div><div class="step-content"><strong>Kebugaran</strong><p>Hitung nilai tiap kromosom.</p></div></div>
-                    <div class="algo-step"><div class="step-num">3</div><div class="step-content"><strong>Seleksi</strong><p>Pilih induk; yang bugar lebih sering terpilih.</p></div></div>
-                    <div class="algo-step"><div class="step-num">4</div><div class="step-content"><strong>Silang dan mutasi</strong><p>Buat anak dari induk, lalu ubah sedikit.</p></div></div>
-                    <div class="algo-step"><div class="step-num">5</div><div class="step-content"><strong>Generasi baru</strong><p>Anak menggantikan populasi lama. Ulangi langkah 2 sampai 5 hingga kriteria berhenti terpenuhi (jumlah generasi, atau kebugaran tidak membaik lagi). Keluaran: kromosom terbaik yang pernah ditemukan.</p></div></div>
-                </div>
-
-                <h3 id="d-kerangka">2.4 Kerangka Algoritma dalam Python</h3>
-                <p>Sesuai RPS, algoritmanya <strong>ditulis sendiri</strong>. Kerangka berikut sengaja memakai fungsi yang belum ditulis (<code>kebugaran</code>, <code>seleksi</code>, <code>silang</code>, <code>mutasi</code>); isinya diisi pada Bagian 3 sampai 5, dan program lengkapnya ada di Bagian 6.</p>
-<pre><code>populasi = [acak() <span class="kw">for</span> _ <span class="kw">in</span> range(N)]
-terbaik = populasi[<span class="nm">0</span>]
-<span class="kw">for</span> gen <span class="kw">in</span> range(G):
-    f = [kebugaran(k) <span class="kw">for</span> k <span class="kw">in</span> populasi]
-    terbaik = max(populasi + [terbaik], key=kebugaran)
-    induk = [seleksi(populasi, f) <span class="kw">for</span> _ <span class="kw">in</span> range(N)]
-    anak = []
-    <span class="kw">for</span> a, b <span class="kw">in</span> zip(induk[<span class="nm">0</span>::<span class="nm">2</span>], induk[<span class="nm">1</span>::<span class="nm">2</span>]):
-        <span class="kw">if</span> random() &lt; pc:
-            a, b = silang(a, b)
-        anak += [mutasi(a, pm), mutasi(b, pm)]
-    populasi = anak</code></pre>
-                <div class="tbl-wrap">
-                    <table class="small-table">
-                        <thead><tr><th>Parameter</th><th>Arti</th></tr></thead>
-                        <tbody>
-                            <tr><td><code>N</code></td><td>ukuran populasi</td></tr>
-                            <tr><td><code>G</code></td><td>jumlah generasi</td></tr>
-                            <tr><td><code>pc</code></td><td>peluang pindah silang</td></tr>
-                            <tr><td><code>pm</code></td><td>peluang mutasi per gen</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-
-
-            <section id="repr">
-                <h2>3. Representasi &amp; Fungsi Kebugaran <span class="badge badge-algo">Inti</span></h2>
-                <nav class="mini-toc" aria-label="Isi bagian ini">
-                    <span>Di bagian ini:</span>
-                    <button type="button" data-goto="r-biner">3.1 Representasi biner</button>
-                    <button type="button" data-goto="r-lain">3.2 Representasi lain</button>
-                    <button type="button" data-goto="r-coba">3.3 Coba kromosom <span class="tag-tambahan">Tambahan</span></button>
-                    <button type="button" data-goto="r-fitness">3.4 Fungsi kebugaran</button>
-                    <button type="button" data-goto="r-kendala">3.5 Menangani kendala</button>
-                </nav>
-
-                <h3 id="r-biner">3.1 Representasi Biner: Satu Bit per Proyek</h3>
-                <p>Langkah pertama GA adalah mengubah persoalan menjadi <strong>kromosom</strong> yang bisa diacak, ditukar, dan dinilai. Pada proyek jalan, satu bit mewakili satu proyek:</p>
-                <div class="sil-row"><b>Proyek</b> <span class="bitrow "><i class="bA">A</i><i class="bB">B</i><i class="bC">C</i><i class="bD">D</i><i class="bE">E</i></span></div>
-                <div class="sil-row"><b>Kromosom</b> <span class="bitrow "><i class="b1">1</i><i class="b0">0</i><i class="b1">1</i><i class="b0">0</i><i class="b0">0</i></span> <span style="color:#607d8b">artinya: A dan C dikerjakan</span></div>
-                <div class="tbl-wrap">
-                    <table class="small-table">
-                        <thead><tr><th>Bit</th><th>Arti</th><th>Proyek</th><th class="num">Biaya</th><th class="num">Manfaat</th></tr></thead>
-                        <tbody>
-                            <tr><td>1</td><td>dikerjakan</td><td>A</td><td class="num">4</td><td class="num">7</td></tr>
-                            <tr><td>0</td><td>tidak</td><td>B</td><td class="num">–</td><td class="num">–</td></tr>
-                            <tr><td>1</td><td>dikerjakan</td><td>C</td><td class="num">5</td><td class="num">9</td></tr>
-                            <tr><td>0</td><td>tidak</td><td>D</td><td class="num">–</td><td class="num">–</td></tr>
-                            <tr><td>0</td><td>tidak</td><td>E</td><td class="num">–</td><td class="num">–</td></tr>
-                            <tr class="best"><td>Total</td><td></td><td></td><td class="num">9</td><td class="num">16</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-                <p>Panjang kromosom sama dengan jumlah keputusan: lima proyek berarti lima bit, dan ada 2⁵ = 32 kromosom yang mungkin. Representasi yang baik memenuhi dua syarat: setiap kromosom mewakili satu solusi, dan operator jarang menghasilkan kromosom tak bermakna.</p>
-
-                <h3 id="r-lain">3.2 Representasi Lain Selain Biner</h3>
-                <div class="card-grid">
-                    <div class="card card-blue">
-                        <div class="card-icon"><i class="fa-solid fa-toggle-on"></i></div>
-                        <h4>Biner: 1 0 1 0 0</h4>
-                        <p>Pilih atau tidak. Contoh: knapsack, memilih fitur.</p>
-                    </div>
-                    <div class="card card-green">
-                        <div class="card-icon"><i class="fa-solid fa-list-ol"></i></div>
-                        <h4>Permutasi: 3 1 4 2 5</h4>
-                        <p>Urutan; tiap elemen muncul sekali. Contoh: rute kunjungan, penjadwalan.</p>
-                    </div>
-                    <div class="card card-orange">
-                        <div class="card-icon"><i class="fa-solid fa-hashtag"></i></div>
-                        <h4>Bilangan real: 0,35 · 12,8</h4>
-                        <p>Nilai parameter kontinu. Cocok juga untuk PSO (halaman berikutnya).</p>
-                    </div>
-                </div>
-                <p><strong>Aturan praktis:</strong> pilih representasi yang paling sedikit menghasilkan solusi tak sah setelah pindah silang dan mutasi. Operator harus disesuaikan dengan representasi: pindah silang satu titik pada permutasi, misalnya, bisa menghasilkan kota ganda sehingga perlu operator khusus. Di kelas ini kita memakai biner.</p>
-
-                <h3 id="r-coba">3.3 Coba Menyusun Kromosom <span class="tag-tambahan">Tambahan</span></h3>
-                <p>Klik proyek untuk membalik bitnya. Perhatikan kapan kromosom melanggar anggaran, dan buka daftar 32 kombinasi untuk melihat pencarian lengkap. Untuk lima proyek, komputer menyelesaikannya seketika.</p>
-                <div data-viz="ga-kromosom"></div>
-                <div class="algo-steps">
-                    <div class="algo-step"><div class="step-num">1</div><div class="step-content"><strong>Pilih 10100, lalu 10001.</strong><p>Keduanya layak. 10001 (proyek A dan E) memberi manfaat 18, lebih besar dari 16, dengan biaya tepat 10.</p></div></div>
-                    <div class="algo-step"><div class="step-num">2</div><div class="step-content"><strong>Pilih 11111.</strong><p>Biaya 20 melebihi anggaran, jadi kebugarannya dibuat 0 walau manfaat totalnya paling besar (35). Kendala menentukan solusi mana yang boleh dihitung.</p></div></div>
-                    <div class="algo-step"><div class="step-num">3</div><div class="step-content"><strong>Buka daftar 32 kombinasi.</strong><p>Hanya 17 kombinasi yang layak, dan yang terbaik adalah 10001 dengan nilai 18. Inilah optimum pasti yang nanti dipakai untuk memeriksa hasil GA pada versi kecil.</p></div></div>
-                </div>
-
-                <h3 id="r-fitness">3.4 Fungsi Kebugaran: Memberi Nilai pada Kromosom</h3>
-                <p>Fungsi kebugaran (<em>fitness</em>) menjawab satu pertanyaan: seberapa baik kromosom ini? Pada proyek jalan, kebugaran adalah total manfaat bila total biaya tidak melebihi anggaran.</p>
-                <div class="rumus">
-                    <div class="baris"><i>f</i>(<i>k</i>) = Σ <i>manfaat</i>(<i>i</i>) × <i>k</i>(<i>i</i>) <span class="ket">jika Σ biaya(i) × k(i) ≤ 10</span></div>
-                    <div class="baris"><i>f</i>(<i>k</i>) = 0 <span class="ket">jika biaya melebihi 10</span></div>
-                </div>
-
-                <h3 id="r-kendala">3.5 Menangani Kendala dalam Kebugaran</h3>
-                <div class="tbl-wrap">
-                    <table class="small-table">
-                        <thead><tr><th>Cara</th><th>Gagasan</th><th>Catatan</th></tr></thead>
-                        <tbody>
-                            <tr><td>Nilai nol</td><td>Kromosom yang melanggar diberi kebugaran 0.</td><td>Sederhana. Bila kendala ketat, populasi awal bisa banyak yang 0.</td></tr>
-                            <tr><td>Penalti</td><td>Kurangi kebugaran sebanding pelanggaran, misalnya manfaat − λ × kelebihan biaya.</td><td>Perlu memilih λ. Terlalu kecil, pelanggaran menguntungkan.</td></tr>
-                            <tr><td>Perbaikan</td><td>Ubah kromosom tak sah menjadi sah, misalnya buang proyek hingga biaya cukup.</td><td>Hasil selalu sah, tetapi operator lebih rumit.</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-                <div class="info-box">
-                    <strong><i class="fa-solid fa-lightbulb"></i> Dipakai di sini: nilai nol</strong>
-                    <p style="margin-top:6px;">Supaya contoh hitung tetap pendek. Seleksi roulette membutuhkan kebugaran tidak negatif, jadi bila memakai penalti, jagalah agar nilai akhirnya tidak negatif atau digeser.</p>
-                </div>
-            </section>
-
-
-            <section id="operator">
-                <h2>4. Operator Genetika <span class="badge badge-algo">Inti</span></h2>
-                <nav class="mini-toc" aria-label="Isi bagian ini">
-                    <span>Di bagian ini:</span>
-                    <button type="button" data-goto="op-roulette">4.1 Roulette</button>
-                    <button type="button" data-goto="op-turnamen">4.2 Turnamen</button>
-                    <button type="button" data-goto="op-silang">4.3 Pindah silang</button>
-                    <button type="button" data-goto="op-variasi">4.4 Variasi silang</button>
-                    <button type="button" data-goto="op-mutasi">4.5 Mutasi</button>
-                    <button type="button" data-goto="op-elit">4.6 Elitisme</button>
-                </nav>
-                <p>Tiga operator ini adalah langkah acak yang terarah. Pada Bagian 5 ketiganya dijalankan dengan angka sungguhan.</p>
-
-                <h3 id="op-roulette">4.1 Seleksi Roulette Wheel</h3>
-                <p>Bayangkan roda roulette yang lebar tiap potongannya sebanding dengan kebugaran. Putar sebanyak N kali; tiap putaran memilih satu induk. Kromosom yang bugar punya potongan lebih lebar sehingga lebih sering terpilih, tetapi yang lemah masih punya kesempatan.</p>
-                <div class="rumus">
-                    <div class="baris"><i>p</i>(<i>i</i>) = <span class="frac"><span><i>f</i>(<i>i</i>)</span><span>Σ <i>f</i></span></span></div>
-                    <div class="baris">kumulatif <i>c</i>(<i>i</i>) = <i>p</i>(1) + … + <i>p</i>(<i>i</i>) <span class="ket">induk terpilih = kromosom pertama yang c(i) ≥ R, dengan R acak di antara 0 dan 1</span></div>
-                </div>
-                <p>Kelemahannya: kebugaran harus ≥ 0 dan metode ini peka pada skala nilai.</p>
-
-                <h3 id="op-turnamen">4.2 Seleksi Turnamen dan Perbandingan</h3>
-                <div class="tbl-wrap">
-                    <table class="small-table">
-                        <thead><tr><th>Metode</th><th>Cara kerja</th><th>Catatan</th></tr></thead>
-                        <tbody>
-                            <tr><td>Roulette</td><td>Peluang terpilih sebanding dengan kebugaran.</td><td>Kebugaran harus ≥ 0 dan sensitif pada skala nilai.</td></tr>
-                            <tr><td>Turnamen</td><td>Ambil k individu acak, yang terbaik menang.</td><td>Tidak perlu skala. Besar k mengatur tekanan seleksi.</td></tr>
-                            <tr><td>Peringkat</td><td>Peluang sebanding dengan urutan, bukan nilai.</td><td>Stabil bila nilai kebugaran sangat timpang.</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-                <p><strong>Tekanan seleksi:</strong> terlalu kuat membuat populasi cepat seragam (konvergen dini); terlalu lemah membuat pencarian lambat. Turnamen dengan k = 2 sangat umum dan mudah diprogram. Eksperimen di Bagian 6 memakai roulette.</p>
-
-                <h3 id="op-silang">4.3 Pindah Silang Satu Titik</h3>
-                <p>Dua induk menukar bagian ekornya di sebuah titik potong acak (di antara gen 1 dan n−1). Pindah silang hanya terjadi dengan peluang <i>pc</i> (umumnya 0,6 sampai 0,9); bila tidak, anak sama dengan induk.</p>
-                <div class="sil-row"><b>Induk 1</b> <span class="bitrow "><i class="b1">1</i><i class="b0 cut">0</i><i class="b1">1</i><i class="b0">0</i><i class="b0">0</i></span></div>
-                <div class="sil-row"><b>Induk 2</b> <span class="bitrow "><i class="b0">0</i><i class="b1 cut">1</i><i class="b0">0</i><i class="b0">0</i><i class="b1">1</i></span> <span style="color:#607d8b">titik potong = 2</span></div>
-                <div class="sil-row"><b>Anak 1</b> <span class="bitrow "><i class="b1">1</i><i class="b0 cut">0</i><i class="b0">0</i><i class="b0">0</i><i class="b1">1</i></span> <span style="color:#607d8b">kiri induk 1 + kanan induk 2</span></div>
-                <div class="sil-row"><b>Anak 2</b> <span class="bitrow "><i class="b0">0</i><i class="b1 cut">1</i><i class="b1">1</i><i class="b0">0</i><i class="b0">0</i></span> <span style="color:#607d8b">kiri induk 2 + kanan induk 1</span></div>
-                <p><strong>Fungsinya:</strong> menggabungkan potongan solusi yang baik dari dua induk, sehingga muncul kombinasi baru.</p>
-
-                <h3 id="op-variasi">4.4 Variasi Pindah Silang</h3>
-                <div class="compare-cols">
-                    <div class="compare-col fw">
-                        <h4>Dua titik potong</h4>
-                        <p style="font-size:0.92em">Tukar bagian di antara dua titik. Induk 10100 dan 01001, titik setelah gen 1 dan gen 3:</p>
-                        <p>Anak: <b>11000</b> dan <b>00101</b></p>
-                    </div>
-                    <div class="compare-col bw">
-                        <h4>Seragam (<em>uniform</em>)</h4>
-                        <p style="font-size:0.92em">Tiap gen diambil dari induk 1 atau induk 2 menurut topeng bit acak. Topeng 10110 (1 = ambil dari induk 1):</p>
-                        <p>Anak: <b>11101</b> dan <b>00000</b></p>
-                    </div>
-                </div>
-                <p>Semua variasi sah untuk representasi biner. Contoh hitung dan eksperimen memakai satu titik.</p>
-
-                <h3 id="op-mutasi">4.5 Mutasi: Membalik Bit secara Acak</h3>
-                <p>Tiap gen dibalik dengan peluang <i>pm</i>. Contoh: gen ke-4 terpilih.</p>
-                <div class="sil-row"><b>Sebelum</b> <span class="bitrow "><i class="b0">0</i><i class="b1">1</i><i class="b1">1</i><i class="b0">0</i><i class="b0">0</i></span></div>
-                <div class="sil-row"><b>Sesudah</b> <span class="bitrow "><i class="b0">0</i><i class="b1">1</i><i class="b1">1</i><i class="b1">1</i><i class="b0">0</i></span></div>
-                <div class="compare-cols">
-                    <div class="compare-col fw">
-                        <h4>pm kecil (≈ 0,01 sampai 0,05)</h4>
-                        <ul><li>Menjaga keragaman dan membuka arah baru.</li><li>Tidak merusak solusi yang sudah baik.</li></ul>
-                    </div>
-                    <div class="compare-col bw">
-                        <h4>pm terlalu besar</h4>
-                        <ul><li>Solusi baik sering rusak.</li><li>GA berubah menjadi pencarian acak.</li></ul>
-                    </div>
-                </div>
-                <div class="warning-box">
-                    <strong><i class="fa-solid fa-triangle-exclamation"></i> Tanpa mutasi:</strong>
-                    <p style="margin-top:6px;">Sifat yang hilang dari populasi tidak bisa kembali, karena pindah silang hanya menukar sifat yang sudah ada. Pada eksperimen Bagian 6, pm = 0 membuat GA lebih buruk daripada tebakan acak.</p>
-                </div>
-
-                <h3 id="op-elit">4.6 Elitisme dan Penggantian Generasi</h3>
-                <div class="compare-cols">
-                    <div class="compare-col bw">
-                        <h4>Penggantian penuh</h4>
-                        <p style="font-size:0.92em">Seluruh populasi diganti anak. Kromosom terbaik bisa hilang karena tidak terpilih, atau rusak oleh silang dan mutasi.</p>
-                    </div>
-                    <div class="compare-col fw">
-                        <h4>Elitisme</h4>
-                        <p style="font-size:0.92em">Salin 1 sampai 2 kromosom terbaik langsung ke generasi berikutnya. Kualitas terbaik tidak pernah turun, tetapi keragaman bisa berkurang.</p>
-                    </div>
-                </div>
-                <p><strong>Di eksperimen kita:</strong> tanpa elitisme, tetapi kromosom terbaik yang pernah ditemukan dicatat terpisah (<em>best-so-far</em>), sehingga hasil yang dilaporkan tidak pernah turun walau populasinya bisa memburuk. Pada simulasi Bagian 6 ada kotak centang elitisme untuk mencobanya.</p>
-            </section>
-
-
-            <section id="hitung">
-                <h2>5. Contoh Hitung Satu Generasi <span class="badge badge-algo">Inti</span></h2>
-                <p>Sekarang kita mengikuti satu putaran penuh dengan angka kecil yang bisa dihitung tangan. Soalnya sama dengan Bagian 1: anggaran 10 miliar, proyek A sampai E dengan biaya 4, 3, 5, 2, 6 dan manfaat 7, 5, 9, 3, 11. Parameter: N = 4, pc = 0,8, pm = 0,05 per gen, kebugaran 0 bila biaya &gt; 10. Populasi awal <strong>sengaja diberikan</strong> (bukan diacak) agar hitungannya seragam, dan bilangan acak dipilih agar langkahnya mudah diikuti.</p>
-                <div class="info-box">
-                    <strong><i class="fa-solid fa-circle-info"></i> Cara memakai simulasi di bawah <span class="tag-tambahan">Tambahan</span></strong>
-                    <p style="margin-top:6px;">Mulai dengan “Angka pada slide”: hasilnya harus sama persis dengan tabel pada slide (generasi 2 dengan kebugaran 18, 17, 15, 16). Setelah itu ubah bilangan R dan lihat induk mana yang terpilih. Klik gen pada Langkah 4 untuk memaksa mutasi.</p>
-                </div>
-                <div data-viz="ga-generasi"></div>
-
-                <h3>Membaca Hasilnya</h3>
-                <div class="algo-steps">
-                    <div class="algo-step"><div class="step-num">1</div><div class="step-content"><strong>Kebugaran dan peluang.</strong><p>Σf = 59, jadi p = 16/59 = 0,2712; 16/59 = 0,2712; 15/59 = 0,2542; 12/59 = 0,2034. Kumulatif: 0,2712; 0,5424; 0,7966; 1,0.</p></div></div>
-                    <div class="algo-step"><div class="step-num">2</div><div class="step-content"><strong>Empat induk.</strong><p>R = 0,10 jatuh di (0; 0,2712] sehingga P1; R = 0,45 di P2; R = 0,60 di P3; R = 0,15 kembali P1. Perhatikan: P1 terpilih dua kali dan P4 (terendah) tidak terpilih. Seleksi tidak pasti, hanya condong ke yang bugar.</p></div></div>
-                    <div class="algo-step"><div class="step-num">3</div><div class="step-content"><strong>Pindah silang (pc = 0,8).</strong><p>Pasangan 1 (10100 × 01001): R = 0,35 &lt; 0,8, maka terjadi silang di titik 2, menghasilkan 10001 dan 01100. Pasangan 2 (11010 × 10100): R = 0,90 ≥ 0,8, tidak terjadi silang, anak sama dengan induk.</p></div></div>
-                    <div class="algo-step"><div class="step-num">4</div><div class="step-content"><strong>Mutasi (pm = 0,05).</strong><p>Empat anak × lima gen = 20 gen, jadi rata-rata satu gen termutasi per generasi. Pada contoh hanya gen ke-4 anak ke-2 yang mendapat R = 0,03 &lt; 0,05, sehingga 01100 menjadi 01110.</p></div></div>
-                    <div class="algo-step"><div class="step-num">5</div><div class="step-content"><strong>Generasi 2.</strong><p>10001 (biaya 10, manfaat 18), 01110 (10, 17), 11010 (9, 15), 10100 (9, 16). Σf = 66. Rata-rata naik dari 14,75 menjadi 16,5, dan yang terbaik dari 16 menjadi 18, yaitu <strong>optimum pasti</strong> (diperiksa dengan pencarian lengkap pada Bagian 3.3).</p></div></div>
-                </div>
-                <div class="warning-box">
-                    <strong><i class="fa-solid fa-triangle-exclamation"></i> Jangan menyimpulkan terlalu cepat:</strong>
-                    <p style="margin-top:6px;">Bilangan acak pada contoh dipilih agar jelas. Pada kenyataannya hasil tiap jalan berbeda. Klik “Undi bilangan acak baru” beberapa kali: ada generasi yang naik, ada yang turun. Karena itu hasil GA dilaporkan sebagai sebaran dari banyak jalan (Bagian 6).</p>
-                </div>
-            </section>
-
-
-            <section id="eksperimen">
-                <h2>6. Parameter, Eksperimen &amp; Pelaporan <span class="badge badge-tip">Penting</span></h2>
-                <nav class="mini-toc" aria-label="Isi bagian ini">
-                    <span>Di bagian ini:</span>
-                    <button type="button" data-goto="e-param">6.1 Parameter</button>
-                    <button type="button" data-goto="e-rancang">6.2 Rancangan</button>
-                    <button type="button" data-goto="e-lab">6.3 Laboratorium <span class="tag-tambahan">Tambahan</span></button>
-                    <button type="button" data-goto="e-hasil">6.4 Hasil</button>
-                    <button type="button" data-goto="e-lapor">6.5 Melaporkan hasil</button>
-                    <button type="button" data-goto="e-batas">6.6 Batas keberlakuan</button>
-                    <button type="button" data-goto="e-kode">6.7 Program Python</button>
-                </nav>
-                <p>Satu kali jalan belum membuktikan apa-apa: lihat sebarannya. Semua angka eksperimen di bagian ini berasal dari program Python di Bagian 6.7 (data buatan dengan seed tetap), sehingga dapat dijalankan ulang.</p>
-
-                <h3 id="e-param">6.1 Parameter Utama dan Pengaruhnya</h3>
-                <div class="tbl-wrap">
-                    <table class="small-table">
-                        <thead><tr><th>Parameter</th><th>Terlalu kecil</th><th>Terlalu besar</th></tr></thead>
-                        <tbody>
-                            <tr><td>Ukuran populasi N</td><td>Keragaman kurang, mudah terjebak</td><td>Banyak evaluasi, lambat</td></tr>
-                            <tr><td>Peluang mutasi pm</td><td>Variasi hilang dari populasi</td><td>Menjadi pencarian acak</td></tr>
-                            <tr><td>Peluang silang pc</td><td>Sedikit kombinasi baru</td><td>Struktur baik sering terpecah</td></tr>
-                            <tr><td>Jumlah generasi G</td><td>Berhenti sebelum konvergen</td><td>Evaluasi terbuang</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-                <p>Nilai awal yang umum: pc 0,6 sampai 0,9; pm antara 1/panjang kromosom dan 0,05. Tetap perlu dicoba pada data sendiri, karena <strong>pengaruh parameter harus diukur lewat percobaan berulang, bukan ditebak</strong>.</p>
-                <div class="info-box">
-                    <strong><i class="fa-solid fa-lightbulb"></i> Konvergensi dini (<em>premature convergence</em>)</strong>
-                    <ul>
-                        <li><strong>Gejala:</strong> seluruh kromosom menjadi hampir sama, padahal nilainya masih di bawah optimum, dan kurva berhenti naik.</li>
-                        <li><strong>Penyebab:</strong> mutasi terlalu kecil atau nol, populasi kecil, atau tekanan seleksi terlalu kuat.</li>
-                        <li><strong>Penanganan:</strong> naikkan pm atau N, kurangi tekanan seleksi, atau jalankan ulang dari populasi acak baru.</li>
-                    </ul>
-                </div>
-
-                <h3 id="e-rancang">6.2 Rancangan Eksperimen: 24 Proyek, 30 Kali Jalan</h3>
-                <p>Untuk menguji parameter kita memakai versi yang lebih besar: <strong>24 proyek buatan</strong> (biaya 5–30, manfaat 10–60, seed 2026) dengan anggaran 198 (40 persen dari total biaya). Ruang pencarian 2²⁴ = 16.777.216 kombinasi, cukup kecil untuk dihitung pasti dengan pemrograman dinamis: <strong>optimum = 478</strong>. Dengan begitu kita tahu seberapa jauh GA dari jawaban yang benar.</p>
-                <ul>
-                    <li><strong>Algoritma</strong> (ditulis sendiri): roulette, pindah silang satu titik, mutasi per gen, tanpa elitisme, N = 30, G = 50, pc = 0,8; nilai terbaik yang pernah ditemukan dicatat.</li>
-                    <li><strong>Pengukuran:</strong> tiap pengaturan dijalankan 30 kali dengan seed berbeda; dicatat rata-rata, SD, min, maks, dan berapa kali tepat 478.</li>
-                    <li><strong>Pembanding adil:</strong> tebakan acak dengan <em>jumlah evaluasi yang sama</em>. N = 30 dan 50 generasi berarti 30 × 51 = 1.530 evaluasi.</li>
-                </ul>
-                <details class="lipat"><summary>Lihat data 24 proyek</summary>
-                    <div class="tbl-wrap"><table class="small-table"><thead><tr><th>Proyek</th><th class="num">Biaya</th><th class="num">Manfaat</th></tr></thead><tbody><tr><td>1</td><td class="num">8</td><td class="num">49</td></tr><tr><td>2</td><td class="num">15</td><td class="num">15</td></tr><tr><td>3</td><td class="num">21</td><td class="num">17</td></tr><tr><td>4</td><td class="num">21</td><td class="num">28</td></tr><tr><td>5</td><td class="num">25</td><td class="num">16</td></tr><tr><td>6</td><td class="num">8</td><td class="num">38</td></tr><tr><td>7</td><td class="num">12</td><td class="num">10</td></tr><tr><td>8</td><td class="num">24</td><td class="num">53</td></tr><tr><td>9</td><td class="num">24</td><td class="num">41</td></tr><tr><td>10</td><td class="num">22</td><td class="num">53</td></tr><tr><td>11</td><td class="num">18</td><td class="num">30</td></tr><tr><td>12</td><td class="num">30</td><td class="num">23</td></tr><tr><td>13</td><td class="num">23</td><td class="num">35</td></tr><tr><td>14</td><td class="num">22</td><td class="num">26</td></tr><tr><td>15</td><td class="num">28</td><td class="num">32</td></tr><tr><td>16</td><td class="num">29</td><td class="num">32</td></tr><tr><td>17</td><td class="num">29</td><td class="num">34</td></tr><tr><td>18</td><td class="num">20</td><td class="num">57</td></tr><tr><td>19</td><td class="num">29</td><td class="num">42</td></tr><tr><td>20</td><td class="num">29</td><td class="num">50</td></tr><tr><td>21</td><td class="num">23</td><td class="num">14</td></tr><tr><td>22</td><td class="num">19</td><td class="num">56</td></tr><tr><td>23</td><td class="num">12</td><td class="num">31</td></tr><tr><td>24</td><td class="num">5</td><td class="num">15</td></tr></tbody></table></div>
-                    <p style="font-size:0.85em;color:#607d8b;">Total biaya 496, anggaran 198. Data dibangkitkan oleh potongan kode di awal program (seed 2026) sehingga semua mahasiswa memakai data yang sama.</p>
-                </details>
-
-                <h3 id="e-lab">6.3 Laboratorium GA <span class="tag-tambahan">Tambahan</span></h3>
-                <p>Ubah parameter, lihat sebaran 30 jalan, dan bandingkan dengan tebakan acak yang jumlah evaluasinya sama. Mulailah dengan tombol-tombol setelan, lalu temukan sendiri: kapan GA kalah dari tebakan acak?</p>
-                <div data-viz="ga-lab"></div>
-                <div class="algo-steps">
-                    <div class="algo-step"><div class="step-num">1</div><div class="step-content"><strong>Klik “Tanpa mutasi (pm = 0)”.</strong><p>Kurva GA mendatar jauh di bawah optimum, dan rata-ratanya lebih rendah daripada tebakan acak. Populasi kehilangan keragaman dan tidak bisa pulih.</p></div></div>
-                    <div class="algo-step"><div class="step-num">2</div><div class="step-content"><strong>Klik “Mutasi sedang (0,05)”, lalu “Mutasi besar (0,30)”.</strong><p>Hasil naik lalu turun lagi: ada nilai pm yang paling pas, dan terlalu banyak mutasi menghancurkan solusi baik.</p></div></div>
-                    <div class="algo-step"><div class="step-num">3</div><div class="step-content"><strong>Bandingkan populasi 10, 30, dan 100.</strong><p>Populasi kecil bisa kalah dari tebakan acak; populasi 100 jelas unggul, tetapi evaluasinya hampir 10 kali lipat dari populasi 10. Pembanding harus memakai jumlah evaluasi yang sama.</p></div></div>
-                    <div class="algo-step"><div class="step-num">4</div><div class="step-content"><strong>Klik “Seed berikutnya” beberapa kali pada setelan yang sama.</strong><p>Rata-rata bergeser sedikit dan titik-titik berpindah tempat. Itulah alasan hasil GA harus dilaporkan dari banyak jalan.</p></div></div>
-                </div>
-
-                <h3 id="e-hasil">6.4 Hasil dari Program Python</h3>
-                <p>Berikut hasil program di Bagian 6.7 (30 jalan per baris, seed 1000–1029; tebakan acak memakai seed 2000–2029 untuk 1.530 evaluasi). Angka ini sama dengan tabel pada slide.</p>
-                <div class="tbl-wrap">
-                    <table class="small-table">
-                        <thead><tr><th>Pengaturan</th><th class="num">Rata-rata</th><th class="num">SD</th><th class="num">Min – Maks</th><th class="num">Tepat 478</th><th class="num">Evaluasi</th></tr></thead>
-                        <tbody>
-                            <tr class="worst"><td>GA pm = 0 (tanpa mutasi)</td><td class="num">381,7</td><td class="num">38,3</td><td class="num">295 – 451</td><td class="num">0/30</td><td class="num">1.530</td></tr>
-                            <tr><td>GA pm = 0,01</td><td class="num">432,3</td><td class="num">18,1</td><td class="num">399 – 473</td><td class="num">0/30</td><td class="num">1.530</td></tr>
-                            <tr class="best"><td>GA pm = 0,05</td><td class="num">439,8</td><td class="num">12,7</td><td class="num">416 – 463</td><td class="num">0/30</td><td class="num">1.530</td></tr>
-                            <tr><td>GA pm = 0,3 (terlalu besar)</td><td class="num">422,9</td><td class="num">15,0</td><td class="num">397 – 456</td><td class="num">0/30</td><td class="num">1.530</td></tr>
-                            <tr><td>Tebakan acak</td><td class="num">415,1</td><td class="num">12,9</td><td class="num">391 – 443</td><td class="num">0/30</td><td class="num">1.530</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-                <p><strong>Terbaca:</strong> tanpa mutasi, GA lebih buruk daripada tebakan acak; pm = 0,05 terbaik; pm = 0,3 menurun lagi. Tidak ada pengaturan di atas yang menemukan 478.</p>
-                <div class="tbl-wrap">
-                    <table class="small-table">
-                        <thead><tr><th>Pengaturan (pm = 0,01)</th><th class="num">Rata-rata</th><th class="num">SD</th><th class="num">Tepat 478</th><th class="num">Evaluasi</th></tr></thead>
-                        <tbody>
-                            <tr class="worst"><td>GA, N = 10</td><td class="num">386,2</td><td class="num">27,7</td><td class="num">0/30</td><td class="num">510</td></tr>
-                            <tr><td>Tebakan acak</td><td class="num">399,3</td><td class="num">19,9</td><td class="num">0/30</td><td class="num">510</td></tr>
-                            <tr><td>GA, N = 30</td><td class="num">432,3</td><td class="num">18,1</td><td class="num">0/30</td><td class="num">1.530</td></tr>
-                            <tr><td>Tebakan acak</td><td class="num">415,1</td><td class="num">12,9</td><td class="num">0/30</td><td class="num">1.530</td></tr>
-                            <tr class="best"><td>GA, N = 100</td><td class="num">465,9</td><td class="num">8,7</td><td class="num">4/30</td><td class="num">5.100</td></tr>
-                            <tr><td>Tebakan acak</td><td class="num">431,8</td><td class="num">12,9</td><td class="num">0/30</td><td class="num">5.100</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-                <p><strong>Terbaca:</strong> populasi kecil (N = 10) kalah dari tebakan acak, sedangkan N = 100 mengungguli dan mencapai 478 pada empat dari 30 jalan. Anggaran evaluasi disamakan untuk tiap pasangan.</p>
-
-                <h3 id="e-lapor">6.5 Melaporkan Hasil: Sebaran, Bukan Satu Angka</h3>
-                <p>Contoh format tabel laporan (angka dari eksperimen di atas):</p>
-                <div class="tbl-wrap">
-                    <table class="small-table">
-                        <thead><tr><th>Pengaturan</th><th class="num">Rata-rata</th><th class="num">SD</th><th class="num">Min – Maks</th><th class="num">Tepat optimum</th><th class="num">Evaluasi</th></tr></thead>
-                        <tbody>
-                            <tr><td>GA N=30, pm=0,05</td><td class="num">439,8</td><td class="num">12,7</td><td class="num">416 – 463</td><td class="num">0/30</td><td class="num">1.530</td></tr>
-                            <tr><td>GA N=100, pm=0,01</td><td class="num">465,9</td><td class="num">8,7</td><td class="num">445 – 478</td><td class="num">4/30</td><td class="num">5.100</td></tr>
-                            <tr><td>Acak</td><td class="num">431,8</td><td class="num">12,9</td><td class="num">408 – 462</td><td class="num">0/30</td><td class="num">5.100</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-                <p><strong>Yang harus tercantum:</strong> data dan seed; jumlah ulangan (di sini 30); semua parameter; pembanding dengan anggaran evaluasi sama; dan optimum pasti bila bisa dihitung.</p>
-                <div class="warning-box">
-                    <strong><i class="fa-solid fa-triangle-exclamation"></i> Contoh keliru:</strong>
-                    <p style="margin-top:6px;">“GA menemukan 473, jadi GA mencapai hampir optimum.” Itu hanya satu jalan terbaik dari 30. Satu jalan bisa sangat beruntung atau sial; sebaran menunjukkan seberapa bisa dipercaya.</p>
-                </div>
-
-                <h3 id="e-batas">6.6 Batas Keberlakuan Solusi</h3>
-                <div class="card-grid">
-                    <div class="card card-blue">
-                        <div class="card-icon"><i class="fa-solid fa-database"></i></div>
-                        <h4>Data dan asumsi</h4>
-                        <p>Hasil berlaku untuk data dan model yang dipakai. Biaya dan manfaat dianggap pasti dan tidak saling memengaruhi.</p>
-                    </div>
-                    <div class="card card-red">
-                        <div class="card-icon"><i class="fa-solid fa-circle-question"></i></div>
-                        <h4>Optimum belum terbukti</h4>
-                        <p>GA memberi solusi baik, bukan jaminan optimum. Pembuktian hanya bila optimum pasti bisa dihitung, seperti di sini (n = 24).</p>
-                    </div>
-                    <div class="card card-orange">
-                        <div class="card-icon"><i class="fa-solid fa-sliders"></i></div>
-                        <h4>Parameter tidak otomatis berlaku</h4>
-                        <p>Parameter yang bagus untuk satu data belum tentu bagus untuk data lain. Ulangi percobaan bila data berubah.</p>
-                    </div>
-                    <div class="card card-purple">
-                        <div class="card-icon"><i class="fa-solid fa-user-check"></i></div>
-                        <h4>Keputusan ada pada manusia</h4>
-                        <p>Model menyederhanakan banyak hal (pemerataan wilayah, risiko). Solusi GA adalah usulan yang perlu ditimbang.</p>
-                    </div>
-                </div>
-                <p>Batas ini wajib ada pada laporan proyek akhir.</p>
-
-                <h3 id="e-kode">6.7 Program Python Lengkap <span class="tag-tambahan">Tambahan</span></h3>
-                <p>Algoritma ditulis sendiri dengan Python standar, tanpa pustaka optimasi (aturan RPS). Data terbuka atau sintetis. Pustaka DEAP [19] hanya dipakai untuk membandingkan hasil dengan kode sendiri, bukan sebagai pengganti. Jalankan program, lalu cocokkan keluarannya dengan tabel di atas.</p>
-                <pre data-copy="ga_knapsack.py"><code><span class="cm"># ga_knapsack.py - Algoritma Genetika untuk masalah knapsack 0/1 (24 proyek)</span>
-<span class="cm"># Hanya memakai pustaka standar Python.</span>
-<span class="kw">import</span> random
-<span class="kw">import</span> statistics <span class="kw">as</span> st
-
-<span class="cm"># ---------- data (seed tetap: semua orang memakai data yang sama) ----------</span>
-rng_data = random.Random(<span class="nm">2026</span>)
-N = <span class="nm">24</span>
-biaya = [rng_data.randint(<span class="nm">5</span>, <span class="nm">30</span>) <span class="kw">for</span> _ <span class="kw">in</span> range(N)]     <span class="cm"># bobot tiap proyek</span>
-manfaat = [rng_data.randint(<span class="nm">10</span>, <span class="nm">60</span>) <span class="kw">for</span> _ <span class="kw">in</span> range(N)]  <span class="cm"># nilai tiap proyek</span>
-ANGGARAN = int(<span class="nm">0.4</span> * sum(biaya))                         <span class="cm"># kapasitas = 198</span>
-
-
-<span class="kw">def</span> <span class="fn">optimum_pasti</span>():
-    <span class="st">&quot;&quot;&quot;Pemrograman dinamis: hanya untuk memeriksa jawaban GA (bukan bagian GA).&quot;&quot;&quot;</span>
-    dp = [<span class="nm">0</span>] * (ANGGARAN + <span class="nm">1</span>)
-    <span class="kw">for</span> b, m <span class="kw">in</span> zip(biaya, manfaat):
-        <span class="kw">for</span> c <span class="kw">in</span> range(ANGGARAN, b - <span class="nm">1</span>, -<span class="nm">1</span>):
-            dp[c] = max(dp[c], dp[c - b] + m)
-    <span class="kw">return</span> dp[ANGGARAN]
-
-
-<span class="kw">def</span> <span class="fn">fitness</span>(kromosom):
-    <span class="st">&quot;&quot;&quot;Total manfaat; 0 bila melebihi anggaran (penalti paling sederhana).&quot;&quot;&quot;</span>
-    total_biaya = sum(g * b <span class="kw">for</span> g, b <span class="kw">in</span> zip(kromosom, biaya))
-    <span class="kw">return</span> sum(g * m <span class="kw">for</span> g, m <span class="kw">in</span> zip(kromosom, manfaat)) <span class="kw">if</span> total_biaya &lt;= ANGGARAN <span class="kw">else</span> <span class="nm">0</span>
-
-
-<span class="kw">def</span> <span class="fn">ga</span>(seed, ukuran_pop=<span class="nm">30</span>, generasi=<span class="nm">50</span>, pc=<span class="nm">0.8</span>, pm=<span class="nm">0.01</span>):
-    r = random.Random(seed)
-    pop = [[r.randint(<span class="nm">0</span>, <span class="nm">1</span>) <span class="kw">for</span> _ <span class="kw">in</span> range(N)] <span class="kw">for</span> _ <span class="kw">in</span> range(ukuran_pop)]
-    terbaik, evaluasi = <span class="nm">0</span>, <span class="nm">0</span>
-    <span class="kw">for</span> _ <span class="kw">in</span> range(generasi):
-        f = [fitness(k) <span class="kw">for</span> k <span class="kw">in</span> pop]
-        evaluasi += ukuran_pop
-        terbaik = max(terbaik, max(f))
-        total = sum(f)
-
-        <span class="kw">def</span> <span class="fn">roulette</span>():
-            <span class="kw">if</span> total == <span class="nm">0</span>:                      <span class="cm"># semua fitness 0: pilih acak</span>
-                <span class="kw">return</span> r.choice(pop)
-            x, s = r.random() * total, <span class="nm">0</span>
-            <span class="kw">for</span> k, fk <span class="kw">in</span> zip(pop, f):
-                s += fk
-                <span class="kw">if</span> x &lt;= s:
-                    <span class="kw">return</span> k
-            <span class="kw">return</span> pop[-<span class="nm">1</span>]
-
-        induk = [roulette() <span class="kw">for</span> _ <span class="kw">in</span> range(ukuran_pop)]
-        anak = []
-        <span class="kw">for</span> i <span class="kw">in</span> range(<span class="nm">0</span>, ukuran_pop, <span class="nm">2</span>):
-            a, b = induk[i][:], induk[(i + <span class="nm">1</span>) % ukuran_pop][:]
-            <span class="kw">if</span> r.random() &lt; pc:                 <span class="cm"># crossover satu titik</span>
-                t = r.randint(<span class="nm">1</span>, N - <span class="nm">1</span>)
-                a, b = a[:t] + b[t:], b[:t] + a[t:]
-            anak += [a, b]
-        pop = [[<span class="nm">1</span> - g <span class="kw">if</span> r.random() &lt; pm <span class="kw">else</span> g <span class="kw">for</span> g <span class="kw">in</span> k] <span class="kw">for</span> k <span class="kw">in</span> anak[:ukuran_pop]]  <span class="cm"># mutasi</span>
-    f = [fitness(k) <span class="kw">for</span> k <span class="kw">in</span> pop]
-    evaluasi += ukuran_pop
-    <span class="kw">return</span> max(terbaik, max(f)), evaluasi
-
-
-<span class="kw">def</span> <span class="fn">acak</span>(seed, evaluasi):
-    <span class="st">&quot;&quot;&quot;Pembanding: tebak acak dengan jumlah evaluasi yang sama.&quot;&quot;&quot;</span>
-    r = random.Random(seed)
-    <span class="kw">return</span> max(fitness([r.randint(<span class="nm">0</span>, <span class="nm">1</span>) <span class="kw">for</span> _ <span class="kw">in</span> range(N)]) <span class="kw">for</span> _ <span class="kw">in</span> range(evaluasi))
-
-
-<span class="kw">def</span> <span class="fn">ringkas</span>(nama, hasil, optimum, evaluasi):
-    <span class="kw">print</span>(<span class="st">f&quot;{nama:&lt;20} rata-rata {st.mean(hasil):6.1f} ± {st.pstdev(hasil):4.1f} | &quot;</span>
-          <span class="st">f&quot;min {min(hasil)} maks {max(hasil)} | tepat optimum {sum(h == optimum for h in hasil):2d}/30 | {evaluasi} evaluasi&quot;</span>)
-
-
-<span class="kw">if</span> __name__ == <span class="st">&quot;__main__&quot;</span>:
-    OPT = optimum_pasti()
-    <span class="kw">print</span>(<span class="st">&quot;anggaran&quot;</span>, ANGGARAN, <span class="st">&quot;| optimum pasti&quot;</span>, OPT)
-    <span class="kw">for</span> pm <span class="kw">in</span> (<span class="nm">0.0</span>, <span class="nm">0.01</span>, <span class="nm">0.05</span>, <span class="nm">0.3</span>):
-        hasil = [ga(<span class="nm">1000</span> + s, pm=pm)[<span class="nm">0</span>] <span class="kw">for</span> s <span class="kw">in</span> range(<span class="nm">30</span>)]
-        ringkas(<span class="st">f&quot;GA pm={pm}&quot;</span>, hasil, OPT, ga(<span class="nm">1</span>, pm=pm)[<span class="nm">1</span>])
-    ringkas(<span class="st">&quot;Acak 1530&quot;</span>, [acak(<span class="nm">2000</span> + s, <span class="nm">1530</span>) <span class="kw">for</span> s <span class="kw">in</span> range(<span class="nm">30</span>)], OPT, <span class="nm">1530</span>)
-    <span class="kw">for</span> uk <span class="kw">in</span> (<span class="nm">10</span>, <span class="nm">100</span>):
-        hasil = [ga(<span class="nm">1000</span> + s, ukuran_pop=uk)[<span class="nm">0</span>] <span class="kw">for</span> s <span class="kw">in</span> range(<span class="nm">30</span>)]
-        ringkas(<span class="st">f&quot;GA populasi={uk}&quot;</span>, hasil, OPT, ga(<span class="nm">1</span>, ukuran_pop=uk)[<span class="nm">1</span>])</code></pre>
-                <p>Keluaran yang dihasilkan (komputer Anda harus menampilkan angka yang sama karena seed tetap):</p>
-<pre class="out-pre"><code>anggaran 198 | optimum pasti 478
-GA pm=0.0            rata-rata  381.7 ± 38.3 | min 295 maks 451 | tepat optimum  0/30 | 1530 evaluasi
-GA pm=0.01           rata-rata  432.3 ± 18.1 | min 399 maks 473 | tepat optimum  0/30 | 1530 evaluasi
-GA pm=0.05           rata-rata  439.8 ± 12.7 | min 416 maks 463 | tepat optimum  0/30 | 1530 evaluasi
-GA pm=0.3            rata-rata  422.9 ± 15.0 | min 397 maks 456 | tepat optimum  0/30 | 1530 evaluasi
-Acak 1530            rata-rata  415.1 ± 12.9 | min 391 maks 443 | tepat optimum  0/30 | 1530 evaluasi
-GA populasi=10       rata-rata  386.2 ± 27.7 | min 317 maks 438 | tepat optimum  0/30 | 510 evaluasi
-GA populasi=100      rata-rata  465.9 ±  8.7 | min 445 maks 478 | tepat optimum  4/30 | 5100 evaluasi</code></pre>
-                <div class="info-box">
-                    <strong><i class="fa-solid fa-lightbulb"></i> Praktik terbimbing (Minggu 14): yang akan Anda kerjakan</strong>
-                    <ol style="margin:6px 0 0 20px">
-                        <li><strong>Rumuskan:</strong> tulis variabel, tujuan, dan kendala persoalan.</li>
-                        <li><strong>Tulis kode:</strong> isi lima fungsi (acak, kebugaran, seleksi, silang, mutasi) sendiri.</li>
-                        <li><strong>Jalankan 30 kali</strong> dengan seed berbeda untuk tiap pengaturan.</li>
-                        <li><strong>Bandingkan:</strong> variasikan pm dan N, tambahkan pencarian acak.</li>
-                        <li><strong>Laporkan:</strong> satu halaman berisi tabel sebaran, satu kurva konvergensi, dan tiga kalimat tentang batas keberlakuan.</li>
-                    </ol>
-                </div>
-            </section>
-
-
-            <section id="latihan">
-                <h2>7. Latihan &amp; Rangkuman <span class="badge badge-new">Praktik</span></h2>
-
-                <h3>Latihan A: GA Satu Generasi</h3>
-                <p>Proyek dan anggaran sama dengan contoh (A sampai E; biaya 4, 3, 5, 2, 6; manfaat 7, 5, 9, 3, 11; anggaran 10). Populasi awal (N = 4):</p>
-                <div class="sil-row"><b>Q1</b> <span class="bitrow sm"><i class="b0">0</i><i class="b1">1</i><i class="b1">1</i><i class="b0">0</i><i class="b0">0</i></span> <b>Q2</b> <span class="bitrow sm"><i class="b1">1</i><i class="b0">0</i><i class="b0">0</i><i class="b1">1</i><i class="b0">0</i></span> <b>Q3</b> <span class="bitrow sm"><i class="b0">0</i><i class="b0">0</i><i class="b0">0</i><i class="b1">1</i><i class="b1">1</i></span> <b>Q4</b> <span class="bitrow sm"><i class="b1">1</i><i class="b1">1</i><i class="b1">1</i><i class="b0">0</i><i class="b0">0</i></span></div>
-                <ol type="a">
-                    <li>Hitung biaya, manfaat, dan kebugaran tiap individu. (Ingat: kebugaran 0 bila total biaya melebihi 10.)</li>
-                    <li>Hitung peluang seleksi roulette dan peluang kumulatifnya.</li>
-                    <li>Bilangan acak R = 0,70; 0,20; 0,95; 0,50 dipakai untuk memilih empat induk. Tuliskan induk terpilih.</li>
-                    <li>Silangkan 01100 dan 10010 di titik potong 2 (anggap terjadi). Tuliskan kedua anak dan kebugarannya.</li>
-                    <li>Mutasi gen ke-1 pada anak pertama. Tuliskan hasil dan kebugarannya.</li>
-                </ol>
-                <details class="kunci"><summary>Lihat kunci</summary>
-                    <ol type="a">
-                        <li>Q1 = 01100 (B, C): biaya 8, manfaat 14, f = 14. Q2 = 10010 (A, D): biaya 6, manfaat 10, f = 10. Q3 = 00011 (D, E): biaya 8, manfaat 14, f = 14. Q4 = 11100 (A, B, C): biaya 12 &gt; 10, f = 0. Total 38.</li>
-                        <li>p = 14/38 = 0,368; 10/38 = 0,263; 14/38 = 0,368; 0. Kumulatif: 0,368; 0,632; 1,000; 1,000.</li>
-                        <li>R = 0,70 &gt; 0,632 jatuh di Q3; 0,20 di Q1; 0,95 di Q3; 0,50 di Q2. Induk: 00011, 01100, 00011, 10010.</li>
-                        <li>01100 × 10010 di titik 2: 01|100 dan 10|010 menghasilkan 01010 (B, D: biaya 3 + 2 = 5, manfaat 5 + 3 = 8, f = 8) dan 10100 (A, C: biaya 9, manfaat 16, f = 16).</li>
-                        <li>01010 dengan gen ke-1 dibalik menjadi 11010 (A, B, D): biaya 9, manfaat 15, f = 15.</li>
-                    </ol>
-                    <p>Catatan: Q4 tidak pernah terpilih karena peluangnya 0. Itulah akibat memberi kebugaran 0 pada solusi tak layak.</p>
-                </details>
-
-                <h3>Latihan B: Pemahaman</h3>
-                <ol>
-                    <li>Untuk 30 proyek, berapa kombinasi yang harus diperiksa pencarian lengkap? Mengapa GA tidak menjamin menemukan optimum?</li>
-                    <li>Seorang mahasiswa menjalankan GA satu kali dengan pm = 0 dan melaporkan “GA menemukan 443, hampir optimum”. Sebutkan tiga hal yang perlu diperbaiki pada laporan itu.</li>
-                    <li>Pada soal perjalanan keliling beberapa kota (urutan kunjungan), representasi apa yang cocok, dan mengapa pindah silang satu titik biasa bermasalah?</li>
-                    <li>Mengapa pembanding tebakan acak harus memakai jumlah evaluasi yang sama dengan GA?</li>
-                </ol>
-                <details class="kunci"><summary>Lihat kunci</summary>
-                    <ol>
-                        <li>2³⁰ = 1.073.741.824 kombinasi (sekitar 10⁹). GA hanya menjelajah sebagian ruang secara acak yang terarah, sehingga tidak ada jaminan optimum; hasilnya baik, bukan terbukti terbaik.</li>
-                        <li>(1) Hanya satu jalan: perlu banyak jalan dan sebaran (rata-rata, SD, min–maks). (2) Tanpa pembanding tebakan acak dengan anggaran evaluasi sama. (3) pm = 0 adalah pengaturan buruk yang tidak dijelaskan, dan batas keberlakuan (data dan asumsi) tidak disebutkan; optimum pasti juga tidak dicantumkan bila bisa dihitung.</li>
-                        <li>Permutasi (urutan kota). Pindah silang satu titik bisa menghasilkan kota ganda atau kota yang hilang, sehingga perlu operator khusus.</li>
-                        <li>GA yang diberi lebih banyak evaluasi hampir pasti lebih baik; perbandingan hanya adil bila keduanya diberi anggaran yang sama.</li>
-                    </ol>
-                </details>
-
-                <h3>Rangkuman</h3>
-                <div class="algo-steps">
-                    <div class="algo-step"><div class="step-num">1</div><div class="step-content"><strong>Persoalan optimasi</strong><p>Dirumuskan dengan fungsi tujuan, variabel keputusan, dan kendala. Pencarian lengkap tumbuh 2ⁿ sehingga tidak layak untuk n besar, dan pencarian lokal dapat terjebak di optimum lokal.</p></div></div>
-                    <div class="algo-step"><div class="step-num">2</div><div class="step-content"><strong>Algoritma genetika</strong><p>Menjaga populasi kromosom, lalu mengulang: hitung kebugaran, seleksi, pindah silang, mutasi.</p></div></div>
-                    <div class="algo-step"><div class="step-num">3</div><div class="step-content"><strong>Representasi dan kebugaran</strong><p>Menentukan seberapa baik GA bekerja. Kendala dapat ditangani dengan nilai nol, penalti, atau perbaikan.</p></div></div>
-                    <div class="algo-step"><div class="step-num">4</div><div class="step-content"><strong>Operator</strong><p>Roulette memberi peluang sebanding kebugaran. Pindah silang menukar potongan kromosom dengan peluang pc, mutasi membalik gen dengan peluang pm.</p></div></div>
-                    <div class="algo-step"><div class="step-num">5</div><div class="step-content"><strong>Hasil sebagai sebaran</strong><p>Hasil GA berbeda tiap jalan. Laporkan rata-rata, SD, min–maks dari banyak jalan, beserta pembanding pencarian acak.</p></div></div>
-                    <div class="algo-step"><div class="step-num">6</div><div class="step-content"><strong>Batas</strong><p>Tanpa mutasi atau dengan populasi kecil, GA bisa kalah dari pencarian acak. GA tidak menjamin optimum global dan hasilnya hanya berlaku pada data dan asumsi yang dipakai.</p></div></div>
-                </div>
-                <div class="info-box">
-                    <strong><i class="fa-solid fa-arrow-right"></i> Berikutnya: Particle Swarm Optimization (PSO)</strong>
-                    <p style="margin-top:6px;">Materi berikutnya memakai persoalan kontinu dan alur yang berbeda: partikel bergerak dengan kecepatan, bukan kromosom yang disilangkan. Kerangka laporannya sama: sebaran, pembanding, dan batas keberlakuan. Setelah itu, di Minggu 15 (studio proyek akhir) Anda menggabungkan satu komponen penalaran dengan satu komponen optimasi.</p>
-                </div>
-
-                <h3>Referensi</h3>
-                <table class="small-table">
-                    <thead><tr><th>No.</th><th>Rujukan</th></tr></thead>
-                    <tbody>
-                        <tr><td>9</td><td>Simon, D. (2013). <em>Evolutionary Optimization Algorithms</em>. Hoboken: John Wiley &amp; Sons.</td></tr>
-                        <tr><td>19</td><td>DEAP Documentation. <a href="https://deap.readthedocs.io" target="_blank" rel="noopener">https://deap.readthedocs.io</a> (hanya untuk membandingkan hasil dengan kode sendiri)</td></tr>
-                        <tr><td>—</td><td>Slide kuliah <em>08. Algoritma Genetika v1.0</em> (2026), Teknik Informatika, Universitas Mataram.</td></tr>
-                    </tbody>
-                </table>
-            </section>
+<section id="cpmk">
+<h2>Capaian Pembelajaran <span class="badge ">Sub-CPMK7</span></h2>
+
+<div class="success-box"><strong>Setelah materi ini, mahasiswa mampu:</strong>
+<ol style="margin:8px 0 0 20px">
+<li>Membedakan himpunan tegas (<em>crisp</em>) dengan himpunan fuzzy, dan menjelaskan arti derajat keanggotaan.</li>
+<li>Menghitung derajat keanggotaan dengan fungsi linier, segitiga, trapesium, bahu, dan kurva-S.</li>
+<li>Menerapkan operasi AND, OR, dan NOT pada himpunan fuzzy.</li>
+<li>Menjelaskan tahapan sistem pakar fuzzy: fuzzifikasi, basis aturan, inferensi, dan defuzzifikasi.</li>
+<li>Menghitung keluaran sistem fuzzy dengan metode Tsukamoto.</li>
+</ol></div>
+<h3>Peta: Kita di Mana?</h3>
+<div class="peta">
+<div><b>Minggu 1–2</b>Agen cerdas dan PEAS</div>
+<div><b>Minggu 3–4</b>Uninformed search</div>
+<div><b>Minggu 5–6</b>Informed search</div>
+<div><b>Minggu 7</b>Adversarial search</div>
+<div><b>Minggu 9–10</b>Knowledge representation dan sistem pakar</div>
+<div><b>Minggu 11</b>Ketidakpastian</div>
+<div class="now"><b>Minggu 12–13 — di sini</b>Logika fuzzy dan inferensi fuzzy</div>
+<div class="gap"><b>Minggu 14–15</b>Algoritma genetika dan PSO</div>
+</div>
+<p>Pada materi sebelumnya, CF dan Bayes menangani informasi yang <strong>belum lengkap</strong>. Logika fuzzy menangani hal lain: <strong>batas kategori yang kabur</strong>.</p>
+<div class="info-box"><strong><i class="fa-solid fa-circle-info"></i> Cara memakai halaman ini:</strong><p style="margin-top:6px;">Urutan bagian mengikuti slide <em>07. Fuzzy v2.3</em>: (1) kondisi samar, (2) himpunan tegas dan fuzzy, (3) fungsi keanggotaan, (4) operasi himpunan fuzzy, (5) inferensi Tsukamoto. Bagian di luar slide diberi tanda <span class="tag-tambahan">Tambahan</span>. Soal “Coba hitung” dan Soal Latihan sengaja tidak diberi kunci: kerjakan dengan tangan, lalu bahas di kelas.</p></div>
+</section>
+
+<section id="samar">
+<h2>1. Kondisi Samar dan Ketidakpastian <span class="badge badge-algo">Inti</span></h2>
+<nav class="mini-toc" aria-label="Isi bagian ini"><span>Di bagian ini:</span><button type="button" data-goto="s-bahasa">1.1 Bahasa samar</button><button type="button" data-goto="s-sumber">1.2 Sumber ketidakpastian</button><button type="button" data-goto="s-aplikasi">1.3 Aplikasi</button><button type="button" data-goto="s-peti">1.4 Fuzzy vs peluang</button><button type="button" data-goto="s-variabel">1.5 Variabel linguistik</button></nav>
+<h3 id="s-bahasa">1.1 Bahasa Sehari-hari Bersifat Samar</h3>
+<p>Manusia cenderung memakai bahasa yang dipahami secara umum, bukan bahasa matematika yang mementingkan akurasi:</p>
+<ul>
+<li>“Benda itu <strong>sangat berat</strong>.”</li>
+<li>“Joko adalah mahasiswa yang <strong>tinggi</strong>.”</li>
+<li>“Cuaca di kota ini <strong>panas</strong>.”</li>
+<li>“Kampus ini <strong>jauh</strong> dari kost mahasiswa.”</li>
+</ul>
+<p>Kata yang ditebalkan maknanya <strong>samar (<em>fuzzy</em>)</strong>: sulit diterjemahkan ke bahasa yang lebih tepat, dan bila salah diterjemahkan, makna (nilai semantik) dapat hilang. Akibatnya, sistem pakar harus mampu memanfaatkan informasi yang tidak tepat dalam penalarannya.</p>
+
+<h3 id="s-sumber">1.2 Sumber Ketidakpastian</h3>
+<p>Ketidakpastian muncul karena informasi untuk merumuskan keputusan tidak cukup.</p>
+<div class="tbl-wrap"><table class="small-table"><thead><tr><th>Sumber</th><th>Penjelasan</th></tr></thead><tbody><tr><td>Bahasa yang tidak tepat</td><td>Kesalahan menerjemahkan bahasa pakar ke bentuk IF-THEN</td></tr><tr><td>Data, informasi, pengetahuan</td><td>Tidak lengkap, salah, hilang, atau tidak dapat diandalkan</td></tr><tr><td>Terminologi</td><td>Tidak jelas atau berubah-ubah</td></tr><tr><td>Pengetahuan</td><td>Berubah-ubah</td></tr><tr><td>Data tidak tepat</td><td>Satu istilah banyak makna, atau banyak istilah satu makna</td></tr><tr><td>Pandangan pakar</td><td>Kombinasi pandangan para pakar yang berbeda</td></tr><tr><td>Kesalahan lain</td><td>Error pada data atau proses</td></tr></tbody></table></div>
+<p>Metode penanganannya ada yang berbasis <strong>heuristik</strong> (logika fuzzy dan faktor kepastian) dan ada yang berbasis <strong>peluang</strong> (<em>objective</em>, <em>experimental</em>, dan <em>subjective probability</em>). Teori yang banyak digunakan: Fuzzy Theory, Bayesian Probability, Hartley Theory, Shannon Theory, Dempster-Shafer Theory, dan Markov Models.</p>
+<p><strong>Teori himpunan fuzzy</strong> diperkenalkan Lotfi Zadeh pada 1965. Dengan himpunan fuzzy kita dapat merepresentasikan dan menangani keraguan, ketidaktepatan, kekurangan informasi, dan kebenaran yang bersifat sebagian.</p>
+
+<h3 id="s-aplikasi">1.3 Aplikasi Sistem Fuzzy</h3>
+<p><strong>Mesin cuci fuzzy (1990).</strong> Matsushita Electric Industrial Company, Jepang, membuat mesin cuci yang menentukan putaran secara otomatis. Sensor optik memancarkan cahaya ke air: makin kotor air, makin redup cahaya yang sampai ke ujung lain.</p>
+<div class="flow-row">
+<div class="flow-box"><b>Input</b><small>Seberapa kotor, jenis kotoran, banyaknya cucian</small></div><div class="flow-arrow">→</div>
+<div class="flow-box pu"><b>Sistem fuzzy</b></div><div class="flow-arrow">→</div>
+<div class="flow-box hl"><b>Output</b><small>Putaran mesin yang tepat</small></div>
+</div>
+<div class="tbl-wrap"><table class="small-table"><thead><tr><th>Bidang</th><th>Contoh</th></tr></thead><tbody><tr><td>Otomotif</td><td>Transmisi otomatis mobil Nissan memakai sistem fuzzy dan menghemat bensin 12–17%</td></tr><tr><td>Kedokteran dan biologi</td><td>Sistem diagnosis, penelitian kanker, manipulasi peralatan biologis</td></tr><tr><td>Ilmu lingkungan</td><td>Kendali kualitas air, prediksi cuaca</td></tr><tr><td>Teknik</td><td>Perancangan jaringan komputer, prediksi gempa bumi</td></tr></tbody></table></div>
+<h3 id="s-peti">1.4 Fuzziness vs Probabilitas</h3>
+<p>Anda terdampar di pulau gersang tanpa air, lalu menemukan dua peti. Masing-masing berisi 50 botol air mineral.</p>
+<div class="compare-cols">
+<div class="compare-col fw"><h4>Peti 1</h4><p>1 dari 50 botol berisi cairan kimia mematikan yang warna dan rasanya seperti air mineral. Anda mati seketika bila meminumnya.</p></div>
+<div class="compare-col bw"><h4>Peti 2</h4><p>Satu plastik cairan kimia mematikan dicampurkan tidak merata ke 50 botol. Minum 1 botol tidak mematikan, minum 50 botol mematikan.</p></div>
+</div>
+<p><strong>Pertanyaan:</strong> Anda dehidrasi berat dan butuh 1 botol agar tetap hidup. Botol dari peti mana yang Anda minum?</p>
+<details class="kunci"><summary>Pilih dulu, lalu buka pembahasan</summary>
+<ul>
+<li><b>Peti 1 (probabilitas):</b> peluang mengambil botol beracun 1/50. Botol itu beracun penuh atau tidak sama sekali. Bila sial, Anda mati.</li>
+<li><b>Peti 2 (fuzziness):</b> setiap botol tercemar sebagian, dan derajat racun dalam 1 botol tidak cukup untuk mematikan. Pilihan aman: <b>peti 2</b>.</li>
+</ul>
+<p>Probabilitas menyatakan <em>apakah</em> suatu kejadian terjadi. Fuzzy menyatakan <em>seberapa besar derajat</em> suatu keadaan yang sudah diketahui.</p>
+</details>
+
+<h3 id="s-variabel">1.5 Variabel Linguistik</h3>
+<p>Istilah yang merepresentasikan fakta samar disebut <strong>variabel linguistik</strong>.</p>
+<div class="tbl-wrap"><table class="small-table"><thead><tr><th>Variabel linguistik</th><th>Nilai tipikal</th></tr></thead><tbody><tr><td>Suhu</td><td>Panas, dingin</td></tr><tr><td>Ketinggian</td><td>Pendek, cukup, tinggi</td></tr><tr><td>Kecepatan</td><td>Sangat lambat, lambat, cepat</td></tr></tbody></table></div>
+<div class="rule-box"><span class="kw">R1: IF</span> kecepatan rendah <span class="kw">THEN</span> buat akselerasi tinggi<br>
+<span class="kw">R2: IF</span> suhu udara rendah <span class="kw">AND</span> tekanan cukup <span class="kw">THEN</span> buat kecepatan rendah</div>
+<ul>
+<li><strong>Semesta pembicaraan:</strong> rentang nilai yang mungkin pada variabel linguistik. Contoh: kecepatan 0 sampai 200 km/jam.</li>
+<li><strong>Domain:</strong> segmen semesta yang ditempati satu nilai. Contoh: kecepatan rendah 0 sampai 30 km/jam.</li>
+</ul>
+
+</section>
+
+<section id="himpunan">
+<h2>2. Himpunan Tegas dan Himpunan Fuzzy <span class="badge badge-algo">Inti</span></h2>
+<nav class="mini-toc" aria-label="Isi bagian ini"><span>Di bagian ini:</span><button type="button" data-goto="h-tegas">2.1 Himpunan tegas</button><button type="button" data-goto="h-masalah">2.2 Masalahnya</button><button type="button" data-goto="h-fuzzy">2.3 Himpunan fuzzy</button><button type="button" data-goto="h-istilah">2.4 Terminologi</button></nav>
+<h3 id="h-tegas">2.1 Himpunan Tegas (Crisp Set)</h3>
+<p>Aturan tegas disebut <em>crisp rule</em>: jelas (<em>clear</em>) dan terpisah tegas (<em>distinct</em>). <em>Crisp set</em> membedakan anggota dan bukan anggota dengan batas yang jelas. Nilai keanggotaan µ hanya dua: <strong>1</strong> (anggota) atau <strong>0</strong> (bukan anggota). Contoh: C = { x | x integer, x &gt; 2 }.</p>
+<p>Misalkan semesta S = {1, 2, 3, 4, 5, 6}, A = {1, 2, 3}, dan B = {3, 4, 5}. Maka µA[2] = 1 karena 2 ∈ A, dan µA[4] = 0 karena 4 ∉ A. Isi sendiri: µB[2] = ? dan µB[5] = ?</p>
+
+<h3 id="h-masalah">2.2 Masalah Himpunan Tegas</h3>
+<h4>Kasus 1: Pemberian beasiswa</h4>
+<div class="rule-box"><span class="kw">IF</span> IP ≥ 3,00 <span class="kw">AND</span> TP ≥ 8,00 <span class="kw">THEN</span> layak beasiswa <small>(TP = tes psikologi)</small></div>
+<div class="tbl-wrap"><table class="small-table"><thead><tr><th>Mahasiswa</th><th>IP</th><th>TP</th><th>Keputusan</th></tr></thead><tbody><tr><td>A</td><td>3,00</td><td>8,00</td><td>Mendapat beasiswa</td></tr><tr><td>B</td><td>2,99</td><td>9,5</td><td>Tidak mendapat</td></tr></tbody></table></div>
+<p>Ini dirasa tidak adil: IP B hanya kurang 0,01 dan TP-nya jauh lebih tinggi, tetapi B tidak mendapat beasiswa.</p>
+<h4>Kasus 2: Suhu panas</h4>
+<div class="rule-box"><span class="kw">IF</span> suhu ≥ 80 °F <span class="kw">THEN</span> panas <span class="kw">ELSE</span> tidak panas</div>
+<p>Suhu 100 °F dan 80,1 °F sama-sama “panas”, sedangkan 79,9 °F dan 50 °F sama-sama “tidak panas”. Fungsi keanggotaan himpunan tegas gagal membedakan anggota di dalam himpunan yang sama, dan ada masalah yang terlalu kompleks untuk didefinisikan secara tepat.</p>
+<h4>Kasus 3: Kategori umur</h4>
+<p>MUDA: umur &lt; 35 tahun. PAROBAYA: 35 ≤ umur ≤ 55 tahun. TUA: umur &gt; 55 tahun.</p>
+<div class="tbl-wrap"><table class="small-table"><thead><tr><th>Umur</th><th>Menurut himpunan tegas</th></tr></thead><tbody><tr><td>34 tahun</td><td>MUDA</td></tr><tr><td>35 tahun</td><td>TIDAK MUDA, tetapi PAROBAYA</td></tr><tr><td>35 tahun kurang 1 hari</td><td>TIDAK PAROBAYA</td></tr><tr><td>55 tahun</td><td>TIDAK TUA</td></tr><tr><td>55 tahun lebih ½ hari</td><td>TUA</td></tr></tbody></table></div>
+<p>Perubahan kecil pada nilai menghasilkan perbedaan kategori yang besar.</p>
+
+<h3 id="h-fuzzy">2.3 Himpunan Fuzzy: Satu Nilai, Dua Himpunan</h3>
+<p>Pada himpunan fuzzy, seseorang dapat masuk dua himpunan sekaligus, misalnya MUDA dan PAROBAYA. Seberapa besar keanggotaannya terlihat dari <strong>derajat keanggotaan µ</strong>.</p>
+<figure class="fig fz-fig"><svg viewBox="0 0 640 250" role="img" aria-label="Grafik fungsi keanggotaan"><line class="fz-grid" x1="52" y1="34" x2="620" y2="34"/><line class="fz-grid" x1="146.7" y1="206" x2="146.7" y2="34"/><text class="fz-lbl" x="146.7" y="223" text-anchor="middle">25</text><line class="fz-grid" x1="241.3" y1="206" x2="241.3" y2="34"/><text class="fz-lbl" x="241.3" y="223" text-anchor="middle">35</text><line class="fz-grid" x1="288.7" y1="206" x2="288.7" y2="34"/><text class="fz-lbl" x="288.7" y="223" text-anchor="middle">40</text><line class="fz-grid" x1="336.0" y1="206" x2="336.0" y2="34"/><text class="fz-lbl" x="336.0" y="223" text-anchor="middle">45</text><line class="fz-grid" x1="430.7" y1="206" x2="430.7" y2="34"/><text class="fz-lbl" x="430.7" y="223" text-anchor="middle">55</text><line class="fz-grid" x1="525.3" y1="206" x2="525.3" y2="34"/><text class="fz-lbl" x="525.3" y="223" text-anchor="middle">65</text><path class="fz-axis" d="M52 24V206H626"/><text class="fz-lbl" x="43" y="38" text-anchor="end">1</text><text class="fz-lbl" x="43" y="210" text-anchor="end">0</text><text class="fz-lbl" x="8" y="18">µ</text><text class="fz-lbl" x="320.0" y="244" text-anchor="middle">umur (tahun)</text><path d="M52.0 34.0L146.7 34.0L336.0 206.0" fill="none" stroke="#4f46e5" stroke-width="2.4"/><text class="fz-name" x="99.3" y="25" text-anchor="middle" fill="#4f46e5">MUDA</text><path d="M146.7 206.0L336.0 34.0L525.3 206.0" fill="none" stroke="#0d9488" stroke-width="2.4"/><text class="fz-name" x="336.0" y="25" text-anchor="middle" fill="#0d9488">PAROBAYA</text><path d="M336.0 206.0L525.3 34.0L620.0 34.0" fill="none" stroke="#d97706" stroke-width="2.4"/><text class="fz-name" x="572.7" y="25" text-anchor="middle" fill="#d97706">TUA</text><path d="M288.7 206V77.0H52" fill="none" stroke="#111827" stroke-dasharray="4 4"/><text class="fz-lbl" x="43" y="81.0" text-anchor="end" style="font-weight:700">0,75</text><path d="M288.7 206V163.0H52" fill="none" stroke="#111827" stroke-dasharray="4 4"/><text class="fz-lbl" x="43" y="167.0" text-anchor="end" style="font-weight:700">0,25</text></svg><figcaption>Pada umur 40: µMUDA = 0,25 dan µPAROBAYA = 0,75.</figcaption></figure><div class="info-box"><strong><i class="fa-solid fa-file-pdf"></i> Untuk yang memegang PDF lama:</strong><p style="margin-top:6px;">Gambar pada PDF (slide 17–18) membuat PAROBAYA sebagai segitiga 35–45–55, sehingga µPAROBAYA(40) = 0,5. Halaman ini mengikuti slide terbaru: PAROBAYA 25–45–65, sehingga µPAROBAYA(40) = 0,75. Nilai MUDA sama pada keduanya.</p></div><p>Misalkan himpunan A = MUDA:</p><div class="tbl-wrap"><table class="small-table"><thead><tr><th>Nilai µA[x]</th><th>Arti</th><th>Contoh</th></tr></thead><tbody><tr><td>µA[x] = 0</td><td>x bukan anggota A</td><td>Umur 50: µMUDA = 0</td></tr><tr><td>0 &lt; µA[x] &lt; 1</td><td>x anggota sebagian dari A</td><td>Umur 40: µMUDA = 0,25</td></tr><tr><td>µA[x] = 1</td><td>x anggota penuh dari A</td><td>Umur 22: µMUDA = 1</td></tr></tbody></table></div><h4>Simulasi: tegas vs fuzzy<span class="tag-tambahan">Tambahan</span></h4><p>Geser umur dari 34 ke 35. Kategori tegas langsung berpindah, sedangkan derajat keanggotaan fuzzy hanya berubah sedikit.</p><div data-viz="fz-umur"></div>
+<h3 id="h-istilah">2.4 Terminologi pada Sistem Fuzzy</h3>
+<div class="card-grid"><div class="card card-blue"><div class="card-icon"><i class="fa-solid fa-sliders"></i></div><h4>Variabel fuzzy</h4><p>Variabel yang dibahas dalam sistem fuzzy. Contoh: umur, temperatur, permintaan.</p></div><div class="card card-green"><div class="card-icon"><i class="fa-solid fa-layer-group"></i></div><h4>Himpunan fuzzy</h4><p>Grup yang mewakili satu keadaan. Atribut: linguistik (muda) dan numeris (25). Contoh umur: muda, parobaya, tua.</p></div><div class="card card-orange"><div class="card-icon"><i class="fa-solid fa-globe"></i></div><h4>Semesta pembicaraan</h4><p>Seluruh nilai yang boleh dioperasikan dalam satu variabel fuzzy. Contoh umur: [0, 90].</p></div><div class="card card-purple"><div class="card-icon"><i class="fa-solid fa-arrows-left-right"></i></div><h4>Domain</h4><p>Seluruh nilai dalam semesta yang boleh dioperasikan pada satu himpunan fuzzy. Contoh MUDA: [0, 35].</p></div></div><h4>Contoh: lima himpunan fuzzy temperatur</h4><figure class="fig fz-fig"><svg viewBox="0 0 640 250" role="img" aria-label="Grafik fungsi keanggotaan"><line class="fz-grid" x1="52" y1="34" x2="620" y2="34"/><line class="fz-grid" x1="52.0" y1="206" x2="52.0" y2="34"/><text class="fz-lbl" x="52.0" y="223" text-anchor="middle">0</text><line class="fz-grid" x1="265.0" y1="206" x2="265.0" y2="34"/><text class="fz-lbl" x="265.0" y="223" text-anchor="middle">15</text><line class="fz-grid" x1="336.0" y1="206" x2="336.0" y2="34"/><text class="fz-lbl" x="336.0" y="223" text-anchor="middle">20</text><line class="fz-grid" x1="407.0" y1="206" x2="407.0" y2="34"/><text class="fz-lbl" x="407.0" y="223" text-anchor="middle">25</text><line class="fz-grid" x1="478.0" y1="206" x2="478.0" y2="34"/><text class="fz-lbl" x="478.0" y="223" text-anchor="middle">30</text><line class="fz-grid" x1="549.0" y1="206" x2="549.0" y2="34"/><text class="fz-lbl" x="549.0" y="223" text-anchor="middle">35</text><line class="fz-grid" x1="620.0" y1="206" x2="620.0" y2="34"/><text class="fz-lbl" x="620.0" y="223" text-anchor="middle">40</text><path class="fz-axis" d="M52 24V206H626"/><text class="fz-lbl" x="43" y="38" text-anchor="end">1</text><text class="fz-lbl" x="43" y="210" text-anchor="end">0</text><text class="fz-lbl" x="8" y="18">µ</text><text class="fz-lbl" x="320.0" y="244" text-anchor="middle">temperatur (°C)</text><path d="M52.0 34.0L265.0 34.0L336.0 206.0" fill="none" stroke="#4f46e5" stroke-width="2.4"/><text class="fz-name" x="151.4" y="25" text-anchor="middle" fill="#4f46e5">DINGIN</text><path d="M265.0 206.0L336.0 34.0L407.0 206.0" fill="none" stroke="#0d9488" stroke-width="2.4"/><text class="fz-name" x="336.0" y="25" text-anchor="middle" fill="#0d9488">SEJUK</text><path d="M336.0 206.0L407.0 34.0L478.0 206.0" fill="none" stroke="#16a34a" stroke-width="2.4"/><text class="fz-name" x="407.0" y="25" text-anchor="middle" fill="#16a34a">NORMAL</text><path d="M407.0 206.0L478.0 34.0L549.0 206.0" fill="none" stroke="#d97706" stroke-width="2.4"/><text class="fz-name" x="478.0" y="25" text-anchor="middle" fill="#d97706">HANGAT</text><path d="M478.0 206.0L549.0 34.0L620.0 34.0" fill="none" stroke="#e11d48" stroke-width="2.4"/><text class="fz-name" x="584.5" y="25" text-anchor="middle" fill="#e11d48">PANAS</text></svg></figure>
+<p><strong>Pertanyaan:</strong> (1) Berapa semesta pembicaraan untuk kasus ini? (2) Berapa domain tiap himpunan fuzzy?</p>
+<details class="kunci"><summary>Lihat jawaban</summary><p>Semesta pembicaraan: [0, 40] °C.</p>
+<ul><li>DINGIN: [0, 20]</li><li>SEJUK: [15, 25]</li><li>NORMAL: [20, 30]</li><li>HANGAT: [25, 35]</li><li>PANAS: [30, 40]</li></ul></details>
+
+</section>
+
+<section id="fungsi">
+<h2>3. Fungsi Keanggotaan <span class="badge badge-algo">Inti</span></h2>
+<nav class="mini-toc" aria-label="Isi bagian ini"><span>Di bagian ini:</span><button type="button" data-goto="f-linier">3.1 Linier</button><button type="button" data-goto="f-segitiga">3.2 Segitiga</button><button type="button" data-goto="f-trapesium">3.3 Trapesium</button><button type="button" data-goto="f-bahu">3.4 Bahu</button><button type="button" data-goto="f-s">3.5 Kurva-S</button></nav>
+<p><strong>Fungsi keanggotaan</strong> (<em>membership function</em>) adalah fungsi (kurva) yang memetakan titik-titik input ke derajat keanggotaannya, dengan nilai antara 0 sampai 1. Ada lima bentuk: linier, segitiga, trapesium, bahu, dan kurva-S.</p>
+<div class="teal-box info-box"><strong><i class="fa-solid fa-lightbulb"></i> Cara menghitung:<span class="tag-tambahan">Tambahan</span></strong><ol style="margin:6px 0 0 20px"><li>Tentukan bentuk kurva dan parameternya dari gambar.</li><li>Tentukan x berada di selang yang mana.</li><li>Pakai baris rumus untuk selang itu saja.</li><li>Pastikan hasilnya antara 0 dan 1.</li></ol></div>
+<h3 id="f-linier">3.1 Representasi Linier</h3>
+<h4>Linier naik</h4><figure class="fig fz-fig"><svg viewBox="0 0 640 250" role="img" aria-label="Grafik fungsi keanggotaan"><line class="fz-grid" x1="52" y1="34" x2="620" y2="34"/><line class="fz-grid" x1="222.4" y1="206" x2="222.4" y2="34"/><text class="fz-lbl" x="222.4" y="223" text-anchor="middle">a</text><line class="fz-grid" x1="449.6" y1="206" x2="449.6" y2="34"/><text class="fz-lbl" x="449.6" y="223" text-anchor="middle">b</text><path class="fz-axis" d="M52 24V206H626"/><text class="fz-lbl" x="43" y="38" text-anchor="end">1</text><text class="fz-lbl" x="43" y="210" text-anchor="end">0</text><text class="fz-lbl" x="8" y="18">µ</text><path d="M52.0 206.0L222.4 206.0L449.6 34.0L620.0 34.0" fill="none" stroke="#4f46e5" stroke-width="2.4"/></svg></figure><div class="rumus "><span class="baris">µ[x] = 0 <span class="ket">x ≤ a</span></span><span class="baris">µ[x] = <span class="frac"><span>x − a</span><span>b − a</span></span> <span class="ket">a &lt; x ≤ b</span></span><span class="baris">µ[x] = 1 <span class="ket">x &gt; b</span></span></div><h4>Linier turun</h4><figure class="fig fz-fig"><svg viewBox="0 0 640 250" role="img" aria-label="Grafik fungsi keanggotaan"><line class="fz-grid" x1="52" y1="34" x2="620" y2="34"/><line class="fz-grid" x1="222.4" y1="206" x2="222.4" y2="34"/><text class="fz-lbl" x="222.4" y="223" text-anchor="middle">a</text><line class="fz-grid" x1="449.6" y1="206" x2="449.6" y2="34"/><text class="fz-lbl" x="449.6" y="223" text-anchor="middle">b</text><path class="fz-axis" d="M52 24V206H626"/><text class="fz-lbl" x="43" y="38" text-anchor="end">1</text><text class="fz-lbl" x="43" y="210" text-anchor="end">0</text><text class="fz-lbl" x="8" y="18">µ</text><path d="M52.0 34.0L222.4 34.0L449.6 206.0L620.0 206.0" fill="none" stroke="#4f46e5" stroke-width="2.4"/></svg></figure><div class="rumus "><span class="baris">µ[x] = 1 <span class="ket">x ≤ a</span></span><span class="baris">µ[x] = <span class="frac"><span>b − x</span><span>b − a</span></span> <span class="ket">a &lt; x &lt; b</span></span><span class="baris">µ[x] = 0 <span class="ket">x ≥ b</span></span></div><h4>Contoh linier naik: himpunan PANAS</h4><p>a = 25, b = 35, x = 32. Syarat a &lt; x ≤ b terpenuhi: 25 &lt; 32 ≤ 35.</p><figure class="fig fz-fig"><svg viewBox="0 0 640 250" role="img" aria-label="Grafik fungsi keanggotaan"><line class="fz-grid" x1="52" y1="34" x2="620" y2="34"/><line class="fz-grid" x1="209.8" y1="206" x2="209.8" y2="34"/><text class="fz-lbl" x="209.8" y="223" text-anchor="middle">25</text><line class="fz-grid" x1="430.7" y1="206" x2="430.7" y2="34"/><text class="fz-lbl" x="430.7" y="223" text-anchor="middle">32</text><line class="fz-grid" x1="525.3" y1="206" x2="525.3" y2="34"/><text class="fz-lbl" x="525.3" y="223" text-anchor="middle">35</text><path class="fz-axis" d="M52 24V206H626"/><text class="fz-lbl" x="43" y="38" text-anchor="end">1</text><text class="fz-lbl" x="43" y="210" text-anchor="end">0</text><text class="fz-lbl" x="8" y="18">µ</text><text class="fz-lbl" x="320.0" y="244" text-anchor="middle">temperatur (°C)</text><path d="M52.0 206.0L209.8 206.0L525.3 34.0L620.0 34.0" fill="none" stroke="#e11d48" stroke-width="2.4"/><text class="fz-name" x="556.9" y="25" text-anchor="middle" fill="#e11d48">PANAS</text><path d="M430.7 206V85.6H52" fill="none" stroke="#111827" stroke-dasharray="4 4"/><text class="fz-lbl" x="43" y="89.6" text-anchor="end" style="font-weight:700">0,7</text></svg></figure><div class="rumus "><span class="baris">µPANAS[32] = <span class="frac"><span>32 − 25</span><span>35 − 25</span></span> = <span class="frac"><span>7</span><span>10</span></span> = 0,7</span></div><div class="warning-box"><strong><i class="fa-solid fa-pen"></i> Coba hitung</strong><p style="margin-top:6px;">µPANAS(27) = ?<br>µPANAS(34) = ?<br>µPANAS(38) = ?</p></div><h4>Contoh linier turun: himpunan DINGIN</h4><p>a = 15, b = 30, x = 20. Syarat a &lt; x &lt; b terpenuhi: 15 &lt; 20 &lt; 30.</p><figure class="fig fz-fig"><svg viewBox="0 0 640 250" role="img" aria-label="Grafik fungsi keanggotaan"><line class="fz-grid" x1="52" y1="34" x2="620" y2="34"/><line class="fz-grid" x1="170.3" y1="206" x2="170.3" y2="34"/><text class="fz-lbl" x="170.3" y="223" text-anchor="middle">15</text><line class="fz-grid" x1="288.7" y1="206" x2="288.7" y2="34"/><text class="fz-lbl" x="288.7" y="223" text-anchor="middle">20</text><line class="fz-grid" x1="525.3" y1="206" x2="525.3" y2="34"/><text class="fz-lbl" x="525.3" y="223" text-anchor="middle">30</text><path class="fz-axis" d="M52 24V206H626"/><text class="fz-lbl" x="43" y="38" text-anchor="end">1</text><text class="fz-lbl" x="43" y="210" text-anchor="end">0</text><text class="fz-lbl" x="8" y="18">µ</text><text class="fz-lbl" x="320.0" y="244" text-anchor="middle">temperatur (°C)</text><path d="M52.0 34.0L170.3 34.0L525.3 206.0L620.0 206.0" fill="none" stroke="#4f46e5" stroke-width="2.4"/><text class="fz-name" x="123.0" y="25" text-anchor="middle" fill="#4f46e5">DINGIN</text><path d="M288.7 206V91.3H52" fill="none" stroke="#111827" stroke-dasharray="4 4"/><text class="fz-lbl" x="43" y="95.3" text-anchor="end" style="font-weight:700">0,667</text></svg></figure><div class="rumus "><span class="baris">µDINGIN[20] = <span class="frac"><span>30 − 20</span><span>30 − 15</span></span> = <span class="frac"><span>10</span><span>15</span></span> = 0,667</span></div><div class="warning-box"><strong><i class="fa-solid fa-pen"></i> Coba hitung</strong><p style="margin-top:6px;">µDINGIN(25) = ?<br>µDINGIN(17) = ?<br>µDINGIN(10) = ?</p></div><h3 id="f-segitiga">3.2 Representasi Segitiga</h3><p>Ditentukan oleh tiga parameter {a, b, c}: µ naik dari 0 di a ke 1 di b, lalu turun ke 0 di c.</p><figure class="fig fz-fig"><svg viewBox="0 0 640 250" role="img" aria-label="Grafik fungsi keanggotaan"><line class="fz-grid" x1="52" y1="34" x2="620" y2="34"/><line class="fz-grid" x1="165.6" y1="206" x2="165.6" y2="34"/><text class="fz-lbl" x="165.6" y="223" text-anchor="middle">a</text><line class="fz-grid" x1="336.0" y1="206" x2="336.0" y2="34"/><text class="fz-lbl" x="336.0" y="223" text-anchor="middle">b</text><line class="fz-grid" x1="506.4" y1="206" x2="506.4" y2="34"/><text class="fz-lbl" x="506.4" y="223" text-anchor="middle">c</text><path class="fz-axis" d="M52 24V206H626"/><text class="fz-lbl" x="43" y="38" text-anchor="end">1</text><text class="fz-lbl" x="43" y="210" text-anchor="end">0</text><text class="fz-lbl" x="8" y="18">µ</text><path d="M52.0 206.0L165.6 206.0L336.0 34.0L506.4 206.0L620.0 206.0" fill="none" stroke="#4f46e5" stroke-width="2.4"/></svg></figure><div class="rumus "><span class="baris">µ[x] = 0 <span class="ket">x ≤ a atau x ≥ c</span></span><span class="baris">µ[x] = <span class="frac"><span>x − a</span><span>b − a</span></span> <span class="ket">a ≤ x ≤ b</span></span><span class="baris">µ[x] = <span class="frac"><span>c − x</span><span>c − b</span></span> <span class="ket">b ≤ x ≤ c</span></span></div><h4>Contoh: himpunan NORMAL</h4><p>a = 15, b = 25, c = 35, x = 23. Syarat a ≤ x ≤ b terpenuhi: 15 ≤ 23 ≤ 25.</p><figure class="fig fz-fig"><svg viewBox="0 0 640 250" role="img" aria-label="Grafik fungsi keanggotaan"><line class="fz-grid" x1="52" y1="34" x2="620" y2="34"/><line class="fz-grid" x1="146.7" y1="206" x2="146.7" y2="34"/><text class="fz-lbl" x="146.7" y="223" text-anchor="middle">15</text><line class="fz-grid" x1="298.1" y1="206" x2="298.1" y2="34"/><text class="fz-lbl" x="298.1" y="223" text-anchor="middle">23</text><line class="fz-grid" x1="336.0" y1="206" x2="336.0" y2="34"/><text class="fz-lbl" x="336.0" y="223" text-anchor="middle">25</text><line class="fz-grid" x1="525.3" y1="206" x2="525.3" y2="34"/><text class="fz-lbl" x="525.3" y="223" text-anchor="middle">35</text><path class="fz-axis" d="M52 24V206H626"/><text class="fz-lbl" x="43" y="38" text-anchor="end">1</text><text class="fz-lbl" x="43" y="210" text-anchor="end">0</text><text class="fz-lbl" x="8" y="18">µ</text><text class="fz-lbl" x="320.0" y="244" text-anchor="middle">temperatur (°C)</text><path d="M52.0 206.0L146.7 206.0L336.0 34.0L525.3 206.0L620.0 206.0" fill="none" stroke="#16a34a" stroke-width="2.4"/><text class="fz-name" x="336.0" y="25" text-anchor="middle" fill="#16a34a">NORMAL</text><path d="M298.1 206V68.4H52" fill="none" stroke="#111827" stroke-dasharray="4 4"/><text class="fz-lbl" x="43" y="72.4" text-anchor="end" style="font-weight:700">0,8</text></svg></figure><div class="rumus "><span class="baris">µNORMAL[23] = <span class="frac"><span>23 − 15</span><span>25 − 15</span></span> = <span class="frac"><span>8</span><span>10</span></span> = 0,8</span></div><div class="warning-box"><strong><i class="fa-solid fa-pen"></i> Coba hitung</strong><p style="margin-top:6px;">µNORMAL(19) = ?<br>µNORMAL(30) = ?<br>µNORMAL(12) = ?</p></div><h4>Soal Latihan 1</h4><p>Domain PANAS adalah [25, 65]. Berapa derajat keanggotaan nilai 10, 30, 50, dan 70 pada himpunan PANAS?</p><figure class="fig fz-fig"><svg viewBox="0 0 640 250" role="img" aria-label="Grafik fungsi keanggotaan"><line class="fz-grid" x1="52" y1="34" x2="620" y2="34"/><line class="fz-grid" x1="52.0" y1="206" x2="52.0" y2="34"/><text class="fz-lbl" x="52.0" y="223" text-anchor="middle">0</text><line class="fz-grid" x1="241.3" y1="206" x2="241.3" y2="34"/><text class="fz-lbl" x="241.3" y="223" text-anchor="middle">25</text><line class="fz-grid" x1="392.8" y1="206" x2="392.8" y2="34"/><text class="fz-lbl" x="392.8" y="223" text-anchor="middle">45</text><line class="fz-grid" x1="544.3" y1="206" x2="544.3" y2="34"/><text class="fz-lbl" x="544.3" y="223" text-anchor="middle">65</text><path class="fz-axis" d="M52 24V206H626"/><text class="fz-lbl" x="43" y="38" text-anchor="end">1</text><text class="fz-lbl" x="43" y="210" text-anchor="end">0</text><text class="fz-lbl" x="8" y="18">µ</text><text class="fz-lbl" x="320.0" y="244" text-anchor="middle">temperatur (°C)</text><path d="M52.0 206.0L241.3 206.0L392.8 34.0L544.3 206.0L620.0 206.0" fill="none" stroke="#e11d48" stroke-width="2.4"/><text class="fz-name" x="392.8" y="25" text-anchor="middle" fill="#e11d48">PANAS</text></svg></figure><h3 id="f-trapesium">3.3 Representasi Trapesium</h3><p>Ditentukan oleh empat parameter {a, b, c, d}. Bedanya dengan segitiga: puncaknya berupa dataran dari b sampai c, bukan satu titik.</p><figure class="fig fz-fig"><svg viewBox="0 0 640 250" role="img" aria-label="Grafik fungsi keanggotaan"><line class="fz-grid" x1="52" y1="34" x2="620" y2="34"/><line class="fz-grid" x1="165.6" y1="206" x2="165.6" y2="34"/><text class="fz-lbl" x="165.6" y="223" text-anchor="middle">a</text><line class="fz-grid" x1="279.2" y1="206" x2="279.2" y2="34"/><text class="fz-lbl" x="279.2" y="223" text-anchor="middle">b</text><line class="fz-grid" x1="392.8" y1="206" x2="392.8" y2="34"/><text class="fz-lbl" x="392.8" y="223" text-anchor="middle">c</text><line class="fz-grid" x1="506.4" y1="206" x2="506.4" y2="34"/><text class="fz-lbl" x="506.4" y="223" text-anchor="middle">d</text><path class="fz-axis" d="M52 24V206H626"/><text class="fz-lbl" x="43" y="38" text-anchor="end">1</text><text class="fz-lbl" x="43" y="210" text-anchor="end">0</text><text class="fz-lbl" x="8" y="18">µ</text><path d="M52.0 206.0L165.6 206.0L279.2 34.0L392.8 34.0L506.4 206.0L620.0 206.0" fill="none" stroke="#4f46e5" stroke-width="2.4"/></svg></figure><div class="rumus "><span class="baris">µ[x] = 0 <span class="ket">x ≤ a atau x ≥ d</span></span><span class="baris">µ[x] = <span class="frac"><span>x − a</span><span>b − a</span></span> <span class="ket">a ≤ x ≤ b</span></span><span class="baris">µ[x] = 1 <span class="ket">b ≤ x ≤ c</span></span><span class="baris">µ[x] = <span class="frac"><span>d − x</span><span>d − c</span></span> <span class="ket">c ≤ x ≤ d</span></span></div><h4>Contoh: himpunan NORMAL</h4><p>a = 15, b = 24, c = 27, d = 35, x = 32. Syarat c ≤ x ≤ d terpenuhi: 27 ≤ 32 ≤ 35.</p><figure class="fig fz-fig"><svg viewBox="0 0 640 250" role="img" aria-label="Grafik fungsi keanggotaan"><line class="fz-grid" x1="52" y1="34" x2="620" y2="34"/><line class="fz-grid" x1="146.7" y1="206" x2="146.7" y2="34"/><text class="fz-lbl" x="146.7" y="223" text-anchor="middle">15</text><line class="fz-grid" x1="317.1" y1="206" x2="317.1" y2="34"/><text class="fz-lbl" x="317.1" y="223" text-anchor="middle">24</text><line class="fz-grid" x1="373.9" y1="206" x2="373.9" y2="34"/><text class="fz-lbl" x="373.9" y="223" text-anchor="middle">27</text><line class="fz-grid" x1="468.5" y1="206" x2="468.5" y2="34"/><text class="fz-lbl" x="468.5" y="223" text-anchor="middle">32</text><line class="fz-grid" x1="525.3" y1="206" x2="525.3" y2="34"/><text class="fz-lbl" x="525.3" y="223" text-anchor="middle">35</text><path class="fz-axis" d="M52 24V206H626"/><text class="fz-lbl" x="43" y="38" text-anchor="end">1</text><text class="fz-lbl" x="43" y="210" text-anchor="end">0</text><text class="fz-lbl" x="8" y="18">µ</text><text class="fz-lbl" x="320.0" y="244" text-anchor="middle">temperatur (°C)</text><path d="M52.0 206.0L146.7 206.0L317.1 34.0L373.9 34.0L525.3 206.0L620.0 206.0" fill="none" stroke="#16a34a" stroke-width="2.4"/><text class="fz-name" x="345.5" y="25" text-anchor="middle" fill="#16a34a">NORMAL</text><path d="M468.5 206V141.5H52" fill="none" stroke="#111827" stroke-dasharray="4 4"/><text class="fz-lbl" x="43" y="145.5" text-anchor="end" style="font-weight:700">0,375</text></svg></figure><div class="rumus "><span class="baris">µNORMAL[32] = <span class="frac"><span>35 − 32</span><span>35 − 27</span></span> = <span class="frac"><span>3</span><span>8</span></span> = 0,375</span></div><div class="warning-box"><strong><i class="fa-solid fa-pen"></i> Coba hitung</strong><p style="margin-top:6px;">µNORMAL(21) = ?<br>µNORMAL(25) = ?<br>µNORMAL(33) = ?</p></div><h4>Soal Latihan 2</h4><p>Domain DINGIN adalah [10, 60]. Berapa derajat keanggotaan nilai 5, 15, 35, 45, dan 65?</p><figure class="fig fz-fig"><svg viewBox="0 0 640 250" role="img" aria-label="Grafik fungsi keanggotaan"><line class="fz-grid" x1="52" y1="34" x2="620" y2="34"/><line class="fz-grid" x1="52.0" y1="206" x2="52.0" y2="34"/><text class="fz-lbl" x="52.0" y="223" text-anchor="middle">0</text><line class="fz-grid" x1="133.1" y1="206" x2="133.1" y2="34"/><text class="fz-lbl" x="133.1" y="223" text-anchor="middle">10</text><line class="fz-grid" x1="295.4" y1="206" x2="295.4" y2="34"/><text class="fz-lbl" x="295.4" y="223" text-anchor="middle">30</text><line class="fz-grid" x1="376.6" y1="206" x2="376.6" y2="34"/><text class="fz-lbl" x="376.6" y="223" text-anchor="middle">40</text><line class="fz-grid" x1="538.9" y1="206" x2="538.9" y2="34"/><text class="fz-lbl" x="538.9" y="223" text-anchor="middle">60</text><path class="fz-axis" d="M52 24V206H626"/><text class="fz-lbl" x="43" y="38" text-anchor="end">1</text><text class="fz-lbl" x="43" y="210" text-anchor="end">0</text><text class="fz-lbl" x="8" y="18">µ</text><text class="fz-lbl" x="320.0" y="244" text-anchor="middle">temperatur (°C)</text><path d="M52.0 206.0L133.1 206.0L295.4 34.0L376.6 34.0L538.9 206.0L620.0 206.0" fill="none" stroke="#4f46e5" stroke-width="2.4"/><text class="fz-name" x="336.0" y="25" text-anchor="middle" fill="#4f46e5">DINGIN</text></svg></figure><h3 id="f-bahu">3.4 Representasi Bentuk Bahu</h3>
+<p>Himpunan di tengah berbentuk segitiga: naik lalu turun. Di ujung, salah satu sisi tidak berubah: setelah PANAS, kenaikan suhu tetap PANAS. <strong>Bahu kiri</strong> bergerak dari benar ke salah, <strong>bahu kanan</strong> dari salah ke benar.</p>
+<figure class="fig fz-fig"><svg viewBox="0 0 640 250" role="img" aria-label="Grafik fungsi keanggotaan"><line class="fz-grid" x1="52" y1="34" x2="620" y2="34"/><line class="fz-grid" x1="52.0" y1="206" x2="52.0" y2="34"/><text class="fz-lbl" x="52.0" y="223" text-anchor="middle">0</text><line class="fz-grid" x1="265.0" y1="206" x2="265.0" y2="34"/><text class="fz-lbl" x="265.0" y="223" text-anchor="middle">15</text><line class="fz-grid" x1="336.0" y1="206" x2="336.0" y2="34"/><text class="fz-lbl" x="336.0" y="223" text-anchor="middle">20</text><line class="fz-grid" x1="407.0" y1="206" x2="407.0" y2="34"/><text class="fz-lbl" x="407.0" y="223" text-anchor="middle">25</text><line class="fz-grid" x1="478.0" y1="206" x2="478.0" y2="34"/><text class="fz-lbl" x="478.0" y="223" text-anchor="middle">30</text><line class="fz-grid" x1="549.0" y1="206" x2="549.0" y2="34"/><text class="fz-lbl" x="549.0" y="223" text-anchor="middle">35</text><line class="fz-grid" x1="620.0" y1="206" x2="620.0" y2="34"/><text class="fz-lbl" x="620.0" y="223" text-anchor="middle">40</text><path class="fz-axis" d="M52 24V206H626"/><text class="fz-lbl" x="43" y="38" text-anchor="end">1</text><text class="fz-lbl" x="43" y="210" text-anchor="end">0</text><text class="fz-lbl" x="8" y="18">µ</text><text class="fz-lbl" x="320.0" y="244" text-anchor="middle">temperatur (°C)</text><path d="M52.0 34.0L265.0 34.0L336.0 206.0" fill="none" stroke="#4f46e5" stroke-width="2.4"/><text class="fz-name" x="151.4" y="25" text-anchor="middle" fill="#4f46e5">DINGIN</text><path d="M265.0 206.0L336.0 34.0L407.0 206.0" fill="none" stroke="#0d9488" stroke-width="2.4"/><text class="fz-name" x="336.0" y="25" text-anchor="middle" fill="#0d9488">SEJUK</text><path d="M336.0 206.0L407.0 34.0L478.0 206.0" fill="none" stroke="#16a34a" stroke-width="2.4"/><text class="fz-name" x="407.0" y="25" text-anchor="middle" fill="#16a34a">NORMAL</text><path d="M407.0 206.0L478.0 34.0L549.0 206.0" fill="none" stroke="#d97706" stroke-width="2.4"/><text class="fz-name" x="478.0" y="25" text-anchor="middle" fill="#d97706">HANGAT</text><path d="M478.0 206.0L549.0 34.0L620.0 34.0" fill="none" stroke="#e11d48" stroke-width="2.4"/><text class="fz-name" x="584.5" y="25" text-anchor="middle" fill="#e11d48">PANAS</text></svg></figure><div class="tbl-wrap"><table class="small-table"><thead><tr><th>Himpunan fuzzy</th><th>Bentuk kurva</th><th>Domain</th><th>µ = 1 pada</th></tr></thead><tbody><tr><td>DINGIN</td><td>Bahu kiri</td><td>[0, 20]</td><td>0 sampai 15 °C</td></tr><tr><td>SEJUK</td><td>Segitiga</td><td>[15, 25]</td><td>20 °C</td></tr><tr><td>NORMAL</td><td>Segitiga</td><td>[20, 30]</td><td>25 °C</td></tr><tr><td>HANGAT</td><td>Segitiga</td><td>[25, 35]</td><td>30 °C</td></tr><tr><td>PANAS</td><td>Bahu kanan</td><td>[30, 40]</td><td>35 sampai 40 °C</td></tr></tbody></table></div><p>Domain tiap himpunan tumpang tindih 5 °C dengan tetangganya.</p><h4>Simulasi: lima himpunan temperatur<span class="tag-tambahan">Tambahan</span></h4><p>Geser temperatur dan perhatikan paling banyak dua himpunan yang bernilai lebih dari 0 pada satu suhu.</p><div data-viz="fz-suhu"></div><h3 id="f-s">3.5 Representasi Kurva-S</h3>
+<p><strong>Kurva-S pertumbuhan</strong> bergerak dari kiri (µ = 0) ke kanan (µ = 1). <strong>Kurva-S penyusutan</strong> kebalikannya: dari µ = 1 ke µ = 0. Fungsi bertumpu pada titik dengan µ = 0,5, disebut <strong>titik infleksi</strong>.</p>
+<p>Tiga parameternya: <b>α</b> (awal), <b>β</b> (titik infleksi), dan <b>γ</b> (ujung kurva). Pada kurva yang simetris, β = (α + γ)/2.</p>
+<h4>Pertumbuhan</h4><figure class="fig fz-fig"><svg viewBox="0 0 640 250" role="img" aria-label="Grafik fungsi keanggotaan"><line class="fz-grid" x1="52" y1="34" x2="620" y2="34"/><line class="fz-grid" x1="165.6" y1="206" x2="165.6" y2="34"/><text class="fz-lbl" x="165.6" y="223" text-anchor="middle">α</text><line class="fz-grid" x1="336.0" y1="206" x2="336.0" y2="34"/><text class="fz-lbl" x="336.0" y="223" text-anchor="middle">β</text><line class="fz-grid" x1="506.4" y1="206" x2="506.4" y2="34"/><text class="fz-lbl" x="506.4" y="223" text-anchor="middle">γ</text><path class="fz-axis" d="M52 24V206H626"/><text class="fz-lbl" x="43" y="38" text-anchor="end">1</text><text class="fz-lbl" x="43" y="210" text-anchor="end">0</text><text class="fz-lbl" x="8" y="18">µ</text><path d="M52.0 206.0L55.5 206.0L59.1 206.0L62.6 206.0L66.2 206.0L69.8 206.0L73.3 206.0L76.8 206.0L80.4 206.0L84.0 206.0L87.5 206.0L91.1 206.0L94.6 206.0L98.2 206.0L101.7 206.0L105.2 206.0L108.8 206.0L112.3 206.0L115.9 206.0L119.5 206.0L123.0 206.0L126.5 206.0L130.1 206.0L133.6 206.0L137.2 206.0L140.8 206.0L144.3 206.0L147.9 206.0L151.4 206.0L154.9 206.0L158.5 206.0L162.1 206.0L165.6 206.0L169.1 206.0L172.7 205.9L176.2 205.7L179.8 205.4L183.3 205.1L186.9 204.7L190.4 204.2L194.0 203.6L197.5 203.0L201.1 202.3L204.7 201.5L208.2 200.6L211.8 199.7L215.3 198.7L218.8 197.6L222.4 196.4L226.0 195.2L229.5 193.9L233.0 192.5L236.6 191.1L240.2 189.5L243.7 187.9L247.2 186.3L250.8 184.5L254.3 182.7L257.9 180.8L261.5 178.8L265.0 176.7L268.5 174.6L272.1 172.4L275.6 170.1L279.2 167.8L282.8 165.4L286.3 162.9L289.9 160.3L293.4 157.6L297.0 154.9L300.5 152.1L304.0 149.2L307.6 146.3L311.1 143.3L314.7 140.2L318.2 137.0L321.8 133.7L325.4 130.4L328.9 127.0L332.4 123.5L336.0 120.0L339.6 116.5L343.1 113.0L346.7 109.6L350.2 106.3L353.8 103.0L357.3 99.8L360.8 96.7L364.4 93.7L367.9 90.8L371.5 87.9L375.1 85.1L378.6 82.4L382.2 79.7L385.7 77.1L389.2 74.6L392.8 72.2L396.3 69.9L399.9 67.6L403.4 65.4L407.0 63.3L410.6 61.2L414.1 59.2L417.7 57.3L421.2 55.5L424.8 53.7L428.3 52.1L431.8 50.5L435.4 48.9L438.9 47.5L442.5 46.1L446.1 44.8L449.6 43.6L453.2 42.4L456.7 41.3L460.2 40.3L463.8 39.4L467.3 38.5L470.9 37.7L474.4 37.0L478.0 36.4L481.6 35.8L485.1 35.3L488.7 34.9L492.2 34.6L495.8 34.3L499.3 34.1L502.8 34.0L506.4 34.0L509.9 34.0L513.5 34.0L517.0 34.0L520.6 34.0L524.2 34.0L527.7 34.0L531.2 34.0L534.8 34.0L538.3 34.0L541.9 34.0L545.5 34.0L549.0 34.0L552.5 34.0L556.1 34.0L559.7 34.0L563.2 34.0L566.8 34.0L570.3 34.0L573.9 34.0L577.4 34.0L581.0 34.0L584.5 34.0L588.0 34.0L591.6 34.0L595.1 34.0L598.7 34.0L602.2 34.0L605.8 34.0L609.4 34.0L612.9 34.0L616.5 34.0L620.0 34.0" fill="none" stroke="#4f46e5" stroke-width="2.4"/><text class="fz-name" x="336.0" y="25" text-anchor="middle" fill="#4f46e5">pertumbuhan</text><path d="M336.0 206V120.0H52" fill="none" stroke="#111827" stroke-dasharray="4 4"/><text class="fz-lbl" x="43" y="124.0" text-anchor="end" style="font-weight:700">0,5</text></svg></figure><div class="rumus "><span class="baris">S(x) = 0 <span class="ket">x ≤ α</span></span><span class="baris">S(x) = 2 ( <span class="frac"><span>x − α</span><span>γ − α</span></span> )² <span class="ket">α ≤ x ≤ β</span></span><span class="baris">S(x) = 1 − 2 ( <span class="frac"><span>γ − x</span><span>γ − α</span></span> )² <span class="ket">β ≤ x ≤ γ</span></span><span class="baris">S(x) = 1 <span class="ket">x ≥ γ</span></span></div><h4>Penyusutan</h4><figure class="fig fz-fig"><svg viewBox="0 0 640 250" role="img" aria-label="Grafik fungsi keanggotaan"><line class="fz-grid" x1="52" y1="34" x2="620" y2="34"/><line class="fz-grid" x1="165.6" y1="206" x2="165.6" y2="34"/><text class="fz-lbl" x="165.6" y="223" text-anchor="middle">α</text><line class="fz-grid" x1="336.0" y1="206" x2="336.0" y2="34"/><text class="fz-lbl" x="336.0" y="223" text-anchor="middle">β</text><line class="fz-grid" x1="506.4" y1="206" x2="506.4" y2="34"/><text class="fz-lbl" x="506.4" y="223" text-anchor="middle">γ</text><path class="fz-axis" d="M52 24V206H626"/><text class="fz-lbl" x="43" y="38" text-anchor="end">1</text><text class="fz-lbl" x="43" y="210" text-anchor="end">0</text><text class="fz-lbl" x="8" y="18">µ</text><path d="M52.0 34.0L55.5 34.0L59.1 34.0L62.6 34.0L66.2 34.0L69.8 34.0L73.3 34.0L76.8 34.0L80.4 34.0L84.0 34.0L87.5 34.0L91.1 34.0L94.6 34.0L98.2 34.0L101.7 34.0L105.2 34.0L108.8 34.0L112.3 34.0L115.9 34.0L119.5 34.0L123.0 34.0L126.5 34.0L130.1 34.0L133.6 34.0L137.2 34.0L140.8 34.0L144.3 34.0L147.9 34.0L151.4 34.0L154.9 34.0L158.5 34.0L162.1 34.0L165.6 34.0L169.1 34.0L172.7 34.1L176.2 34.3L179.8 34.6L183.3 34.9L186.9 35.3L190.4 35.8L194.0 36.4L197.5 37.0L201.1 37.7L204.7 38.5L208.2 39.4L211.8 40.3L215.3 41.3L218.8 42.4L222.4 43.6L226.0 44.8L229.5 46.1L233.0 47.5L236.6 48.9L240.2 50.5L243.7 52.1L247.2 53.7L250.8 55.5L254.3 57.3L257.9 59.2L261.5 61.2L265.0 63.3L268.5 65.4L272.1 67.6L275.6 69.9L279.2 72.2L282.8 74.6L286.3 77.1L289.9 79.7L293.4 82.4L297.0 85.1L300.5 87.9L304.0 90.8L307.6 93.7L311.1 96.7L314.7 99.8L318.2 103.0L321.8 106.3L325.4 109.6L328.9 113.0L332.4 116.5L336.0 120.0L339.6 123.5L343.1 127.0L346.7 130.4L350.2 133.7L353.8 137.0L357.3 140.2L360.8 143.3L364.4 146.3L367.9 149.2L371.5 152.1L375.1 154.9L378.6 157.6L382.2 160.3L385.7 162.9L389.2 165.4L392.8 167.8L396.3 170.1L399.9 172.4L403.4 174.6L407.0 176.7L410.6 178.8L414.1 180.8L417.7 182.7L421.2 184.5L424.8 186.3L428.3 187.9L431.8 189.5L435.4 191.1L438.9 192.5L442.5 193.9L446.1 195.2L449.6 196.4L453.2 197.6L456.7 198.7L460.2 199.7L463.8 200.6L467.3 201.5L470.9 202.3L474.4 203.0L478.0 203.6L481.6 204.2L485.1 204.7L488.7 205.1L492.2 205.4L495.8 205.7L499.3 205.9L502.8 206.0L506.4 206.0L509.9 206.0L513.5 206.0L517.0 206.0L520.6 206.0L524.2 206.0L527.7 206.0L531.2 206.0L534.8 206.0L538.3 206.0L541.9 206.0L545.5 206.0L549.0 206.0L552.5 206.0L556.1 206.0L559.7 206.0L563.2 206.0L566.8 206.0L570.3 206.0L573.9 206.0L577.4 206.0L581.0 206.0L584.5 206.0L588.0 206.0L591.6 206.0L595.1 206.0L598.7 206.0L602.2 206.0L605.8 206.0L609.4 206.0L612.9 206.0L616.5 206.0L620.0 206.0" fill="none" stroke="#0d9488" stroke-width="2.4"/><text class="fz-name" x="336.0" y="25" text-anchor="middle" fill="#0d9488">penyusutan</text><path d="M336.0 206V120.0H52" fill="none" stroke="#111827" stroke-dasharray="4 4"/><text class="fz-lbl" x="43" y="124.0" text-anchor="end" style="font-weight:700">0,5</text></svg></figure><div class="rumus "><span class="baris">S(x) = 1 <span class="ket">x ≤ α</span></span><span class="baris">S(x) = 1 − 2 ( <span class="frac"><span>x − α</span><span>γ − α</span></span> )² <span class="ket">α ≤ x ≤ β</span></span><span class="baris">S(x) = 2 ( <span class="frac"><span>γ − x</span><span>γ − α</span></span> )² <span class="ket">β ≤ x ≤ γ</span></span><span class="baris">S(x) = 0 <span class="ket">x ≥ γ</span></span></div><h4>Contoh pertumbuhan: himpunan TUA</h4><p>α = 35, γ = 60, sehingga β = 47,5. Untuk x = 50: 47,5 ≤ 50 ≤ 60.</p><figure class="fig fz-fig"><svg viewBox="0 0 640 250" role="img" aria-label="Grafik fungsi keanggotaan"><line class="fz-grid" x1="52" y1="34" x2="620" y2="34"/><line class="fz-grid" x1="194.0" y1="206" x2="194.0" y2="34"/><text class="fz-lbl" x="194.0" y="223" text-anchor="middle">35</text><line class="fz-grid" x1="407.0" y1="206" x2="407.0" y2="34"/><text class="fz-lbl" x="407.0" y="223" text-anchor="middle">50</text><line class="fz-grid" x1="549.0" y1="206" x2="549.0" y2="34"/><text class="fz-lbl" x="549.0" y="223" text-anchor="middle">60</text><path class="fz-axis" d="M52 24V206H626"/><text class="fz-lbl" x="43" y="38" text-anchor="end">1</text><text class="fz-lbl" x="43" y="210" text-anchor="end">0</text><text class="fz-lbl" x="8" y="18">µ</text><text class="fz-lbl" x="320.0" y="244" text-anchor="middle">umur (tahun)</text><path d="M52.0 206.0L55.5 206.0L59.1 206.0L62.6 206.0L66.2 206.0L69.8 206.0L73.3 206.0L76.8 206.0L80.4 206.0L84.0 206.0L87.5 206.0L91.1 206.0L94.6 206.0L98.2 206.0L101.7 206.0L105.2 206.0L108.8 206.0L112.3 206.0L115.9 206.0L119.5 206.0L123.0 206.0L126.5 206.0L130.1 206.0L133.6 206.0L137.2 206.0L140.8 206.0L144.3 206.0L147.9 206.0L151.4 206.0L154.9 206.0L158.5 206.0L162.1 206.0L165.6 206.0L169.1 206.0L172.7 206.0L176.2 206.0L179.8 206.0L183.3 206.0L186.9 206.0L190.4 206.0L194.0 206.0L197.5 206.0L201.1 205.9L204.7 205.7L208.2 205.4L211.8 205.1L215.3 204.8L218.8 204.3L222.4 203.8L226.0 203.2L229.5 202.6L233.0 201.8L236.6 201.0L240.2 200.2L243.7 199.3L247.2 198.3L250.8 197.2L254.3 196.1L257.9 194.9L261.5 193.6L265.0 192.2L268.5 190.8L272.1 189.4L275.6 187.8L279.2 186.2L282.8 184.5L286.3 182.7L289.9 180.9L293.4 179.0L297.0 177.1L300.5 175.0L304.0 172.9L307.6 170.8L311.1 168.5L314.7 166.2L318.2 163.9L321.8 161.4L325.4 158.9L328.9 156.3L332.4 153.7L336.0 151.0L339.6 148.2L343.1 145.3L346.7 142.4L350.2 139.4L353.8 136.3L357.3 133.2L360.8 130.0L364.4 126.7L367.9 123.4L371.5 120.0L375.1 116.6L378.6 113.3L382.2 110.0L385.7 106.8L389.2 103.7L392.8 100.6L396.3 97.6L399.9 94.7L403.4 91.8L407.0 89.0L410.6 86.3L414.1 83.7L417.7 81.1L421.2 78.6L424.8 76.1L428.3 73.8L431.8 71.5L435.4 69.2L438.9 67.1L442.5 65.0L446.1 62.9L449.6 61.0L453.2 59.1L456.7 57.3L460.2 55.5L463.8 53.8L467.3 52.2L470.9 50.6L474.4 49.2L478.0 47.8L481.6 46.4L485.1 45.1L488.7 43.9L492.2 42.8L495.8 41.7L499.3 40.7L502.8 39.8L506.4 39.0L509.9 38.2L513.5 37.4L517.0 36.8L520.6 36.2L524.2 35.7L527.7 35.2L531.2 34.9L534.8 34.6L538.3 34.3L541.9 34.1L545.5 34.0L549.0 34.0L552.5 34.0L556.1 34.0L559.7 34.0L563.2 34.0L566.8 34.0L570.3 34.0L573.9 34.0L577.4 34.0L581.0 34.0L584.5 34.0L588.0 34.0L591.6 34.0L595.1 34.0L598.7 34.0L602.2 34.0L605.8 34.0L609.4 34.0L612.9 34.0L616.5 34.0L620.0 34.0" fill="none" stroke="#d97706" stroke-width="2.4"/><text class="fz-name" x="577.4" y="25" text-anchor="middle" fill="#d97706">TUA</text><path d="M407.0 206V89.0H52" fill="none" stroke="#111827" stroke-dasharray="4 4"/><text class="fz-lbl" x="43" y="93.0" text-anchor="end" style="font-weight:700">0,68</text></svg></figure><div class="rumus "><span class="baris">µTUA[50] = 1 − 2 ( <span class="frac"><span>60 − 50</span><span>60 − 35</span></span> )² = 1 − 2 ( <span class="frac"><span>10</span><span>25</span></span> )² = 0,68</span></div><p>Bandingkan dulu x dengan β = 47,5.</p><div class="warning-box"><strong><i class="fa-solid fa-pen"></i> Coba hitung</strong><p style="margin-top:6px;">µTUA(42) = ?<br>µTUA(55) = ?<br>µTUA(30) = ?</p></div><h4>Contoh penyusutan: himpunan MUDA</h4><p>α = 20, γ = 50, sehingga β = 35. Untuk x = 37: 35 ≤ 37 ≤ 50.</p><figure class="fig fz-fig"><svg viewBox="0 0 640 250" role="img" aria-label="Grafik fungsi keanggotaan"><line class="fz-grid" x1="52" y1="34" x2="620" y2="34"/><line class="fz-grid" x1="178.2" y1="206" x2="178.2" y2="34"/><text class="fz-lbl" x="178.2" y="223" text-anchor="middle">20</text><line class="fz-grid" x1="392.8" y1="206" x2="392.8" y2="34"/><text class="fz-lbl" x="392.8" y="223" text-anchor="middle">37</text><line class="fz-grid" x1="556.9" y1="206" x2="556.9" y2="34"/><text class="fz-lbl" x="556.9" y="223" text-anchor="middle">50</text><path class="fz-axis" d="M52 24V206H626"/><text class="fz-lbl" x="43" y="38" text-anchor="end">1</text><text class="fz-lbl" x="43" y="210" text-anchor="end">0</text><text class="fz-lbl" x="8" y="18">µ</text><text class="fz-lbl" x="320.0" y="244" text-anchor="middle">umur (tahun)</text><path d="M52.0 34.0L55.5 34.0L59.1 34.0L62.6 34.0L66.2 34.0L69.8 34.0L73.3 34.0L76.8 34.0L80.4 34.0L84.0 34.0L87.5 34.0L91.1 34.0L94.6 34.0L98.2 34.0L101.7 34.0L105.2 34.0L108.8 34.0L112.3 34.0L115.9 34.0L119.5 34.0L123.0 34.0L126.5 34.0L130.1 34.0L133.6 34.0L137.2 34.0L140.8 34.0L144.3 34.0L147.9 34.0L151.4 34.0L154.9 34.0L158.5 34.0L162.1 34.0L165.6 34.0L169.1 34.0L172.7 34.0L176.2 34.0L179.8 34.0L183.3 34.1L186.9 34.2L190.4 34.4L194.0 34.6L197.5 34.9L201.1 35.3L204.7 35.7L208.2 36.2L211.8 36.7L215.3 37.3L218.8 38.0L222.4 38.7L226.0 39.5L229.5 40.3L233.0 41.2L236.6 42.2L240.2 43.2L243.7 44.3L247.2 45.4L250.8 46.6L254.3 47.9L257.9 49.2L261.5 50.6L265.0 52.1L268.5 53.6L272.1 55.1L275.6 56.8L279.2 58.5L282.8 60.2L286.3 62.0L289.9 63.9L293.4 65.8L297.0 67.8L300.5 69.9L304.0 72.0L307.6 74.2L311.1 76.4L314.7 78.7L318.2 81.0L321.8 83.5L325.4 85.9L328.9 88.5L332.4 91.1L336.0 93.7L339.6 96.4L343.1 99.2L346.7 102.1L350.2 105.0L353.8 107.9L357.3 110.9L360.8 114.0L364.4 117.2L367.9 120.4L371.5 123.5L375.1 126.7L378.6 129.7L382.2 132.7L385.7 135.7L389.2 138.6L392.8 141.4L396.3 144.2L399.9 146.9L403.4 149.5L407.0 152.1L410.6 154.6L414.1 157.1L417.7 159.5L421.2 161.8L424.8 164.1L428.3 166.3L431.8 168.5L435.4 170.6L438.9 172.6L442.5 174.6L446.1 176.5L449.6 178.4L453.2 180.2L456.7 181.9L460.2 183.6L463.8 185.2L467.3 186.8L470.9 188.3L474.4 189.7L478.0 191.1L481.6 192.4L485.1 193.6L488.7 194.8L492.2 196.0L495.8 197.0L499.3 198.0L502.8 199.0L506.4 199.9L509.9 200.7L513.5 201.5L517.0 202.2L520.6 202.8L524.2 203.4L527.7 204.0L531.2 204.4L534.8 204.8L538.3 205.2L541.9 205.5L545.5 205.7L549.0 205.9L552.5 206.0L556.1 206.0L559.7 206.0L563.2 206.0L566.8 206.0L570.3 206.0L573.9 206.0L577.4 206.0L581.0 206.0L584.5 206.0L588.0 206.0L591.6 206.0L595.1 206.0L598.7 206.0L602.2 206.0L605.8 206.0L609.4 206.0L612.9 206.0L616.5 206.0L620.0 206.0" fill="none" stroke="#4f46e5" stroke-width="2.4"/><text class="fz-name" x="115.1" y="25" text-anchor="middle" fill="#4f46e5">MUDA</text><path d="M392.8 206V141.3H52" fill="none" stroke="#111827" stroke-dasharray="4 4"/><text class="fz-lbl" x="43" y="145.3" text-anchor="end" style="font-weight:700">0,376</text></svg></figure><div class="rumus "><span class="baris">µMUDA[37] = 2 ( <span class="frac"><span>50 − 37</span><span>50 − 20</span></span> )² = 2 ( <span class="frac"><span>13</span><span>30</span></span> )² = 0,376</span></div><div class="info-box"><strong><i class="fa-solid fa-file-pdf"></i> Untuk yang memegang PDF lama:</strong><p style="margin-top:6px;">PDF (slide 34) menulis µMUDA[50]; hitungan dan gambarnya sebenarnya untuk umur 37.</p></div><p>Bandingkan dulu x dengan β = 35.</p><div class="warning-box"><strong><i class="fa-solid fa-pen"></i> Coba hitung</strong><p style="margin-top:6px;">µMUDA(42) = ?<br>µMUDA(25) = ?<br>µMUDA(55) = ?</p></div>
+</section>
+
+<section id="operasi">
+<h2>4. Operasi Himpunan Fuzzy <span class="badge badge-algo">Inti</span></h2>
+
+<p>Operasi logika mengombinasikan dan memodifikasi himpunan fuzzy. Nilai keanggotaan hasil operasi dua himpunan disebut <strong><em>firing strength</em></strong> atau <strong>α-predikat</strong>. Ada tiga operator dasar menurut Zadeh:</p>
+<div class="ops-grid">
+<div class="ops-card"><h4>AND</h4><div class="sub">Irisan (<em>intersection</em>)</div><div class="fm">µA∩B = min(µA[x], µB[y])</div><div class="ex">Ambil nilai terkecil.</div></div>
+<div class="ops-card o2"><h4>OR</h4><div class="sub">Gabungan (<em>union</em>)</div><div class="fm">µA∪B = max(µA[x], µB[y])</div><div class="ex">Ambil nilai terbesar.</div></div>
+<div class="ops-card o3"><h4>NOT</h4><div class="sub">Komplemen</div><div class="fm">µA' = 1 − µA[x]</div><div class="ex">Kurangkan dari 1.</div></div>
+</div>
+<h3>Contoh: Usia MUDA dan Gaji TINGGI</h3>
+<p>Diketahui µMUDA[27] = 0,6 dan µGAJITINGGI[2 juta] = 0,8.</p>
+<div class="tbl-wrap"><table class="small-table"><thead><tr><th>Pernyataan</th><th>Hitungan</th><th>Hasil</th></tr></thead><tbody><tr><td>MUDA dan gaji TINGGI</td><td>min(0,6; 0,8)</td><td>0,6</td></tr><tr><td>MUDA atau gaji TINGGI</td><td>max(0,6; 0,8)</td><td>0,8</td></tr><tr><td>TIDAK MUDA</td><td>1 − 0,6</td><td>0,4</td></tr></tbody></table></div><h4>Simulasi: AND, OR, NOT<span class="tag-tambahan">Tambahan</span></h4><p>Ubah kedua derajat keanggotaan dan perhatikan nilai mana yang diambil tiap operator.</p><div data-viz="fz-operasi"></div>
+</section>
+
+<section id="tsukamoto">
+<h2>5. Inferensi Fuzzy: Metode Tsukamoto <span class="badge badge-algo">Inti</span></h2>
+<nav class="mini-toc" aria-label="Isi bagian ini"><span>Di bagian ini:</span><button type="button" data-goto="t-inferensi">5.1 Inferensi</button><button type="button" data-goto="t-siapa">5.2 Tsukamoto &amp; metode lain</button><button type="button" data-goto="t-cara">5.3 Cara kerja</button><button type="button" data-goto="t-metode">5.4 Metode</button><button type="button" data-goto="t-diagnosis">5.5 Contoh diagnosis</button><button type="button" data-goto="t-contoh">5.6 Contoh makanan kaleng</button><button type="button" data-goto="t-fuzz">5.7 Fuzzifikasi</button><button type="button" data-goto="t-inf">5.8 Inferensi rule</button><button type="button" data-goto="t-def">5.9 Defuzzifikasi</button><button type="button" data-goto="t-latihan">5.10 Soal latihan</button></nav>
+<h3 id="t-inferensi">5.1 Apa Itu Inferensi?</h3>
+<p><strong>Inferensi</strong> adalah proses menarik kesimpulan dari fakta dengan memakai aturan.</p>
+<div class="flow-row">
+<div class="flow-box"><b>Fakta</b><small>Suhu ruangan 32 °C<br>(data yang diketahui)</small></div><div class="flow-arrow">→</div>
+<div class="flow-box pu"><b>Aturan</b><small>IF suhu panas THEN kipas cepat<br>(pengetahuan pakar)</small></div><div class="flow-arrow">→</div>
+<div class="flow-box hl"><b>Kesimpulan</b><small>Kecepatan kipas tinggi<br>(hasil yang diturunkan)</small></div>
+</div>
+<p>Pada <strong>inferensi fuzzy</strong>, faktanya angka tegas, aturannya memakai himpunan fuzzy, dan hasilnya angka tegas lagi.</p>
+
+<h3 id="t-siapa">5.2 Tsukamoto dan Metode Inferensi Fuzzy Lain</h3>
+<p>Pada 1979, Yahachiro Tsukamoto, peneliti dari Jepang, mengusulkan metode penalaran fuzzy ini. Tiga cirinya:</p>
+<ol>
+<li>Keluaran tiap rule berupa nilai tegas (z), bukan himpunan fuzzy.</li>
+<li>Himpunan keluaran harus monoton: naik atau turun.</li>
+<li>Hasil akhir berupa rata-rata terbobot: z = Σ(α·z) / Σα.</li>
+</ol>
+<p>Tiga metode berikut berbeda pada bentuk keluaran tiap rule dan cara menggabungkannya. <strong>Materi ini membahas Tsukamoto.</strong></p>
+<div class="tbl-wrap"><table class="small-table"><thead><tr><th>Metode</th><th>Pengusul</th><th>Keluaran tiap rule</th><th>Hasil akhir</th></tr></thead><tbody><tr><td>Mamdani</td><td>Mamdani &amp; Assilian, 1975</td><td>Himpunan fuzzy</td><td>Centroid (titik pusat)</td></tr><tr><td>Sugeno</td><td>Takagi &amp; Sugeno, 1985</td><td>Konstanta atau fungsi linier</td><td>Rata-rata terbobot</td></tr><tr><td>Tsukamoto</td><td>Tsukamoto, 1979</td><td>Nilai tegas (monoton)</td><td>Rata-rata terbobot</td></tr></tbody></table></div><h3 id="t-cara">5.3 Cara Kerja Sistem Pakar Fuzzy</h3>
+<div class="flow-row">
+<div class="flow-box"><b>Input</b><small>Nilai tegas</small></div><div class="flow-arrow">→</div>
+<div class="flow-box pu"><b>Fuzzifikasi</b></div><div class="flow-arrow">→</div>
+<div class="flow-box pu"><b>Mesin inferensi</b></div><div class="flow-arrow">→</div>
+<div class="flow-box pu"><b>Defuzzifikasi</b></div><div class="flow-arrow">→</div>
+<div class="flow-box hl"><b>Output</b><small>Nilai tegas</small></div>
+</div>
+<p>Ketiga tahap memakai <strong>basis pengetahuan fuzzy</strong> (himpunan fuzzy dan rule IF-THEN).</p>
+<div class="algo-steps"><div class="algo-step"><div class="step-num">1</div><div class="step-content"><strong>Fuzzifikasi</strong><p>Nilai input tegas diubah menjadi derajat keanggotaan.</p></div></div><div class="algo-step"><div class="step-num">2</div><div class="step-content"><strong>Basis pengetahuan</strong><p>Rule fuzzy dalam bentuk IF-THEN.</p></div></div><div class="algo-step"><div class="step-num">3</div><div class="step-content"><strong>Mesin inferensi</strong><p>Fungsi implikasi max-min atau dot-product.</p></div></div><div class="algo-step"><div class="step-num">4</div><div class="step-content"><strong>Defuzzifikasi</strong><p>Hasil inferensi diubah menjadi nilai tegas.</p></div></div></div>
+<h3 id="t-metode">5.4 Metode Fuzzy Tsukamoto</h3>
+<p>Bentuk umum rule, dengan A, B, dan C himpunan fuzzy:</p>
+<div class="rule-box"><span class="kw">IF</span> (x is A1) <span class="kw">AND</span> (y is B1) <span class="kw">THEN</span> (z is C1)<br><span class="kw">IF</span> (x is A2) <span class="kw">AND</span> (y is B2) <span class="kw">THEN</span> (z is C2)</div>
+<ol>
+<li><strong>Implikasi MIN:</strong> hitung α-predikat tiap rule: α1, α2, …, αn.</li>
+<li><strong>Nilai tegas tiap rule:</strong> α-predikat dipakai untuk menghitung keluaran tegas z1, z2, …, zn.</li>
+<li><strong>Defuzzifikasi:</strong> rata-rata terbobot dari semua z.</li>
+</ol>
+<div class="rumus "><span class="baris">z = <span class="frac"><span>Σ (αi · zi)</span><span>Σ αi</span></span></span></div>
+<h4>Membaca bentuk umum rule</h4>
+<p>Syarat (IF) memakai variabel input; akibat (THEN) memakai variabel output.</p>
+<div class="rule-box"><span class="kw">IF</span> (X is A) <span class="kw">AND</span> (Y is B) <span class="kw">THEN</span> (Z is C)</div>
+<div class="tbl-wrap"><table class="small-table"><thead><tr><th>Simbol</th><th>Arti</th><th>Contoh</th></tr></thead><tbody><tr><td>X, Y</td><td>Variabel input</td><td>permintaan, persediaan</td></tr><tr><td>A, B</td><td>Himpunan fuzzy input</td><td>TURUN, BANYAK</td></tr><tr><td>Z, C</td><td>Variabel dan himpunan output</td><td>produksi, BERKURANG</td></tr><tr><td>AND</td><td>Operator penghubung</td><td>ambil nilai terkecil (min)</td></tr></tbody></table></div>
+<p><strong>Syarat:</strong> C harus monoton, sehingga satu nilai α menghasilkan tepat satu nilai z.</p>
+<h4>Arti α, z, dan rata-rata terbobot</h4>
+<div class="algo-steps"><div class="algo-step"><div class="step-num">1</div><div class="step-content"><strong>Hitung α</strong><p>α = min(µA; µB): derajat terpenuhinya syarat rule, dari 0 sampai 1. AND memakai nilai terkecil.</p></div></div><div class="algo-step"><div class="step-num">2</div><div class="step-content"><strong>Cari z tiap rule</strong><p>Masukkan α ke kurva keluaran C dan baca z. Contoh BERKURANG: α = 0,25 → z = 7000 − 5000α = 5750.</p></div></div><div class="algo-step"><div class="step-num">3</div><div class="step-content"><strong>Gabungkan</strong><p>z = Σ(α·z) / Σα: rata-rata semua z dengan bobot α. Rule yang lebih benar berpengaruh lebih besar.</p></div></div></div>
+<p>αi dan zi adalah nilai rule ke-i; Σ adalah jumlah dari semua rule.</p>
+<h4>Skema implikasi MIN dan rata-rata terbobot</h4>
+<figure class="fig fz-fig"><svg viewBox="0 0 640 260" role="img" aria-label="Skema implikasi MIN dan rata-rata terbobot"><text class="fz-name" x="14" y="27" fill="#4f46e5">A1 (variabel 1)</text><path class="fz-axis" d="M14 36V106H130"/><path fill="none" stroke="#4f46e5" stroke-width="2.2" d="M14 42L32 42L106 106L124 106"/><text class="fz-name" x="164" y="27" fill="#0d9488">B1 (variabel 2)</text><path class="fz-axis" d="M164 36V106H280"/><path fill="none" stroke="#0d9488" stroke-width="2.2" d="M164 106L182 106L256 42L274 42"/><text class="fz-name" x="350" y="27" fill="#d97706">C1 (keluaran)</text><path class="fz-axis" d="M350 36V106H466"/><path fill="none" stroke="#d97706" stroke-width="2.2" d="M350 42L368 42L442 106L460 106"/><path d="M76 106V80.05405405405406H122" fill="none" stroke="#607d8b" stroke-dasharray="4 3"/><path d="M204 106V86.97297297297297H250" fill="none" stroke="#607d8b" stroke-dasharray="4 3"/><text class="fz-name" x="305" y="70" text-anchor="middle" fill="#37474f">MIN →</text><path d="M350 87.0H420.0V106" fill="none" stroke="#16a34a" stroke-dasharray="4 3"/><text class="fz-lbl" x="345" y="91.0" text-anchor="end">α1</text><text class="fz-lbl" x="420.0" y="120" text-anchor="middle">z1</text><text class="fz-name" x="14" y="151" fill="#4f46e5">A2 (variabel 1)</text><path class="fz-axis" d="M14 160V230H130"/><path fill="none" stroke="#4f46e5" stroke-width="2.2" d="M14 230L32 230L106 166L124 166"/><text class="fz-name" x="164" y="151" fill="#0d9488">B2 (variabel 2)</text><path class="fz-axis" d="M164 160V230H280"/><path fill="none" stroke="#0d9488" stroke-width="2.2" d="M164 166L182 166L256 230L274 230"/><text class="fz-name" x="350" y="151" fill="#d97706">C2 (keluaran)</text><path class="fz-axis" d="M350 160V230H466"/><path fill="none" stroke="#d97706" stroke-width="2.2" d="M350 230L368 230L442 166L460 166"/><path d="M76 230V191.94594594594594H122" fill="none" stroke="#607d8b" stroke-dasharray="4 3"/><path d="M204 230V185.02702702702703H250" fill="none" stroke="#607d8b" stroke-dasharray="4 3"/><text class="fz-name" x="305" y="194" text-anchor="middle" fill="#37474f">MIN →</text><path d="M350 191.9H412.0V230" fill="none" stroke="#16a34a" stroke-dasharray="4 3"/><text class="fz-lbl" x="345" y="195.9" text-anchor="end">α2</text><text class="fz-lbl" x="412.0" y="244" text-anchor="middle">z2</text><rect x="492" y="70" width="140" height="112" rx="8" fill="#1e1b4b"/><text x="562" y="94" text-anchor="middle" fill="#fff" style="font-size:13px;font-weight:700">Rata-rata terbobot</text><text x="562" y="128" text-anchor="middle" fill="#fff" style="font-size:13px;font-weight:700">α1·z1 + α2·z2</text><text x="562" y="160" text-anchor="middle" fill="#fff" style="font-size:13px;font-weight:700">α1 + α2</text><line x1="508" y1="140" x2="616" y2="140" stroke="#fff" stroke-width="1.5"/></svg><figcaption>Tiap baris satu rule. α diambil dari nilai terkecil (MIN), lalu z dibaca pada himpunan keluaran setinggi α. Gambar memakai angka ilustrasi.</figcaption></figure>
+<h4>Cara membaca skema: contoh dengan angka</h4>
+<p>Satu rule dari kasus diagnosis. Huruf A, B, C sama dengan skema di atas: A = TINGGI, B = SERING, C = BERAT.</p>
+<div class="rule-box"><span class="kw">IF</span> demam TINGGI <span class="kw">AND</span> batuk SERING <span class="kw">THEN</span> keparahan BERAT</div>
+<div class="algo-steps"><div class="algo-step"><div class="step-num">1</div><div class="step-content"><strong>Baca µ input</strong><p>Suhu 39 °C → µTINGGI = 0,667; batuk 20 kali/hari → µSERING = 0,75.</p></div></div><div class="algo-step"><div class="step-num">2</div><div class="step-content"><strong>Ambil yang terkecil (MIN)</strong><p>α = min(0,667; 0,75) = 0,667.</p></div></div><div class="algo-step"><div class="step-num">3</div><div class="step-content"><strong>Cari z pada kurva BERAT</strong><p>z = 20 + 80(0,667) = 73,4.</p></div></div><div class="algo-step"><div class="step-num">4</div><div class="step-content"><strong>Ulangi untuk rule lain</strong><p>Lalu gabungkan semua dengan z = Σ(α·z) / Σα.</p></div></div></div>
+<h4>Mengapa rata-rata terbobot?</h4>
+<p>Contoh sederhana: α1 = 0,2 dengan z1 = 3000, dan α2 = 0,8 dengan z2 = 6000.</p>
+<div class="compare-cols">
+<div class="compare-col bw"><h4>Rata-rata biasa</h4><p>z = (3000 + 6000) / 2 = <strong>4500</strong></p><p>Kedua rule dianggap sama penting.</p></div>
+<div class="compare-col fw"><h4>Rata-rata terbobot</h4><p>z = (0,2·3000 + 0,8·6000) / (0,2 + 0,8) = <strong>5400</strong></p><p>Rule dengan α lebih besar berpengaruh lebih besar.</p></div>
+</div>
+<p>Hasil 5400 lebih dekat ke z2 karena α2 (0,8) lebih besar daripada α1 (0,2).</p>
+
+<h3 id="t-diagnosis">5.5 Contoh Diagnosis: Skor Keparahan dari Gejala</h3>
+<p>Aplikasi diagnosis memberi skor keparahan dari dua gejala. <em>Data ilustrasi, bukan anjuran medis.</em></p>
+<div class="tbl-wrap"><table class="small-table"><thead><tr><th>Variabel</th><th>Rentang</th><th>Tingkat</th></tr></thead><tbody><tr><td>Suhu tubuh (demam)</td><td>36 – 41 °C</td><td>rendah, tinggi, sangat tinggi</td></tr><tr><td>Frekuensi batuk</td><td>0 – 30 kali/hari</td><td>jarang, sering</td></tr><tr><td>Skor keparahan</td><td>0 – 100 poin</td><td>ringan, berat</td></tr></tbody></table></div><div class="tbl-wrap"><table class="small-table"><thead><tr><th>Rule</th><th>Suhu tubuh</th><th>Frekuensi batuk</th><th>Skor keparahan</th></tr></thead><tbody><tr><td>R1</td><td>RENDAH</td><td>JARANG</td><td>RINGAN</td></tr><tr><td>R2</td><td>RENDAH</td><td>SERING</td><td>RINGAN</td></tr><tr><td>R3</td><td>TINGGI</td><td>JARANG</td><td>RINGAN</td></tr><tr><td>R4</td><td>TINGGI</td><td>SERING</td><td>BERAT</td></tr><tr><td>R5</td><td>SANGAT TINGGI</td><td>JARANG</td><td>BERAT</td></tr><tr><td>R6</td><td>SANGAT TINGGI</td><td>SERING</td><td>BERAT</td></tr></tbody></table></div>
+<p><strong>Pertanyaan:</strong> berapa skor keparahan untuk suhu 39 °C dan batuk 20 kali/hari?</p>
+<h4>Fuzzifikasi demam: RENDAH, TINGGI, SANGAT TINGGI</h4>
+<figure class="fig fz-fig"><svg viewBox="0 0 640 250" role="img" aria-label="Grafik fungsi keanggotaan"><line class="fz-grid" x1="52" y1="34" x2="620" y2="34"/><line class="fz-grid" x1="52.0" y1="206" x2="52.0" y2="34"/><text class="fz-lbl" x="52.0" y="223" text-anchor="middle">36</text><line class="fz-grid" x1="165.6" y1="206" x2="165.6" y2="34"/><text class="fz-lbl" x="165.6" y="223" text-anchor="middle">37</text><line class="fz-grid" x1="336.0" y1="206" x2="336.0" y2="34"/><text class="fz-lbl" x="336.0" y="223" text-anchor="middle">38,5</text><line class="fz-grid" x1="392.8" y1="206" x2="392.8" y2="34"/><text class="fz-lbl" x="392.8" y="223" text-anchor="middle">39</text><line class="fz-grid" x1="506.4" y1="206" x2="506.4" y2="34"/><text class="fz-lbl" x="506.4" y="223" text-anchor="middle">40</text><line class="fz-grid" x1="620.0" y1="206" x2="620.0" y2="34"/><text class="fz-lbl" x="620.0" y="223" text-anchor="middle">41</text><path class="fz-axis" d="M52 24V206H626"/><text class="fz-lbl" x="43" y="38" text-anchor="end">1</text><text class="fz-lbl" x="43" y="210" text-anchor="end">0</text><text class="fz-lbl" x="8" y="18">µ</text><text class="fz-lbl" x="320.0" y="244" text-anchor="middle">suhu tubuh (°C)</text><path d="M52.0 34.0L165.6 34.0L336.0 206.0L620.0 206.0" fill="none" stroke="#0d9488" stroke-width="2.4"/><text class="fz-name" x="108.8" y="25" text-anchor="middle" fill="#0d9488">RENDAH</text><path d="M52.0 206.0L165.6 206.0L336.0 34.0L506.4 206.0L620.0 206.0" fill="none" stroke="#4f46e5" stroke-width="2.4"/><text class="fz-name" x="336.0" y="25" text-anchor="middle" fill="#4f46e5">TINGGI</text><path d="M52.0 206.0L336.0 206.0L506.4 34.0L620.0 34.0" fill="none" stroke="#d97706" stroke-width="2.4"/><text class="fz-name" x="551.8" y="25" text-anchor="middle" fill="#d97706">SANGAT TINGGI</text><path d="M392.8 206V91.3H52" fill="none" stroke="#111827" stroke-dasharray="4 4"/><text class="fz-lbl" x="43" y="95.3" text-anchor="end" style="font-weight:700">0,667</text><path d="M392.8 206V148.7H52" fill="none" stroke="#111827" stroke-dasharray="4 4"/><text class="fz-lbl" x="43" y="152.7" text-anchor="end" style="font-weight:700">0,333</text></svg></figure><div class="rumus "><span class="baris">µRENDAH[x] = 1 <span class="ket">x ≤ 37</span></span><span class="baris">µRENDAH[x] = <span class="frac"><span>38,5 − x</span><span>1,5</span></span> <span class="ket">37 ≤ x ≤ 38,5</span></span><span class="baris">µRENDAH[x] = 0 <span class="ket">x ≥ 38,5</span></span></div><div class="rumus "><span class="baris">µTINGGI[x] = 0 <span class="ket">x ≤ 37 atau x ≥ 40</span></span><span class="baris">µTINGGI[x] = <span class="frac"><span>x − 37</span><span>1,5</span></span> <span class="ket">37 ≤ x ≤ 38,5</span></span><span class="baris">µTINGGI[x] = <span class="frac"><span>40 − x</span><span>1,5</span></span> <span class="ket">38,5 ≤ x ≤ 40</span></span></div><div class="rumus "><span class="baris">µSANGAT TINGGI[x] = 0 <span class="ket">x ≤ 38,5</span></span><span class="baris">µSANGAT TINGGI[x] = <span class="frac"><span>x − 38,5</span><span>1,5</span></span> <span class="ket">38,5 ≤ x ≤ 40</span></span><span class="baris">µSANGAT TINGGI[x] = 1 <span class="ket">x ≥ 40</span></span></div>
+<p>Untuk x = 39 °C: µRENDAH = 0, µTINGGI = 0,667, dan µSANGAT TINGGI = 0,333.</p>
+<h4>Fuzzifikasi batuk: JARANG dan SERING</h4>
+<figure class="fig fz-fig"><svg viewBox="0 0 640 250" role="img" aria-label="Grafik fungsi keanggotaan"><line class="fz-grid" x1="52" y1="34" x2="620" y2="34"/><line class="fz-grid" x1="52.0" y1="206" x2="52.0" y2="34"/><text class="fz-lbl" x="52.0" y="223" text-anchor="middle">0</text><line class="fz-grid" x1="146.7" y1="206" x2="146.7" y2="34"/><text class="fz-lbl" x="146.7" y="223" text-anchor="middle">5</text><line class="fz-grid" x1="430.7" y1="206" x2="430.7" y2="34"/><text class="fz-lbl" x="430.7" y="223" text-anchor="middle">20</text><line class="fz-grid" x1="525.3" y1="206" x2="525.3" y2="34"/><text class="fz-lbl" x="525.3" y="223" text-anchor="middle">25</text><line class="fz-grid" x1="620.0" y1="206" x2="620.0" y2="34"/><text class="fz-lbl" x="620.0" y="223" text-anchor="middle">30</text><path class="fz-axis" d="M52 24V206H626"/><text class="fz-lbl" x="43" y="38" text-anchor="end">1</text><text class="fz-lbl" x="43" y="210" text-anchor="end">0</text><text class="fz-lbl" x="8" y="18">µ</text><text class="fz-lbl" x="320.0" y="244" text-anchor="middle">frekuensi batuk (kali/hari)</text><path d="M52.0 34.0L146.7 34.0L525.3 206.0L620.0 206.0" fill="none" stroke="#4f46e5" stroke-width="2.4"/><text class="fz-name" x="108.8" y="25" text-anchor="middle" fill="#4f46e5">JARANG</text><path d="M52.0 206.0L146.7 206.0L525.3 34.0L620.0 34.0" fill="none" stroke="#0d9488" stroke-width="2.4"/><text class="fz-name" x="582.1" y="25" text-anchor="middle" fill="#0d9488">SERING</text><path d="M430.7 206V77.0H52" fill="none" stroke="#111827" stroke-dasharray="4 4"/><text class="fz-lbl" x="43" y="81.0" text-anchor="end" style="font-weight:700">0,75</text><path d="M430.7 206V163.0H52" fill="none" stroke="#111827" stroke-dasharray="4 4"/><text class="fz-lbl" x="43" y="167.0" text-anchor="end" style="font-weight:700">0,25</text></svg></figure><div class="rumus "><span class="baris">µJARANG[y] = 1 <span class="ket">y ≤ 5</span></span><span class="baris">µJARANG[y] = <span class="frac"><span>25 − y</span><span>20</span></span> <span class="ket">5 ≤ y ≤ 25</span></span><span class="baris">µJARANG[y] = 0 <span class="ket">y ≥ 25</span></span></div><div class="rumus "><span class="baris">µSERING[y] = 0 <span class="ket">y ≤ 5</span></span><span class="baris">µSERING[y] = <span class="frac"><span>y − 5</span><span>20</span></span> <span class="ket">5 ≤ y ≤ 25</span></span><span class="baris">µSERING[y] = 1 <span class="ket">y ≥ 25</span></span></div>
+<p>Untuk y = 20 kali/hari: µJARANG = 0,25 dan µSERING = 0,75.</p>
+<h4>Himpunan keluaran: RINGAN dan BERAT</h4>
+<figure class="fig fz-fig"><svg viewBox="0 0 640 250" role="img" aria-label="Grafik fungsi keanggotaan"><line class="fz-grid" x1="52" y1="34" x2="620" y2="34"/><line class="fz-grid" x1="52.0" y1="206" x2="52.0" y2="34"/><text class="fz-lbl" x="52.0" y="223" text-anchor="middle">0</text><line class="fz-grid" x1="165.6" y1="206" x2="165.6" y2="34"/><text class="fz-lbl" x="165.6" y="223" text-anchor="middle">20</text><line class="fz-grid" x1="620.0" y1="206" x2="620.0" y2="34"/><text class="fz-lbl" x="620.0" y="223" text-anchor="middle">100</text><path class="fz-axis" d="M52 24V206H626"/><text class="fz-lbl" x="43" y="38" text-anchor="end">1</text><text class="fz-lbl" x="43" y="210" text-anchor="end">0</text><text class="fz-lbl" x="8" y="18">µ</text><text class="fz-lbl" x="320.0" y="244" text-anchor="middle">skor keparahan (0–100)</text><path d="M52.0 34.0L165.6 34.0L620.0 206.0" fill="none" stroke="#0d9488" stroke-width="2.4"/><text class="fz-name" x="108.8" y="25" text-anchor="middle" fill="#0d9488">RINGAN</text><path d="M52.0 206.0L165.6 206.0L620.0 34.0" fill="none" stroke="#d97706" stroke-width="2.4"/><text class="fz-name" x="585.9" y="25" text-anchor="middle" fill="#d97706">BERAT</text></svg></figure><div class="rumus "><span class="baris">µRINGAN[z] = 1 <span class="ket">z ≤ 20</span></span><span class="baris">µRINGAN[z] = <span class="frac"><span>100 − z</span><span>80</span></span> <span class="ket">20 ≤ z ≤ 100</span></span><span class="baris">µRINGAN[z] = 0 <span class="ket">z ≥ 100</span></span></div><div class="rumus "><span class="baris">µBERAT[z] = 0 <span class="ket">z ≤ 20</span></span><span class="baris">µBERAT[z] = <span class="frac"><span>z − 20</span><span>80</span></span> <span class="ket">20 ≤ z ≤ 100</span></span><span class="baris">µBERAT[z] = 1 <span class="ket">z ≥ 100</span></span></div><div class="rumus hijau"><span class="baris">RINGAN: z = 100 − 80α</span><span class="baris">BERAT: z = 20 + 80α</span></div>
+<h4>Inferensi tiap rule dengan MIN</h4>
+<p>R1 dan R2 tidak aktif pada contoh ini: µRENDAH(39 °C) = 0, sehingga α = 0.</p>
+<div class="tbl-wrap"><table class="small-table"><thead><tr><th>Rule</th><th>α-predikat</th><th>z</th></tr></thead><tbody><tr><td>R3: TINGGI ∧ JARANG → RINGAN</td><td>min(0,667; 0,25) = 0,25</td><td>100 − 80(0,25) = 80</td></tr><tr><td>R4: TINGGI ∧ SERING → BERAT</td><td>min(0,667; 0,75) = 0,667</td><td>20 + 80(0,667) = 73,4</td></tr><tr><td>R5: SANGAT TINGGI ∧ JARANG → BERAT</td><td>min(0,333; 0,25) = 0,25</td><td>20 + 80(0,25) = 40</td></tr><tr><td>R6: SANGAT TINGGI ∧ SERING → BERAT</td><td>min(0,333; 0,75) = 0,333</td><td>20 + 80(0,333) = 46,6</td></tr></tbody></table></div>
+<h4>Defuzzifikasi: skor keparahan akhir</h4>
+<div class="tbl-wrap"><table class="small-table"><thead><tr><th>Rule</th><th>α</th><th>z</th><th>α · z</th></tr></thead><tbody><tr><td>R3</td><td>0,25</td><td>80</td><td>20,0</td></tr><tr><td>R4</td><td>0,667</td><td>73,4</td><td>48,9</td></tr><tr><td>R5</td><td>0,25</td><td>40</td><td>10,0</td></tr><tr><td>R6</td><td>0,333</td><td>46,6</td><td>15,5</td></tr><tr><td>Jumlah</td><td>1,5</td><td></td><td>94,4</td></tr></tbody></table></div><div class="rumus "><span class="baris">z = <span class="frac"><span>Σ (α · z)</span><span>Σ α</span></span> = <span class="frac"><span>94,4</span><span>1,5</span></span> = 62,9</span></div>
+<p>Skor keparahan <strong>62,9</strong> dari 100. Cek kewajaran: 62,9 berada di antara 20 dan 100.</p>
+<div class="info-box"><strong><i class="fa-solid fa-circle-info"></i> Soal pembulatan:<span class="tag-tambahan">Tambahan</span></strong><p style="margin-top:6px;">Angka di atas memakai α yang dibulatkan (0,667 dan 0,333). Bila dihitung dengan pecahan penuh (2/3 dan 1/3), hasilnya 62,96 atau sekitar 63,0. Selisih kecil ini hanya akibat pembulatan.</p></div><h3 id="t-contoh">5.6 Contoh: Produksi Makanan Kaleng ABC</h3><p>Data 1 bulan terakhir:</p><div class="tbl-wrap"><table class="small-table"><thead><tr><th>Variabel</th><th>Rentang (kemasan/hari)</th><th>Keterangan</th></tr></thead><tbody><tr><td>Permintaan</td><td>1.000 – 5.000</td><td>terkecil dan terbesar</td></tr><tr><td>Persediaan di gudang</td><td>100 – 600</td><td>terkecil dan terbanyak</td></tr><tr><td>Produksi</td><td>2.000 – 7.000</td><td>minimum demi efisiensi, maksimum kapasitas</td></tr></tbody></table></div><div class="tbl-wrap"><table class="small-table"><thead><tr><th>Rule</th><th>Permintaan</th><th>Persediaan</th><th>Produksi barang</th></tr></thead><tbody><tr><td>R1</td><td>TURUN</td><td>BANYAK</td><td>BERKURANG</td></tr><tr><td>R2</td><td>TURUN</td><td>SEDIKIT</td><td>BERKURANG</td></tr><tr><td>R3</td><td>NAIK</td><td>BANYAK</td><td>BERTAMBAH</td></tr><tr><td>R4</td><td>NAIK</td><td>SEDIKIT</td><td>BERTAMBAH</td></tr></tbody></table></div><p><strong>Pertanyaan:</strong> berapa kemasan yang harus diproduksi bila permintaan 4.000 kemasan dan persediaan di gudang 300 kemasan?</p><h3 id="t-fuzz">5.7 Fuzzifikasi</h3><h4>Variabel permintaan: TURUN dan NAIK</h4><figure class="fig fz-fig"><svg viewBox="0 0 640 250" role="img" aria-label="Grafik fungsi keanggotaan"><line class="fz-grid" x1="52" y1="34" x2="620" y2="34"/><line class="fz-grid" x1="153.4" y1="206" x2="153.4" y2="34"/><text class="fz-lbl" x="153.4" y="223" text-anchor="middle">1000</text><line class="fz-grid" x1="457.7" y1="206" x2="457.7" y2="34"/><text class="fz-lbl" x="457.7" y="223" text-anchor="middle">4000</text><line class="fz-grid" x1="559.1" y1="206" x2="559.1" y2="34"/><text class="fz-lbl" x="559.1" y="223" text-anchor="middle">5000</text><path class="fz-axis" d="M52 24V206H626"/><text class="fz-lbl" x="43" y="38" text-anchor="end">1</text><text class="fz-lbl" x="43" y="210" text-anchor="end">0</text><text class="fz-lbl" x="8" y="18">µ</text><text class="fz-lbl" x="320.0" y="244" text-anchor="middle">permintaan (kemasan/hari)</text><path d="M52.0 34.0L153.4 34.0L559.1 206.0L620.0 206.0" fill="none" stroke="#4f46e5" stroke-width="2.4"/><text class="fz-name" x="123.0" y="25" text-anchor="middle" fill="#4f46e5">TURUN</text><path d="M52.0 206.0L153.4 206.0L559.1 34.0L620.0 34.0" fill="none" stroke="#0d9488" stroke-width="2.4"/><text class="fz-name" x="579.4" y="25" text-anchor="middle" fill="#0d9488">NAIK</text><path d="M457.7 206V77.0H52" fill="none" stroke="#111827" stroke-dasharray="4 4"/><text class="fz-lbl" x="43" y="81.0" text-anchor="end" style="font-weight:700">0,75</text><path d="M457.7 206V163.0H52" fill="none" stroke="#111827" stroke-dasharray="4 4"/><text class="fz-lbl" x="43" y="167.0" text-anchor="end" style="font-weight:700">0,25</text></svg></figure><div class="rumus "><span class="baris">µTURUN[4000] = <span class="frac"><span>5000 − 4000</span><span>4000</span></span> = 0,25</span><span class="baris">µNAIK[4000] = <span class="frac"><span>4000 − 1000</span><span>4000</span></span> = 0,75</span></div><h4>Variabel persediaan: SEDIKIT dan BANYAK</h4><figure class="fig fz-fig"><svg viewBox="0 0 640 250" role="img" aria-label="Grafik fungsi keanggotaan"><line class="fz-grid" x1="52" y1="34" x2="620" y2="34"/><line class="fz-grid" x1="133.1" y1="206" x2="133.1" y2="34"/><text class="fz-lbl" x="133.1" y="223" text-anchor="middle">100</text><line class="fz-grid" x1="295.4" y1="206" x2="295.4" y2="34"/><text class="fz-lbl" x="295.4" y="223" text-anchor="middle">300</text><line class="fz-grid" x1="538.9" y1="206" x2="538.9" y2="34"/><text class="fz-lbl" x="538.9" y="223" text-anchor="middle">600</text><path class="fz-axis" d="M52 24V206H626"/><text class="fz-lbl" x="43" y="38" text-anchor="end">1</text><text class="fz-lbl" x="43" y="210" text-anchor="end">0</text><text class="fz-lbl" x="8" y="18">µ</text><text class="fz-lbl" x="320.0" y="244" text-anchor="middle">persediaan (kemasan/hari)</text><path d="M52.0 34.0L133.1 34.0L538.9 206.0L620.0 206.0" fill="none" stroke="#4f46e5" stroke-width="2.4"/><text class="fz-name" x="116.9" y="25" text-anchor="middle" fill="#4f46e5">SEDIKIT</text><path d="M52.0 206.0L133.1 206.0L538.9 34.0L620.0 34.0" fill="none" stroke="#0d9488" stroke-width="2.4"/><text class="fz-name" x="571.3" y="25" text-anchor="middle" fill="#0d9488">BANYAK</text><path d="M295.4 206V102.8H52" fill="none" stroke="#111827" stroke-dasharray="4 4"/><text class="fz-lbl" x="43" y="106.8" text-anchor="end" style="font-weight:700">0,6</text><path d="M295.4 206V137.2H52" fill="none" stroke="#111827" stroke-dasharray="4 4"/><text class="fz-lbl" x="43" y="141.2" text-anchor="end" style="font-weight:700">0,4</text></svg></figure><div class="rumus "><span class="baris">µSEDIKIT[300] = <span class="frac"><span>600 − 300</span><span>500</span></span> = 0,6</span><span class="baris">µBANYAK[300] = <span class="frac"><span>300 − 100</span><span>500</span></span> = 0,4</span></div><h4>Variabel produksi barang: BERKURANG dan BERTAMBAH</h4><figure class="fig fz-fig"><svg viewBox="0 0 640 250" role="img" aria-label="Grafik fungsi keanggotaan"><line class="fz-grid" x1="52" y1="34" x2="620" y2="34"/><line class="fz-grid" x1="133.1" y1="206" x2="133.1" y2="34"/><text class="fz-lbl" x="133.1" y="223" text-anchor="middle">2000</text><line class="fz-grid" x1="538.9" y1="206" x2="538.9" y2="34"/><text class="fz-lbl" x="538.9" y="223" text-anchor="middle">7000</text><path class="fz-axis" d="M52 24V206H626"/><text class="fz-lbl" x="43" y="38" text-anchor="end">1</text><text class="fz-lbl" x="43" y="210" text-anchor="end">0</text><text class="fz-lbl" x="8" y="18">µ</text><text class="fz-lbl" x="320.0" y="244" text-anchor="middle">produksi barang (kemasan/hari)</text><path d="M52.0 34.0L133.1 34.0L538.9 206.0L620.0 206.0" fill="none" stroke="#d97706" stroke-width="2.4"/><text class="fz-name" x="133.1" y="25" text-anchor="middle" fill="#d97706">BERKURANG</text><path d="M52.0 206.0L133.1 206.0L538.9 34.0L620.0 34.0" fill="none" stroke="#16a34a" stroke-width="2.4"/><text class="fz-name" x="555.1" y="25" text-anchor="middle" fill="#16a34a">BERTAMBAH</text></svg></figure><div class="rumus hijau"><span class="baris">BERKURANG: <span class="frac"><span>7000 − z</span><span>5000</span></span> = α &nbsp;→&nbsp; z = 7000 − 5000α</span><span class="baris">BERTAMBAH: <span class="frac"><span>z − 2000</span><span>5000</span></span> = α &nbsp;→&nbsp; z = 2000 + 5000α</span></div><h3 id="t-inf">5.8 Inferensi Tiap Rule dengan Fungsi MIN</h3><div class="tbl-wrap"><table class="small-table"><thead><tr><th>Rule</th><th>α-predikat</th><th>z</th></tr></thead><tbody><tr><td>R1: TURUN ∧ BANYAK → BERKURANG</td><td>min(0,25; 0,4) = 0,25</td><td>7000 − 5000(0,25) = 5750</td></tr><tr><td>R2: TURUN ∧ SEDIKIT → BERKURANG</td><td>min(0,25; 0,6) = 0,25</td><td>7000 − 5000(0,25) = 5750</td></tr><tr><td>R3: NAIK ∧ BANYAK → BERTAMBAH</td><td>min(0,75; 0,4) = 0,4</td><td>2000 + 5000(0,4) = 4000</td></tr><tr><td>R4: NAIK ∧ SEDIKIT → BERTAMBAH</td><td>min(0,75; 0,6) = 0,6</td><td>2000 + 5000(0,6) = 5000</td></tr></tbody></table></div><h3 id="t-def">5.9 Defuzzifikasi: Rata-rata Terbobot</h3><div class="tbl-wrap"><table class="small-table"><thead><tr><th>Rule</th><th>α</th><th>z</th><th>α · z</th></tr></thead><tbody><tr><td>R1</td><td>0,25</td><td>5.750</td><td>1.437,5</td></tr><tr><td>R2</td><td>0,25</td><td>5.750</td><td>1.437,5</td></tr><tr><td>R3</td><td>0,4</td><td>4.000</td><td>1.600</td></tr><tr><td>R4</td><td>0,6</td><td>5.000</td><td>3.000</td></tr><tr><td>Jumlah</td><td>1,5</td><td></td><td>7.475</td></tr></tbody></table></div><div class="rumus "><span class="baris">z = <span class="frac"><span>Σ (α · z)</span><span>Σ α</span></span> = <span class="frac"><span>7.475</span><span>1,5</span></span> = 4.983</span></div><p>Jadi makanan ABC yang harus diproduksi <strong>4.983 kemasan</strong>. Cek kewajaran: 4.983 berada di antara 2.000 dan 7.000.</p><h4>Simulasi: Tsukamoto makanan kaleng<span class="tag-tambahan">Tambahan</span></h4><p>Nilai awal sama dengan contoh. Ubah permintaan atau persediaan, hitung dulu dengan tangan, lalu cocokkan.</p><div data-viz="fz-tsukamoto"></div><h3 id="t-latihan">5.10 Soal Latihan: Produksi Kerupuk Udang</h3><ul><li><strong>Permintaan:</strong> rata-rata sekitar 54.000 kaleng per hari. Tertinggi dalam 4 bulan terakhir 65.000 kaleng.</li><li><strong>Persediaan:</strong> rata-rata 8.000 pak per hari. Kapasitas gudang maksimum 14.000 pak.</li><li><strong>Produksi:</strong> maksimum 110.000 kemasan per hari, minimum 50.000 kemasan per hari.</li></ul><div class="tbl-wrap"><table class="small-table"><thead><tr><th>Rule</th><th>Permintaan</th><th>Persediaan</th><th>Produksi barang</th></tr></thead><tbody><tr><td>R1</td><td>TURUN</td><td>BANYAK</td><td>BERKURANG</td></tr><tr><td>R2</td><td>NAIK</td><td>SEDIKIT</td><td>BERTAMBAH</td></tr><tr><td>R3</td><td>NAIK</td><td>BANYAK</td><td>BERTAMBAH</td></tr><tr><td>R4</td><td>TURUN</td><td>SEDIKIT</td><td>BERKURANG</td></tr></tbody></table></div><p><strong>Pertanyaan:</strong> tentukan jumlah kerupuk udang yang harus diproduksi hari ini bila permintaan 63.000 pak dan persediaan di gudang 7.500 pak.</p>
+</section>
+
+<section id="rangkuman">
+<h2>6. Alasan Memakai Fuzzy &amp; Rangkuman <span class="badge badge-new">Rangkuman</span></h2>
+
+<h3>Mengapa Logika Fuzzy Digunakan</h3>
+<ol>
+<li>Konsepnya mudah dimengerti; dasar matematisnya sederhana.</li>
+<li>Sangat fleksibel.</li>
+<li>Toleran terhadap data yang tidak tepat.</li>
+<li>Mampu memodelkan fungsi nonlinier yang sangat kompleks.</li>
+<li>Pengalaman pakar dapat langsung diterapkan tanpa proses pelatihan.</li>
+<li>Dapat bekerja sama dengan teknik kendali konvensional.</li>
+<li>Berdasarkan bahasa alami.</li>
+</ol>
+<h3>Rangkuman</h3>
+<div class="algo-steps"><div class="algo-step"><div class="step-num">1</div><div class="step-content"><strong>Himpunan</strong><p>Himpunan tegas memberi nilai 0 atau 1. Himpunan fuzzy memberi derajat 0 sampai 1, sehingga satu nilai dapat masuk dua himpunan.</p></div></div><div class="algo-step"><div class="step-num">2</div><div class="step-content"><strong>Fungsi keanggotaan</strong><p>Memetakan input ke derajat keanggotaan: linier, segitiga, trapesium, bahu, dan kurva-S.</p></div></div><div class="algo-step"><div class="step-num">3</div><div class="step-content"><strong>Operasi Zadeh</strong><p>AND = min, OR = max, NOT = 1 − µ.</p></div></div><div class="algo-step"><div class="step-num">4</div><div class="step-content"><strong>Empat tahap</strong><p>Fuzzifikasi, basis aturan, inferensi, defuzzifikasi.</p></div></div><div class="algo-step"><div class="step-num">5</div><div class="step-content"><strong>Tsukamoto</strong><p>α-predikat tiap rule dari fungsi MIN; z tiap rule dibaca dari himpunan keluaran yang monoton.</p></div></div><div class="algo-step"><div class="step-num">6</div><div class="step-content"><strong>Keluaran akhir</strong><p>z = Σ(α·z) / Σα. Contoh makanan kaleng menghasilkan 4.983 kemasan.</p></div></div></div>
+<h3>Referensi</h3>
+<ul>
+<li>Slide kuliah <em>07. Fuzzy v2.3</em> (2026), Teknik Informatika, Universitas Mataram.</li>
+<li>PDF materi <em>07. Fuzzy Expert System</em> (2022).</li>
+<li>Tsukamoto, Y. (1979). An approach to fuzzy reasoning method. Dalam <em>Advances in Fuzzy Set Theory and Applications</em>. North-Holland.</li>
+</ul>
+
+</section>
 
         </main>
     </div>
@@ -1044,7 +520,7 @@ GA populasi=100      rata-rata  465.9 ±  8.7 | min 445 maks 478 | tepat optimum
            Pahrul Irfan &amp; Halil Akhyar</p>
     </footer>
 
-    <script src="ga-viz.js?v=20261129a"></script>
+    <script src="fuzzy-viz.js?v=20261203a"></script>
 <script>
         function toggleMobileMenu() {
             document.querySelector('.sidebar').classList.toggle('active');
